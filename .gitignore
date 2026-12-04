@@ -12,6 +12,4 @@ __pycache__/
 .claude/worktrees
 .github/demos/out/
 
-# Generated output of the migrated example (rebuild: see examples/README.md)
-examples/flexweg-docs-site/
 e2e/.out/

@@ -16,8 +16,7 @@
         "`import docusaurus` executes docusaurus.config / sidebars (imports stubbed) to read their real values; `--no-eval` (install plans: \"evalConfig\": false) reads them statically and runs no code from the repository — the documented path for untrusted repositories.",
         "Hostile content is rendered inert: raw HTML sanitized, javascript: / vbscript: / data:text/html URLs dropped from Markdown, raw HTML, MDX attributes, front matter (custom_edit_url, image) and the site config (logo, favicon, editUrl); mermaid runs with securityLevel strict.",
         "MCP server (agentdoc mcp) and AI tool catalog shared with the admin assistant.",
-        "Claude Code skills (agentdoc-install, agentdoc-manage, agentdoc-write, agentdoc-admin, agentdoc-extensions) and Hermes Agent skills.",
-        "examples/flexweg-docs: a real Docusaurus site (130 docs) migrated with one command, with a measured comparison against the original Docusaurus build (examples/README.md)."
+        "Claude Code skills (agentdoc-install, agentdoc-manage, agentdoc-write, agentdoc-admin, agentdoc-extensions) and Hermes Agent skills."
       ],
       "actions": []
     }

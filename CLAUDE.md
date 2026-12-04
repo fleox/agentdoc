@@ -55,7 +55,6 @@ agent/             `agentdoc` CLI (Node ≥ 20, bundled to dist/agent/agentdoc.m
 plugin/skills/     Claude Code skills (agentdoc-install, agentdoc-manage, agentdoc-write, agentdoc-admin, agentdoc-extensions)
 hermes/            generated Python-agent skills
 fixtures/flexweg-docs/  Frozen copy of the pilot Docusaurus site (../documentation, images omitted) — golden tests
-examples/flexweg-docs/  The pilot site migrated to AgentDoc (full import incl. images) + its published output
 website/           AgentDoc's own documentation (an AgentDoc project, dogfooding)
 ```
 

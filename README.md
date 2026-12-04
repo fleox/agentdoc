@@ -19,7 +19,6 @@
   <a href="#quick-start">Quick start</a> ·
   <a href="#features">Features</a> ·
   <a href="#docusaurus-compatibility">Docusaurus compatibility</a> ·
-  <a href="#example-a-real-docusaurus-site-migrated">Example</a> ·
   <a href="#appearance-and-extensions">Extensions</a> ·
   <a href="#how-it-works">How it works</a> ·
   <a href="#the-agentdoc-cli">CLI</a> ·
@@ -94,18 +93,6 @@ npx -y @fleox-agent-doc/agentdoc@0.1.0 import docusaurus ./website --into ./docs
 ```
 
 The import **executes** `docusaurus.config.*` and `sidebars.*` (imports stubbed) to read their real values, as `docusaurus build` would: do it on your own site. For a repository you did not write, add `--no-eval` — a static parser reads them and no code from the repository runs.
-
-## Example: a real Docusaurus site, migrated
-
-[`examples/flexweg-docs`](examples/flexweg-docs) is the [Flexweg documentation](https://documentation.flexweg.com) — 130 docs, 26 categories, 34 images — imported with one command and not edited afterwards. Same machine, same content ([details and how to reproduce](examples/README.md)):
-
-| | Docusaurus 3.10 | AgentDoc 0.1.0 |
-|---|---|---|
-| URLs in the sitemap | 154 | 154, identical |
-| Build | 27.5 s cold / 8.0 s cached | 5.2 s |
-| Output | 64 MB, 397 files | 37 MB, 327 files |
-| JavaScript shipped | 3.1 MB | 20 KB |
-| To build it | the site's `node_modules` (~700 MB) | Node ≥ 20 |
 
 ## Features
 

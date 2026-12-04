@@ -59,9 +59,4 @@ jobs:
       # website/docs/reference/ai-tools.md mirrors the AI tool catalog.
       - name: AI tools reference up to date
         run: node scripts/gen-ai-tools-doc.mjs --check
-      # The migrated example (examples/flexweg-docs) lints clean and builds.
-      - name: Example (Flexweg docs migrated from Docusaurus)
-        run: |
-          node dist/agent/agentdoc.mjs lint --dir examples/flexweg-docs --min-severity error
-          node dist/agent/agentdoc.mjs build --dir examples/flexweg-docs --out /tmp/agentdoc-example
       - run: npm pack --dry-run
