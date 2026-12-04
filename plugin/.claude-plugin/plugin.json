@@ -1,0 +1,18 @@
+{
+  "name": "agentdoc",
+  "version": "0.1.0",
+  "description": "Skills to create or migrate a Docusaurus-compatible documentation site with AgentDoc (no server), manage its sites, write and maintain great docs (Diataxis structure, style guide, lint before publish, translations, generated references) and administer config, versions, locales, blog and redirects.",
+  "author": {
+    "name": "fleox"
+  },
+  "homepage": "https://github.com/fleox/agentdoc",
+  "repository": "https://github.com/fleox/agentdoc",
+  "license": "SEE LICENSE IN LICENSE",
+  "keywords": [
+    "documentation",
+    "docusaurus",
+    "docs",
+    "static-site",
+    "mcp"
+  ]
+}

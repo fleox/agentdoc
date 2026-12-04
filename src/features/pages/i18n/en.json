@@ -1,0 +1,14 @@
+{
+  "nav": "Pages",
+  "title": "Pages",
+  "subtitle": "Standalone pages outside the docs (src/pages).",
+  "new": "New page",
+  "create": "Create",
+  "created": "Page created.",
+  "delete": "Delete",
+  "deleted": "Page deleted.",
+  "deleteTitle": "Delete “{{title}}”?",
+  "empty": { "title": "No page yet", "hint": "A landing page, a changelog, legal notices…" },
+  "cols": { "title": "Title", "path": "File" },
+  "fields": { "title": "Title", "path": "File", "pathHelp": "Relative to src/pages/ (index.md = the home page).", "description": "Description", "hideToc": "Hide the table of contents" }
+}

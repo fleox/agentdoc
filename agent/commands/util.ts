@@ -179,6 +179,50 @@ export function table(rows: Record<string, unknown>[], columns: string[], opts: 
   return [line(columns), line(widths.map((w) => "-".repeat(w)), false), ...rows.map((r) => line(columns.map((c) => cell(r[c]))))].join("\n");
 }
 
-export const SITE_OPTION = { name: "site", type: "string" as const, description: "Site alias (default: $AGENTDOC_SITE, ./agentdoc.json, the only site, or `site use`)." };
+export const SITE_OPTION = { name: "site", type: "string" as const, description: "Registered site alias (default: $AGENTDOC_SITE, ./agentdoc.site.json, the project folder you are in, the only site, or `site use`)." };
+export const DIR_OPTION = { name: "dir", type: "string" as const, description: "Work on the local AgentDoc project in this folder (agentdoc.config.json) instead of a registered site." };
+export const VERSION_OPTION = { name: "version", type: "string" as const, description: 'Docs version ("current" = the working copy, default).' };
+export const LOCALE_OPTION = { name: "locale", type: "string" as const, description: "Locale code (default: the site's default locale)." };
+// Options every project command takes.
+export const PROJECT_OPTIONS = [SITE_OPTION, DIR_OPTION, { name: "as", type: "string" as const, description: "Act as this user (email or id) instead of the site's user." }];
 export const AS_OPTION = { name: "as", type: "string" as const, description: "Act as this user (email or id) instead of the site's user." };
 export const YES_OPTION = { name: "yes", type: "boolean" as const, description: "Apply — only after the user confirmed the plan." };
+
+// --version / --locale → DocRefOptions.
+export function refOpts(options: Record<string, OptionValue>): { version?: string; locale?: string } {
+  const version = strOpt(options, "version");
+  const locale = strOpt(options, "locale");
+  return { ...(version ? { version } : {}), ...(locale ? { locale } : {}) };
+}
+
+// --body <text|@file|-> (undefined when absent).
+export function bodyOpt(options: Record<string, OptionValue>, name = "body"): string | undefined {
+  const v = strOpt(options, name);
+  return v === undefined ? undefined : readTextValue(v, name);
+}
+
+// --front-matter <json|@file> merged with --set key=value.
+export function frontMatterOpt(options: Record<string, OptionValue>): Record<string, unknown> | undefined {
+  const fm = fieldsInput(options, "front-matter");
+  return Object.keys(fm).length ? fm : undefined;
+}
+
+// "a.b.c" = v → { a: { b: { c: v } } }
+export function dotPatch(entries: [string, unknown][]): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const [path, value] of entries) {
+    const keys = path.split(".").filter(Boolean);
+    let cur = out;
+    keys.forEach((k, i) => {
+      if (i === keys.length - 1) cur[k] = value;
+      else cur = (cur[k] && typeof cur[k] === "object" ? cur[k] : (cur[k] = {})) as Record<string, unknown>;
+    });
+  }
+  return out;
+}
+
+export const FRONT_MATTER_OPTIONS = [
+  { name: "front-matter", type: "string" as const, description: "Front matter as JSON or @file.json (patch on update; null removes a key)." },
+  { name: "set", type: "string" as const, multiple: true, description: "One front matter key: --set title=\"Install\" --set sidebar_position=2 (repeatable)." },
+  { name: "body", type: "string" as const, description: "Markdown body: text, @file.md or - (stdin). Without the front matter block." },
+];

@@ -26,7 +26,7 @@ const OUT = join(root, "hermes", "skills");
 const HELPERS = {
   "agentdoc-install": [],
   "agentdoc-manage": [],
-  "agentdoc-write": [],
+  "agentdoc-write": ["translate_batch.py"],
   "agentdoc-admin": [],
   "agentdoc-extensions": [],
 };

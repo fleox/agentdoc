@@ -109,13 +109,17 @@ export function setDefaultSite(alias: string): void {
   save(data);
 }
 
-// agentdoc.json in the current folder or a parent: { "site": "<alias>" }
-// — lets a project folder pin the docs site it belongs to.
+// agentdoc.site.json (or the older agentdoc.json) in the current folder
+// or a parent: { "site": "<alias>" } — lets a folder pin the registered docs
+// site it belongs to. (agentdoc.config.json is the PROJECT config, not this.)
+export const SITE_PIN_FILES = ["agentdoc.site.json", "agentdoc.json"];
+
 export function findProjectSite(cwd = process.cwd()): { alias: string; file: string } | null {
   let dir = resolve(cwd);
   for (;;) {
-    const candidate = join(dir, "agentdoc.json");
-    if (existsSync(candidate)) {
+    for (const name of SITE_PIN_FILES) {
+      const candidate = join(dir, name);
+      if (!existsSync(candidate)) continue;
       try {
         const alias = (JSON.parse(readFileSync(candidate, "utf8")) as { site?: unknown }).site;
         if (typeof alias === "string" && alias) return { alias, file: candidate };
@@ -138,7 +142,7 @@ function siteNotFound(alias: string, data: SitesFile): CliError {
   );
 }
 
-// --site > $AGENTDOC_SITE > ./agentdoc.json > the only site > the default
+// --site > $AGENTDOC_SITE > ./agentdoc.site.json > the only site > the default
 // chosen with `site use`. With several sites and nothing chosen, refuses:
 // the agent must ask the user.
 export function resolveSite(explicit?: string): SiteRecord {

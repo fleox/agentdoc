@@ -3,22 +3,27 @@
 // when a skill mentions a command or subcommand that is not here — keep
 // skills and commands in sync.
 //
-// TODO(contract): install, doctor, deploy-admin, docs / publish / lint
-// commands, tools and mcp come back once src/ops/ and src/ai/tools.ts land
-// (AgentCRM originals: agent/commands/{install,doctor,deployAdmin,tools}.ts,
-// agent/mcp/server.ts, agent/ops/{session,install,plan,dryRun}.ts).
+// Every content command goes through src/ops (never re-implementing a
+// rule); data commands open a session (agent/ops/session.ts): a registered
+// site or a local project folder.
 import { printResult } from "../output";
 import { readVersionInfo } from "../paths";
+import { assetsCommand, blogCommand, configCommand, localesCommand, pagesCommand, redirectsCommand, translateCommand, versionsCommand } from "./content";
 import { credentialsCommand } from "./credentials";
-import { statusCommand, versionCommand } from "./meta";
+import { deployAdminCommand } from "./deployAdmin";
+import { doctorCommand } from "./doctor";
+import { categoriesCommand, docsCommand, sidebarsCommand } from "./docs";
+import { installCommand } from "./install";
+import { optionsCommand, statusCommand, versionCommand } from "./meta";
+import { buildCommand, exportCommand, importCommand, initCommand, lintCommand, publishCommand, referenceCommand } from "./project";
 import { serveCommand } from "./serve";
 import { siteCommand } from "./site";
+import { mcpCommand, toolsCommand } from "./tools";
 import type { Command, CommandOption } from "./types";
 
 export const GLOBAL_OPTIONS: CommandOption[] = [
   { name: "json", type: "boolean", description: "Print one JSON object on stdout: { ok, data } or { ok: false, error: { code, message, hint } }." },
   { name: "help", type: "boolean", description: "Show the command's usage and options instead of running it." },
-  { name: "safe", type: "boolean", description: "Safe mode: don't load the site's extensions (plugins / themes) in this run (also AGENTDOC_SAFE=1)." },
 ];
 
 const helpCommand: Command = {
@@ -65,9 +70,37 @@ export const COMMANDS: Command[] = [
   helpCommand,
   versionCommand,
   statusCommand,
+  // Sites and setup
+  optionsCommand,
+  installCommand,
+  initCommand,
   credentialsCommand,
   siteCommand,
+  doctorCommand,
   serveCommand,
+  deployAdminCommand,
+  // Content
+  docsCommand,
+  categoriesCommand,
+  sidebarsCommand,
+  versionsCommand,
+  localesCommand,
+  translateCommand,
+  blogCommand,
+  pagesCommand,
+  assetsCommand,
+  configCommand,
+  redirectsCommand,
+  referenceCommand,
+  // Quality, build, publish
+  lintCommand,
+  buildCommand,
+  publishCommand,
+  importCommand,
+  exportCommand,
+  // Agents
+  toolsCommand,
+  mcpCommand,
 ];
 
 export function findCommand(name: string): Command | undefined {

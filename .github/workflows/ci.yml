@@ -33,4 +33,11 @@ jobs:
         run: |
           node dist/agent/agentdoc.mjs version --json
           node dist/agent/agentdoc.mjs help --json > /dev/null
+          node dist/agent/agentdoc.mjs tools list --json > /dev/null
+      # AgentDoc's own documentation (website/) is an AgentDoc project:
+      # it must lint clean and build with the release being tested.
+      - name: Website (dogfooding)
+        run: |
+          node dist/agent/agentdoc.mjs lint --dir website --min-severity error
+          node dist/agent/agentdoc.mjs build --dir website --out /tmp/agentdoc-website
       - run: npm pack --dry-run

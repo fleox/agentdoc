@@ -1,0 +1,32 @@
+{
+  "title": "Assistant",
+  "toggle": "Assistant",
+  "close": "Close",
+  "newChat": "New chat",
+  "intro": "Ask me to draft, review, translate or reorganize your docs.",
+  "suggestions": {
+    "s1": "Check the docs for broken links and fix them.",
+    "s2": "Write a getting-started guide for this project.",
+    "s3": "Translate the outdated pages."
+  },
+  "placeholder": "Ask anything about your docs… (Enter to send)",
+  "send": "Send",
+  "stop": "Stop",
+  "thinking": "Thinking…",
+  "maxIterations": "Stopped after too many steps. Ask me to continue.",
+  "noKey": "Add your Anthropic API key to use the assistant. It stays in this browser.",
+  "badKey": "The API key was refused. Check it in Settings → Assistant.",
+  "configure": "Add an API key",
+  "approve": { "title": "Allow {{name}}?", "allow": "Allow", "always": "Always allow", "reject": "Reject" },
+  "settings": {
+    "title": "Assistant",
+    "hint": "Claude, called from your browser with your own key (billed to your Anthropic account).",
+    "apiKey": "Anthropic API key",
+    "apiKeyHelp": "Create one at console.anthropic.com. Stored in this browser only.",
+    "model": "Model",
+    "modelHelp": "Default: {{model}}.",
+    "maxTokens": "Max tokens per reply",
+    "save": "Save",
+    "saved": "Assistant settings saved."
+  }
+}

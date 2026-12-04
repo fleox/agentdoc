@@ -1,0 +1,224 @@
+{
+  "recommended": "Recommandé",
+  "wizard": {
+    "title": "Installer AgentDoc",
+    "subtitle": "Une doc que votre agent IA écrit et maintient — 100 % statique.",
+    "language": "Langue",
+    "steps": {
+      "terms": "Bienvenue",
+      "content": "Contenu",
+      "hosting": "Hébergement",
+      "install": "Installation"
+    }
+  },
+  "terms": {
+    "title": "Bienvenue dans AgentDoc",
+    "hint": "Quelques points à connaître avant de commencer.",
+    "points": {
+      "static": "Aucun serveur à nous : cet admin tourne dans votre navigateur et publie des fichiers statiques chez l'hébergeur de votre choix.",
+      "docusaurus": "Votre doc reste un projet compatible Docusaurus (docs/, sidebars, versions, i18n) : éditable à la main, importable, exportable.",
+      "yourData": "Votre contenu vit où vous le mettez — un dépôt git, un dossier de cet ordinateur ou ce navigateur.",
+      "secrets": "Les jetons et clés restent dans ce navigateur. Ils ne sont jamais écrits dans config.js ni dans le dépôt.",
+      "warranty": "AgentDoc est fourni tel quel, sans garantie."
+    },
+    "accept": "J'ai compris",
+    "start": "Commencer",
+    "quickTitle": "Juste pour essayer ?",
+    "quickHint": "Démarrez un projet de démo stocké dans ce navigateur, publié en ZIP.",
+    "quickStart": "Démarrage rapide"
+  },
+  "content": {
+    "title": "Où vit votre documentation ?",
+    "hint": "Le projet Docusaurus (docs/, sidebars.json, versions…). Un projet Docusaurus existant à cet endroit est importé.",
+    "testOk": "Connecté",
+    "testFailed": "Échec de la connexion",
+    "options": {
+      "github": {
+        "title": "Dépôt GitHub",
+        "description": "Un enregistrement = un commit. Relisez en pull request.",
+        "details": "Utilisez un jeton fine-grained avec Contents : lecture et écriture sur ce dépôt. Il reste dans ce navigateur."
+      },
+      "gitlab": {
+        "title": "Dépôt GitLab",
+        "description": "gitlab.com ou auto-hébergé.",
+        "details": "Utilisez un jeton de projet ou personnel avec la portée api. Il reste dans ce navigateur."
+      },
+      "local-folder": {
+        "title": "Dossier de cet ordinateur",
+        "description": "Éditez une copie locale (Chrome, Edge).",
+        "details": "AgentDoc lit et écrit directement les fichiers du dossier choisi. Commitez-les avec vos outils git habituels."
+      },
+      "browser": {
+        "title": "Ce navigateur (démo)",
+        "description": "Stocké dans ce navigateur uniquement. Idéal pour essayer.",
+        "details": "Rien ne quitte ce navigateur. Effacer les données du site supprime le projet — exportez-le d'abord depuis les Réglages."
+      }
+    }
+  },
+  "hosting": {
+    "title": "Où le site est-il publié ?",
+    "hint": "AgentDoc construit le site statique dans votre navigateur et l'envoie là. Modifiable plus tard dans les Réglages.",
+    "deployAdmin": "Publier aussi cet admin sur le site (pour éditer de partout)",
+    "adminZip": "Télécharger aussi cet admin en ZIP",
+    "folder": "Dossier de l'admin",
+    "folderHelp": "L'admin est servi à <site>/<dossier>/.",
+    "options": {
+      "github-pages": {
+        "title": "GitHub Pages",
+        "description": "Hébergement gratuit depuis une branche."
+      },
+      "gitlab-pages": {
+        "title": "GitLab Pages",
+        "description": "Publié par un petit job CI."
+      },
+      "cloudflare-pages": {
+        "title": "Cloudflare Pages",
+        "description": "Un projet Pages relié à un dépôt."
+      },
+      "s3": {
+        "title": "Bucket compatible S3",
+        "description": "AWS S3, Cloudflare R2, OVHcloud, Scaleway…"
+      },
+      "local-folder": {
+        "title": "Dossier de cet ordinateur",
+        "description": "Écrire le site dans un dossier local."
+      },
+      "zip": {
+        "title": "Téléchargement ZIP",
+        "description": "À déposer où vous voulez."
+      },
+      "none": {
+        "title": "Plus tard",
+        "description": "Aperçu seulement pour l'instant."
+      }
+    }
+  },
+  "install": {
+    "title": "Prêt à installer",
+    "hint": "AgentDoc se connecte, puis crée ou importe le projet.",
+    "siteTitle": "Titre du site",
+    "siteTitleHelp": "Utilisé pour un nouveau projet.",
+    "template": "Nouveau projet",
+    "templateHelp": "Ignoré si un projet existe déjà à cet endroit.",
+    "templates": {
+      "starter": "Doc de démarrage (recommandé)",
+      "empty": "Projet vide"
+    },
+    "summary": {
+      "content": "Contenu",
+      "hosting": "Hébergement"
+    },
+    "steps": {
+      "connect": "Vérification de la connexion",
+      "open": "Ouverture du projet",
+      "import": "Import du projet Docusaurus",
+      "seed": "Création du projet",
+      "save": "Enregistrement de la configuration",
+      "admin": "Publication de l'admin"
+    },
+    "run": "Installer",
+    "retry": "Réessayer",
+    "failed": "Échec de l'installation",
+    "doneTitle": "C'est prêt !",
+    "mode": {
+      "seeded": "Un nouveau projet de documentation a été créé.",
+      "imported": "Votre projet Docusaurus a été importé.",
+      "joined": "Le projet AgentDoc existant a été ouvert."
+    },
+    "adminDeployed": "L'admin est en ligne",
+    "configJsTitle": "Utiliser cet admin depuis d'autres navigateurs",
+    "configJsBody": "Placez ce config.js à côté de l'index.html de l'admin (il ne contient aucun secret).",
+    "open": "Ouvrir l'admin",
+    "footer": "Tout se passe dans votre navigateur.",
+    "adminFailed": "Le projet est prêt, mais l'admin n'a pas pu être publié (réessayez depuis Réglages → Hébergement et admin)"
+  },
+  "fields": {
+    "owner": "Propriétaire",
+    "repo": "Dépôt",
+    "project": "Chemin du projet",
+    "branch": "Branche",
+    "root": "Dossier du projet",
+    "rootHelp": "Dossier du projet Docusaurus dans le dépôt (vide = racine).",
+    "token": "Jeton d'accès",
+    "tokenHelp": "Stocké dans ce navigateur uniquement.",
+    "apiBaseUrl": "URL de l'API (auto-hébergé)",
+    "dir": "Dossier",
+    "dirHelp": "Dossier du dépôt qui est servi (vide = racine, ou docs).",
+    "siteUrl": "URL du site",
+    "siteUrlHelp": "Adresse publique à laquelle l'hébergeur sert le site.",
+    "provider": "Fournisseur",
+    "endpoint": "Endpoint",
+    "endpointHelp": "Vide pour AWS (déduit de la région).",
+    "region": "Région",
+    "bucket": "Bucket",
+    "prefix": "Préfixe des clés",
+    "accessKeyId": "ID de clé d'accès",
+    "secretAccessKey": "Clé d'accès secrète",
+    "forcePathStyle": "URL en style chemin",
+    "publicRead": "Envoyer avec l'ACL public-read",
+    "publicReadHelp": "Pour les buckets non publics via une politique (OVHcloud, Scaleway)."
+  },
+  "folder": {
+    "pick": "Choisir un dossier",
+    "change": "Changer de dossier",
+    "unsupported": "Ce navigateur ne peut pas ouvrir de dossier local. Utilisez Chrome ou Edge."
+  },
+  "errors": {
+    "missingFields": "Champs manquants : {{detail}}",
+    "connection": "Connexion impossible : {{detail}}",
+    "readOnly": "Ce jeton ne peut pas écrire dans le dépôt ({{detail}}).",
+    "folderRequired": "Choisissez à nouveau le dossier : {{detail}}",
+    "noManifest": "Les fichiers de l'admin sont introuvables — utilisez un admin construit.",
+    "generic": "{{detail}}"
+  },
+  "access": {
+    "title": "Connexion à votre doc",
+    "gitHint": "Saisissez votre jeton d'accès pour {{repo}}. Il reste dans ce navigateur.",
+    "folderHint": "Le navigateur a de nouveau besoin de votre autorisation pour ouvrir le dossier du projet.",
+    "secretsHint": "Saisissez les identifiants du stockage pour ce navigateur.",
+    "folderDenied": "L'accès au dossier n'a pas été accordé.",
+    "reconnect": "Reconnecter le dossier",
+    "continue": "Continuer",
+    "otherSite": "Utiliser un autre site de doc"
+  },
+  "settings": {
+    "sections": {
+      "data": "Données",
+      "hosting": "Hébergement et admin"
+    },
+    "data": {
+      "title": "Données",
+      "description": "Où est stocké le projet de documentation.",
+      "backend": "Backend",
+      "location": "Emplacement",
+      "configJs": "config.js",
+      "configJsHelp": "Décrit ce backend pour les autres navigateurs. Sans aucun secret.",
+      "actions": "Actions",
+      "refresh": "Récupérer les changements distants",
+      "forget": "Oublier les identifiants de ce navigateur",
+      "forgetTitle": "Oublier les identifiants ?",
+      "forgetHint": "Les jetons et clés stockés dans ce navigateur sont supprimés. Ils vous seront redemandés.",
+      "switch": "Utiliser un autre site de doc",
+      "switchTitle": "Passer à un autre site de doc ?",
+      "switchHint": "Ce navigateur oublie la configuration actuelle (le projet n'est pas modifié) et affiche l'assistant d'installation."
+    },
+    "hosting": {
+      "title": "Hébergement",
+      "description": "Où le site construit est publié. Les secrets restent dans ce navigateur.",
+      "target": "Cible",
+      "save": "Enregistrer",
+      "saved": "Hébergement enregistré.",
+      "test": "Tester la connexion"
+    },
+    "admin": {
+      "title": "Admin sur le site",
+      "description": "Publiez cet admin à côté de votre doc pour éditer depuis n'importe quel navigateur.",
+      "actions": "Actions",
+      "deploy": "Publier l'admin",
+      "deployed": "Admin publié : {{url}}",
+      "uploadConfig": "Mettre à jour config.js seulement",
+      "configUploaded": "config.js mis à jour.",
+      "zip": "Télécharger l'admin (ZIP)"
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "nav": "Redirections",
+  "title": "Redirections",
+  "subtitle": "Les anciennes URL qui continuent de fonctionner après un déplacement.",
+  "from": "De",
+  "to": "Vers",
+  "reason": "Origine",
+  "created": "Créée",
+  "add": "Ajouter",
+  "added": "Redirection ajoutée.",
+  "remove": "Retirer",
+  "removed": "Redirection retirée.",
+  "filter": "Filtrer…",
+  "reasons": { "move": "Déplacement", "manual": "Manuelle", "import": "Import", "delete": "Suppression" },
+  "empty": { "title": "Aucune redirection", "hint": "Déplacer ou supprimer une doc peut en créer une automatiquement." }
+}

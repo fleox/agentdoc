@@ -1,0 +1,24 @@
+{
+  "nav": "Vérifications",
+  "title": "Vérifications",
+  "summary": "{{docs}} docs vérifiées",
+  "byRule": "Par règle",
+  "byFile": "Par fichier",
+  "allScopes": "Toutes versions et langues",
+  "severity": { "error": "Erreurs", "warning": "Avertissements", "info": "Infos" },
+  "clean": { "title": "Aucun problème", "hint": "Liens, images, front matter et traductions sont en ordre." },
+  "rules": {
+    "broken-link": "Liens cassés",
+    "broken-anchor": "Ancres cassées",
+    "missing-image": "Images manquantes",
+    "orphan-page": "Pages orphelines",
+    "front-matter": "Front matter",
+    "duplicate-title": "Titres en double",
+    "unsupported-mdx": "MDX non pris en charge",
+    "stale-translation": "Traductions obsolètes",
+    "missing-translation": "Traductions manquantes",
+    "stale-page": "Pages anciennes",
+    "style": "Guide de style",
+    "duplicate-route": "URL en double"
+  }
+}

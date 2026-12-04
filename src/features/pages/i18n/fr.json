@@ -1,0 +1,14 @@
+{
+  "nav": "Pages",
+  "title": "Pages",
+  "subtitle": "Pages autonomes en dehors des docs (src/pages).",
+  "new": "Nouvelle page",
+  "create": "Créer",
+  "created": "Page créée.",
+  "delete": "Supprimer",
+  "deleted": "Page supprimée.",
+  "deleteTitle": "Supprimer « {{title}} » ?",
+  "empty": { "title": "Aucune page pour l'instant", "hint": "Une page d'accueil, un changelog, des mentions légales…" },
+  "cols": { "title": "Titre", "path": "Fichier" },
+  "fields": { "title": "Titre", "path": "Fichier", "pathHelp": "Relatif à src/pages/ (index.md = la page d'accueil).", "description": "Description", "hideToc": "Masquer la table des matières" }
+}

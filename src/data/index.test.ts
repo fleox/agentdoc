@@ -26,7 +26,8 @@ describe("data store registry", () => {
   });
 
   it("docs-fs is registered lazily", async () => {
-    await expect(createDataStore({ backend: "docs-fs", connector: "memory", settings: {} })).rejects.toThrow(/not implemented/);
+    // Loaded on demand; the memory connector is not in the storage registry.
+    await expect(createDataStore({ backend: "docs-fs", connector: "memory", settings: {} })).rejects.toThrow(/Unknown storage/);
   });
 
   it("journal: missing connector secrets on this browser → no identity (access screen)", async () => {

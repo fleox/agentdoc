@@ -1,0 +1,16 @@
+{
+  "nav": "Redirects",
+  "title": "Redirects",
+  "subtitle": "Old URLs that keep working after a move.",
+  "from": "From",
+  "to": "To",
+  "reason": "Origin",
+  "created": "Created",
+  "add": "Add",
+  "added": "Redirect added.",
+  "remove": "Remove",
+  "removed": "Redirect removed.",
+  "filter": "Filter…",
+  "reasons": { "move": "Move", "manual": "Manual", "import": "Import", "delete": "Delete" },
+  "empty": { "title": "No redirect", "hint": "Moving or deleting a doc can create one automatically." }
+}

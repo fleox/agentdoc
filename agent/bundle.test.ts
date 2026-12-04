@@ -27,6 +27,9 @@ describe.skipIf(!has)("dist/agent bundle", () => {
       const code = readFileSync(file, "utf8");
       for (const m of code.matchAll(/\brequire\d*\(\s*"([^"./][^"]*)"\s*\)|^import\s[^;]*?from\s+"([^"./][^"]*)";?$|\bimport\(\s*"([^"./][^"]*)"\s*\)/gm)) {
         const spec = m[1] ?? m[2] ?? m[3];
+        // Client code generated as strings (theme scripts) may hold dynamic
+        // imports of template placeholders or URLs: not Node imports.
+        if (spec.includes("${") || /^https?:/.test(spec)) continue;
         if (!BUILTINS.has(spec) && !BUILTINS.has(spec.split("/")[0])) offenders.push(`${file.slice(dir.length + 1)}: ${spec}`);
       }
     }
@@ -39,7 +42,8 @@ describe.skipIf(!has)("dist/agent bundle", () => {
     const help = run(["help"], env);
     expect(help.code).toBe(0);
     expect(help.body.data.name).toBe("agentdoc");
-    expect(help.body.data.commands.map((c: { name: string }) => c.name)).toEqual(expect.arrayContaining(["help", "version", "site", "credentials"]));
+    expect(help.body.data.commands.map((c: { name: string }) => c.name)).toEqual(expect.arrayContaining(["help", "version", "site", "credentials", "init", "docs", "lint", "publish", "mcp"]));
+    expect(run(["tools", "list"], env).body.data.tools.length).toBeGreaterThan(20);
     expect(run(["nope"], env).code).toBe(2);
     const add = run(["site", "add", "b", "--runtime", JSON.stringify({ backend: "local" })], env);
     expect(add.body).toMatchObject({ ok: true, data: { alias: "b", runtime: { backend: "local" } } });

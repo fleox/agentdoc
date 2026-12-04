@@ -56,7 +56,7 @@ plugin/skills/     Claude Code skills (agentdoc-install, agentdoc-manage, agentd
 hermes/            generated Python-agent skills
 fixtures/flexweg-docs/  Frozen copy of the pilot Docusaurus site (../documentation, images omitted) — golden tests
 examples/flexweg-docs/  The pilot site migrated to AgentDoc (full import incl. images) + its published output
-docs/              AgentDoc's own documentation (an AgentDoc project, dogfooding)
+website/           AgentDoc's own documentation (an AgentDoc project, dogfooding)
 ```
 
 ## Data model (`src/core/types.ts`)
@@ -167,7 +167,7 @@ signatures of another agent's module: add optional fields / new exports instead,
 |---|---|
 | A Content engine | `src/core/{frontMatter,routes,sidebar,project,links}.ts`, `src/data/docsFs/`, `src/ops/` except `publish.ts`, `fixtures/` |
 | B Publish & themes | `src/publish/`, `src/themes/`, `src/ops/publish.ts` |
-| C CLI + MCP + AI tools + skills + Hermes + docs | `agent/`, `src/ai/`, `plugin/`, `hermes/`, `scripts/`, `docs/`, `.claude-plugin/` |
+| C CLI + MCP + AI tools + skills + Hermes + docs | `agent/`, `src/ai/`, `plugin/`, `hermes/`, `scripts/`, `website/`, `.claude-plugin/`, `.github/`, `AGENTS.md`, `README.md`, `changelog.json` |
 | D Admin | `src/app/`, `src/features/`, `src/components/`, `src/i18n/`, `src/main.tsx`, `index.html` |
 
 ## Commands

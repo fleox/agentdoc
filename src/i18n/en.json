@@ -18,7 +18,24 @@
     "extensionErrors_one": "{{count}} extension failed to load: {{list}}",
     "extensionErrors_other": "{{count}} extensions failed to load: {{list}}",
     "tagline": "The static documentation platform your AI agent can write and maintain.",
-    "placeholder": "AgentDoc admin — coming soon"
+    "opsPending": "Not available yet",
+    "backHome": "Back home",
+    "empty": {
+      "title": "Start your documentation",
+      "hint": "This project is empty. Start from a template or import an existing Docusaurus site.",
+      "siteTitle": "Site title",
+      "starter": "Starter docs",
+      "blank": "Empty project",
+      "importTitle": "Import a Docusaurus project",
+      "importHint": "Pick the folder that holds docusaurus.config.(ts|js), docs/ and sidebars. Everything is converted losslessly.",
+      "importButton": "Pick a folder…",
+      "notDocusaurus": "This folder doesn't look like a Docusaurus project (no docusaurus.config.* nor docs/)."
+    },
+    "unsaved": {
+      "title": "Leave without saving?",
+      "hint": "Your unsaved changes will be lost.",
+      "leave": "Leave"
+    }
   },
   "topbar": {
     "search": "Search…",
@@ -29,7 +46,10 @@
     "userMenu": "Account",
     "signOut": "Sign out",
     "profile": "Profile",
-    "role": "Role: {{role}}"
+    "role": "Role: {{role}}",
+    "currentVersion": "Next (current)",
+    "version": "Version",
+    "locale": "Locale"
   },
   "roles": {
     "admin": "Admin",
@@ -119,5 +139,21 @@
   },
   "setupRequired": {
     "title": "Set up AgentDoc"
+  },
+  "nav": {
+    "main": "Main navigation",
+    "expand": "Expand sidebar",
+    "collapse": "Collapse",
+    "settings": "Settings",
+    "sections": {
+      "content": "Content",
+      "structure": "Structure",
+      "quality": "Quality & publishing"
+    }
+  },
+  "assetPicker": {
+    "title": "Choose an image",
+    "upload": "Upload",
+    "empty": "No asset yet. Upload one."
   }
 }

@@ -1,0 +1,32 @@
+{
+  "nav": "Publish",
+  "button": "Publish",
+  "palette": "Publish the site",
+  "pending_one": "{{count}} change since the last publish",
+  "pending_other": "{{count}} changes since the last publish",
+  "title": "Publish",
+  "subtitle": "Build the static site in your browser and upload it.",
+  "target": "Hosting",
+  "change": "Change",
+  "check": "Check changes",
+  "publish": "Publish now",
+  "building": "Building the site…",
+  "progress": "{{done}} / {{total}} files uploaded",
+  "failed": "Publishing failed",
+  "zip": "Download the site (ZIP)",
+  "downloadMirror": "Download the ZIP",
+  "status": "Status",
+  "pendingLabel": "Pending changes",
+  "last": "Last publish",
+  "never": "Never",
+  "hint": "Unchanged files are skipped (hash cache) and files of deleted pages are removed from the host.",
+  "connectors": { "git-pages": "Git repository (Pages)", "s3": "S3-compatible bucket", "local-folder": "Local folder", "browser-mirror": "ZIP (this browser)" },
+  "noTarget": { "title": "No hosting configured", "hint": "Choose where to publish in Settings, or download the site as a ZIP.", "configure": "Configure hosting" },
+  "plan": { "title": "What will change", "upload": "To upload", "skip": "Unchanged", "delete": "To delete", "upToDate": "The site is up to date." },
+  "done": {
+    "title": "Published",
+    "summary": "{{uploaded}} uploaded, {{skipped}} unchanged, {{deleted}} deleted.",
+    "failedDeletes_one": "{{count}} deletion failed; it will be retried next time.",
+    "failedDeletes_other": "{{count}} deletions failed; they will be retried next time."
+  }
+}

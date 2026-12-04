@@ -182,4 +182,10 @@ export interface PublishTarget {
   siteUrl?: string;
   uploadMany(files: { path: string; content: string | Uint8Array }[]): Promise<void>;
   deleteMany(paths: string[]): Promise<{ failed: string[] }>;
+  /**
+   * Optional (agent B): applies buffered writes in one go — git hosts stage
+   * every upload / delete of a publish and commit them here (one commit).
+   * Called once by publishSite after all uploads and deletes.
+   */
+  flush?(): Promise<void>;
 }

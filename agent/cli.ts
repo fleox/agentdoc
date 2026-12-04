@@ -10,7 +10,7 @@ export async function main(argv: string[], io?: Io): Promise<number> {
   const out = io ?? createIo(json);
   try {
     const args = argv.filter((a) => a !== "--json");
-    // Global flags may come before the command (`agentdoc --safe tools list`):
+    // Global boolean flags may come before the command (`agentdoc --help docs`):
     // move them after it so the command's parser sees them.
     const leading: string[] = [];
     while (args[0] && LEADING_GLOBAL_FLAGS.has(args[0])) leading.push(args.shift()!);

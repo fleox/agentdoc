@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, unlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmdirSync, rmSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import type { BatchOp, ListItem, StorageConnector } from "../../src/shared/storage/types";
@@ -44,6 +44,15 @@ export function createFsConnector(settings: { path?: unknown; id?: string }): St
     async delete(path) {
       const file = abs(path);
       if (existsSync(file)) unlinkSync(file);
+      // Like git: a folder left empty by a delete / move disappears.
+      for (let dir = dirname(file); dir !== root && dir.startsWith(root + sep); dir = dirname(dir)) {
+        try {
+          if (readdirSync(dir).length) break;
+          rmdirSync(dir);
+        } catch {
+          break;
+        }
+      }
     },
     async deletePrefix(path) {
       rmSync(abs(path), { recursive: true, force: true });

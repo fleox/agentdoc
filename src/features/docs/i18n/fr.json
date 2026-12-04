@@ -1,0 +1,63 @@
+{
+  "nav": "Docs",
+  "title": "Docs",
+  "count_one": "{{count}} page",
+  "count_other": "{{count}} pages",
+  "newDoc": "Nouvelle doc",
+  "newCategory": "Nouvelle catégorie",
+  "newDocHere": "Nouvelle doc ici",
+  "newCategoryHere": "Nouvelle sous-catégorie",
+  "filter": "Filtrer par titre ou chemin…",
+  "noMatch": "Aucune doc ne correspond.",
+  "drag": "Glisser pour réordonner",
+  "rowActions": "Actions",
+  "views": { "folders": "Dossiers", "sidebar": "Menu" },
+  "filters": { "all": "Toutes", "drafts": "Brouillons", "unlisted": "Non listées", "issues": "Avec problèmes" },
+  "badges": { "draft": "Brouillon", "unlisted": "Non listé", "issues_one": "{{count}} problème", "issues_other": "{{count}} problèmes" },
+  "actions": { "open": "Ouvrir", "move": "Déplacer / renommer…", "delete": "Supprimer…" },
+  "empty": { "title": "Aucune doc pour l'instant", "hint": "Créez votre première page — ou demandez à l'assistant de la rédiger." },
+  "palette": { "newDoc": "Nouvelle doc" },
+  "sidebars": {
+    "hint": "Les menus tels que les lecteurs les voient (éléments autogénérés développés). Réordonnez dans la vue Dossiers, ou éditez sidebars.json pour les menus manuels.",
+    "empty": "Aucun menu défini.",
+    "editJson": "Éditer sidebars.json",
+    "jsonTitle": "sidebars.json ({{version}})",
+    "save": "Enregistrer les menus",
+    "saved": "Menus enregistrés.",
+    "invalid": "Objet attendu : { \"sidebarId\": [ …éléments ] }."
+  },
+  "create": {
+    "title": "Nouvelle doc",
+    "categoryTitle": "Nouvelle catégorie",
+    "titleField": "Titre",
+    "folder": "Dossier",
+    "folderHelp": "Relatif au dossier des docs.",
+    "slug": "Nom du fichier",
+    "format": "Format",
+    "submit": "Créer",
+    "created": "Doc créée.",
+    "categoryCreated": "Catégorie créée."
+  },
+  "move": {
+    "title": "Déplacer ou renommer",
+    "path": "Nouveau chemin",
+    "pathHelp": "Relatif au dossier des docs, ex. guides/install.md.",
+    "rewrite_one": "Réécrire le lien de {{count}} page qui pointe ici",
+    "rewrite_other": "Réécrire les liens des {{count}} pages qui pointent ici",
+    "redirect": "Rediriger l'ancienne URL vers la nouvelle",
+    "newUrl": "nouvelle URL",
+    "submit": "Déplacer",
+    "unavailable": "Impossible de charger cette doc.",
+    "done": "Déplacée. {{links}} liens réécrits dans {{files}} pages."
+  },
+  "delete": {
+    "title": "Supprimer « {{title}} » ?",
+    "hint": "Le fichier est supprimé (un commit sur git). Les traductions sont conservées.",
+    "inbound_one": "{{count}} page pointe vers cette doc : son lien sera cassé.",
+    "inbound_other": "{{count}} pages pointent vers cette doc : leurs liens seront cassés.",
+    "redirect": "Rediriger son URL vers",
+    "redirectHelp": "Facultatif. Les anciens liens et favoris continuent de fonctionner.",
+    "submit": "Supprimer",
+    "done": "Doc supprimée."
+  }
+}

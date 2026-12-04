@@ -1,0 +1,32 @@
+{
+  "title": "Assistant",
+  "toggle": "Assistant",
+  "close": "Fermer",
+  "newChat": "Nouvelle conversation",
+  "intro": "Demandez-moi de rédiger, relire, traduire ou réorganiser votre doc.",
+  "suggestions": {
+    "s1": "Vérifie les liens cassés de la doc et corrige-les.",
+    "s2": "Écris un guide de démarrage pour ce projet.",
+    "s3": "Traduis les pages obsolètes."
+  },
+  "placeholder": "Posez une question sur votre doc… (Entrée pour envoyer)",
+  "send": "Envoyer",
+  "stop": "Arrêter",
+  "thinking": "Réflexion…",
+  "maxIterations": "Arrêté après trop d'étapes. Demandez-moi de continuer.",
+  "noKey": "Ajoutez votre clé d'API Anthropic pour utiliser l'assistant. Elle reste dans ce navigateur.",
+  "badKey": "La clé d'API a été refusée. Vérifiez-la dans Réglages → Assistant.",
+  "configure": "Ajouter une clé d'API",
+  "approve": { "title": "Autoriser {{name}} ?", "allow": "Autoriser", "always": "Toujours autoriser", "reject": "Refuser" },
+  "settings": {
+    "title": "Assistant",
+    "hint": "Claude, appelé depuis votre navigateur avec votre propre clé (facturé sur votre compte Anthropic).",
+    "apiKey": "Clé d'API Anthropic",
+    "apiKeyHelp": "Créez-en une sur console.anthropic.com. Stockée dans ce navigateur uniquement.",
+    "model": "Modèle",
+    "modelHelp": "Par défaut : {{model}}.",
+    "maxTokens": "Tokens max. par réponse",
+    "save": "Enregistrer",
+    "saved": "Réglages de l'assistant enregistrés."
+  }
+}

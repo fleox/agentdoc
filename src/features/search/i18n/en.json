@@ -1,0 +1,6 @@
+{
+  "title": "Command palette",
+  "placeholder": "Search docs, actions, pages…",
+  "empty": "Nothing found.",
+  "groups": { "docs": "Docs", "recent": "Recently edited", "actions": "Actions", "navigation": "Go to" }
+}

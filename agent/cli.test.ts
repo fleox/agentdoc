@@ -1,4 +1,4 @@
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { COMMANDS } from "./commands";
@@ -13,7 +13,11 @@ beforeAll(() => {
   process.env.AGENTDOC_HOME = mkdtempSync(join(tmpdir(), "agentdoc-cli-"));
 });
 
-const REQUIRED = ["help", "version", "status", "credentials", "site", "serve"];
+const REQUIRED = [
+  "help", "version", "status", "options", "install", "init", "credentials", "site", "doctor", "serve", "deploy-admin",
+  "docs", "categories", "sidebars", "versions", "locales", "translate", "blog", "pages", "assets", "config", "redirects", "reference",
+  "lint", "build", "publish", "import", "export", "tools", "mcp",
+];
 
 describe("CLI contract", () => {
   it("help --json lists every command with usage, options and subcommands", async () => {
@@ -48,6 +52,26 @@ describe("CLI contract", () => {
       [["site", "add", "x"], "usage"],
       [["credentials", "set", "nope:x"], "invalid-account"],
       [["credentials", "set", "firebase:x"], "invalid-account"],
+      [["init"], "usage"],
+      [["init", "x", "--template", "fancy"], "usage"],
+      [["docs", "get"], "usage"],
+      [["docs", "frobnicate"], "usage"],
+      [["docs", "move", "a"], "usage"],
+      [["docs", "create", "a.md", "--format", "html"], "usage"],
+      [["docs", "update", "a"], "usage"],
+      [["translate"], "usage"],
+      [["lint", "--min-severity", "loud"], "usage"],
+      [["reference", "from-openapi", "spec.json"], "usage"],
+      [["reference", "from-nothing", "x"], "usage"],
+      [["import", "nope"], "usage"],
+      [["import", "docusaurus"], "usage"],
+      [["export", "pdf", "x"], "usage"],
+      [["config", "set"], "usage"],
+      [["install"], "usage"],
+      [["tools", "call", "no_such_tool"], "usage"],
+      [["tools", "frobnicate"], "usage"],
+      [["versions", "create"], "usage"],
+      [["locales", "save", "fr"], "usage"],
     ];
     for (const [args, code] of cases) {
       const r = await cli(args);
@@ -86,6 +110,43 @@ describe("CLI contract", () => {
     expect((await cli(["site", "show"])).body.data.alias).toBe("acme");
     expect((await cli(["site", "forget", "acme"])).body.data.removed).toBe(true);
     expect((await cli(["site", "add", "bad", "--runtime", '{"backend":"git-json"}'])).body.error?.code).toBe("config-invalid");
+  });
+
+  it("documents the install choices and validates plans before touching anything", async () => {
+    const opts = await cli(["options"]);
+    expect(opts.code).toBe(0);
+    expect(opts.body.data.locations.map((l: { id: string }) => l.id)).toEqual(["github", "gitlab", "s3", "local-folder"]);
+    expect(opts.body.data.hostings.map((h: { id: string }) => h.id)).toContain("github-pages");
+    expect(opts.body.data.plan.example.alias).toBe("acme-docs");
+    const dir = mkdtempSync(join(tmpdir(), "agentdoc-plan-"));
+    const write = (plan: unknown) => {
+      const f = join(dir, `p${Math.random()}.json`);
+      writeFileSync(f, JSON.stringify(plan));
+      return f;
+    };
+    const secret = await cli(["install", "--plan", write({ alias: "x", project: { location: { type: "github", settings: { owner: "a", repo: "b", token: "ghp_x" } } } })]);
+    expect(secret.body.error).toMatchObject({ code: "invalid-plan", message: expect.stringContaining("token") });
+    const noCred = await cli(["install", "--plan", write({ alias: "x", project: { location: { type: "github", settings: { owner: "a", repo: "b" } } } })]);
+    expect(noCred.body.error).toMatchObject({ code: "invalid-plan", message: expect.stringContaining("credential") });
+    const relative = await cli(["install", "--plan", write({ alias: "x", project: { location: { type: "local-folder", settings: { path: "docs" } } } })]);
+    expect(relative.body.error?.code).toBe("invalid-plan");
+    const same = await cli(["install", "--plan", write({ alias: "x", project: { location: { type: "local-folder", settings: { path: dir } } }, hosting: { type: "local-folder", settings: { path: dir } } })]);
+    expect(same.body.error?.message).toContain("project folder itself");
+    expect((await cli(["install", "--plan", join(dir, "missing.json")])).body.error?.code).toBe("invalid-plan");
+  });
+
+  it("refuses a folder that is not a project, with a hint", async () => {
+    const empty = mkdtempSync(join(tmpdir(), "agentdoc-noproj-"));
+    const r = await cli(["docs", "list", "--project", empty]);
+    expect(r.code).toBe(2);
+    expect(r.body.error).toMatchObject({ code: "not-a-project", hint: expect.stringContaining("agentdoc init") });
+  });
+
+  it("lists the AI tools without a site", async () => {
+    const r = await cli(["tools", "list"]);
+    expect(r.code).toBe(0);
+    expect(r.body.data.tools.map((t: { name: string }) => t.name)).toEqual(expect.arrayContaining(["get_doc", "lint_docs", "publish_site"]));
+    expect(r.body.data.tools.find((t: { name: string }) => t.name === "publish_site").mutating).toBe(true);
   });
 
   it("every subcommand usage starts with its command", () => {

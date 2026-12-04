@@ -1,0 +1,224 @@
+{
+  "recommended": "Recommended",
+  "wizard": {
+    "title": "Set up AgentDoc",
+    "subtitle": "Docs your AI agent can write and maintain — 100 % static.",
+    "language": "Language",
+    "steps": {
+      "terms": "Welcome",
+      "content": "Content",
+      "hosting": "Hosting",
+      "install": "Install"
+    }
+  },
+  "terms": {
+    "title": "Welcome to AgentDoc",
+    "hint": "A few things to know before you start.",
+    "points": {
+      "static": "No server of ours: this admin runs in your browser and publishes plain static files to the host you choose.",
+      "docusaurus": "Your docs stay a Docusaurus-compatible project (docs/, sidebars, versions, i18n): hand-editable, importable, exportable.",
+      "yourData": "Your content lives where you put it — a git repo, a folder on this computer, or this browser.",
+      "secrets": "Tokens and keys stay in this browser. They are never written to config.js or to the repository.",
+      "warranty": "AgentDoc is provided as is, without warranty."
+    },
+    "accept": "I understand",
+    "start": "Get started",
+    "quickTitle": "Just trying it out?",
+    "quickHint": "Start a demo project stored in this browser, publish as a ZIP.",
+    "quickStart": "Quick start"
+  },
+  "content": {
+    "title": "Where do your docs live?",
+    "hint": "The Docusaurus project (docs/, sidebars.json, versions…). An existing Docusaurus project found there is imported.",
+    "testOk": "Connected",
+    "testFailed": "Connection failed",
+    "options": {
+      "github": {
+        "title": "GitHub repository",
+        "description": "One save = one commit. Review changes in pull requests.",
+        "details": "Use a fine-grained personal access token with Contents: read and write on this repository. It stays in this browser."
+      },
+      "gitlab": {
+        "title": "GitLab repository",
+        "description": "gitlab.com or self-managed.",
+        "details": "Use a project or personal access token with the api scope. It stays in this browser."
+      },
+      "local-folder": {
+        "title": "Folder on this computer",
+        "description": "Edit a local checkout (Chrome, Edge).",
+        "details": "AgentDoc reads and writes the files of the picked folder directly. Commit them with your usual git tools."
+      },
+      "browser": {
+        "title": "This browser (demo)",
+        "description": "Stored in this browser only. Great to try.",
+        "details": "Nothing leaves this browser. Clearing site data deletes the project — export it from Settings first."
+      }
+    }
+  },
+  "hosting": {
+    "title": "Where is the site published?",
+    "hint": "AgentDoc builds the static site in your browser and uploads it there. You can change it later in Settings.",
+    "deployAdmin": "Also publish this admin to the site (so you can edit from anywhere)",
+    "adminZip": "Also download this admin as a ZIP",
+    "folder": "Admin folder",
+    "folderHelp": "The admin is served at <site>/<folder>/.",
+    "options": {
+      "github-pages": {
+        "title": "GitHub Pages",
+        "description": "Free hosting from a repository branch."
+      },
+      "gitlab-pages": {
+        "title": "GitLab Pages",
+        "description": "Published by a tiny CI job."
+      },
+      "cloudflare-pages": {
+        "title": "Cloudflare Pages",
+        "description": "A Pages project connected to a repo."
+      },
+      "s3": {
+        "title": "S3-compatible bucket",
+        "description": "AWS S3, Cloudflare R2, OVHcloud, Scaleway…"
+      },
+      "local-folder": {
+        "title": "Folder on this computer",
+        "description": "Write the site to a local folder."
+      },
+      "zip": {
+        "title": "ZIP download",
+        "description": "Upload it anywhere by hand."
+      },
+      "none": {
+        "title": "Decide later",
+        "description": "Preview only for now."
+      }
+    }
+  },
+  "install": {
+    "title": "Ready to install",
+    "hint": "AgentDoc connects, then creates or imports the project.",
+    "siteTitle": "Site title",
+    "siteTitleHelp": "Used for a new project.",
+    "template": "New project",
+    "templateHelp": "Ignored when a project already exists there.",
+    "templates": {
+      "starter": "Starter docs (recommended)",
+      "empty": "Empty project"
+    },
+    "summary": {
+      "content": "Content",
+      "hosting": "Hosting"
+    },
+    "steps": {
+      "connect": "Checking the connection",
+      "open": "Opening the project",
+      "import": "Importing the Docusaurus project",
+      "seed": "Creating the project",
+      "save": "Saving the configuration",
+      "admin": "Publishing the admin"
+    },
+    "run": "Install",
+    "retry": "Retry",
+    "failed": "Installation failed",
+    "doneTitle": "All set!",
+    "mode": {
+      "seeded": "A new documentation project was created.",
+      "imported": "Your Docusaurus project was imported.",
+      "joined": "The existing AgentDoc project was opened."
+    },
+    "adminDeployed": "The admin is online",
+    "configJsTitle": "Use this admin from other browsers",
+    "configJsBody": "Put this config.js next to the admin's index.html (it holds no secret).",
+    "open": "Open the admin",
+    "footer": "Everything runs in your browser.",
+    "adminFailed": "The project is ready, but the admin could not be published (you can retry from Settings → Hosting & admin)"
+  },
+  "fields": {
+    "owner": "Owner",
+    "repo": "Repository",
+    "project": "Project path",
+    "branch": "Branch",
+    "root": "Project folder",
+    "rootHelp": "Folder of the Docusaurus project inside the repository (empty = root).",
+    "token": "Access token",
+    "tokenHelp": "Stored in this browser only.",
+    "apiBaseUrl": "API URL (self-hosted)",
+    "dir": "Folder",
+    "dirHelp": "Folder of the repository that is served (empty = root, or docs).",
+    "siteUrl": "Site URL",
+    "siteUrlHelp": "Public address the host serves the site at.",
+    "provider": "Provider",
+    "endpoint": "Endpoint",
+    "endpointHelp": "Empty for AWS (derived from the region).",
+    "region": "Region",
+    "bucket": "Bucket",
+    "prefix": "Key prefix",
+    "accessKeyId": "Access key ID",
+    "secretAccessKey": "Secret access key",
+    "forcePathStyle": "Path-style URLs",
+    "publicRead": "Upload with a public-read ACL",
+    "publicReadHelp": "For buckets not public through a bucket policy (OVHcloud, Scaleway)."
+  },
+  "folder": {
+    "pick": "Pick a folder",
+    "change": "Change folder",
+    "unsupported": "This browser can't open local folders. Use Chrome or Edge."
+  },
+  "errors": {
+    "missingFields": "Missing fields: {{detail}}",
+    "connection": "Could not connect: {{detail}}",
+    "readOnly": "This token can't write to the repository ({{detail}}).",
+    "folderRequired": "Pick the folder again: {{detail}}",
+    "noManifest": "The admin files can't be found — use a built admin.",
+    "generic": "{{detail}}"
+  },
+  "access": {
+    "title": "Connect to your docs",
+    "gitHint": "Enter your access token for {{repo}}. It stays in this browser.",
+    "folderHint": "The browser needs your permission again to open the project folder.",
+    "secretsHint": "Enter this browser's credentials for the storage.",
+    "folderDenied": "Folder access was not granted.",
+    "reconnect": "Reconnect folder",
+    "continue": "Continue",
+    "otherSite": "Use another docs site"
+  },
+  "settings": {
+    "sections": {
+      "data": "Data",
+      "hosting": "Hosting & admin"
+    },
+    "data": {
+      "title": "Data",
+      "description": "Where the documentation project is stored.",
+      "backend": "Backend",
+      "location": "Location",
+      "configJs": "config.js",
+      "configJsHelp": "Describes this backend for other browsers. Holds no secret.",
+      "actions": "Actions",
+      "refresh": "Pull remote changes",
+      "forget": "Forget this browser's credentials",
+      "forgetTitle": "Forget the credentials?",
+      "forgetHint": "The tokens and keys stored in this browser are removed. You'll be asked for them again.",
+      "switch": "Use another docs site",
+      "switchTitle": "Switch to another docs site?",
+      "switchHint": "This browser forgets the current configuration (the project itself is untouched) and shows the setup wizard."
+    },
+    "hosting": {
+      "title": "Hosting",
+      "description": "Where the built site is published. Secrets stay in this browser.",
+      "target": "Target",
+      "save": "Save",
+      "saved": "Hosting saved.",
+      "test": "Test connection"
+    },
+    "admin": {
+      "title": "Admin on the site",
+      "description": "Publish this admin next to your docs so anyone with access can edit from a browser.",
+      "actions": "Actions",
+      "deploy": "Publish the admin",
+      "deployed": "Admin published: {{url}}",
+      "uploadConfig": "Update config.js only",
+      "configUploaded": "config.js updated.",
+      "zip": "Download the admin (ZIP)"
+    }
+  }
+}

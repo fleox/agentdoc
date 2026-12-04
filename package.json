@@ -30,7 +30,7 @@
     "check:skills": "node scripts/check-skills.mjs",
     "hermes:build": "node scripts/build-hermes.mjs",
     "check:hermes": "node scripts/build-hermes.mjs --check && ([ ! -d hermes/tests ] || python3 -m unittest discover -s hermes/tests)",
-    "version": "node scripts/sync-version.mjs && npm run build && node scripts/build-hermes.mjs && git add -A plugin hermes .claude-plugin README.md docs",
+    "version": "node scripts/sync-version.mjs && npm run build && node scripts/build-hermes.mjs && git add -A plugin hermes .claude-plugin README.md website",
     "prepublishOnly": "npm run typecheck && npm test && npm run build && npm run check:skills"
   },
   "devDependencies": {

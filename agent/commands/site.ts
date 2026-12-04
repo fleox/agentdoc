@@ -177,12 +177,24 @@ export const siteCommand: Command = {
           installedAt: now,
           updatedAt: now,
         };
-        // TODO(contract): open the store (docs-fs / journal session) to prove
-        // the credentials, as AgentCRM's `site add` did through
-        // agent/ops/session.ts — comes back with the docs session layer.
         const warnings: string[] = [];
         putSite(site);
         warnings.push(...missingCredentials(site));
+        // Prove the credentials: open the project once (read-only) when
+        // nothing is missing. A failure is reported, the site stays registered.
+        if (!warnings.length && runtime.backend !== "local") {
+          try {
+            const { openSession } = await import("../ops/session");
+            const session = await openSession(a);
+            const docs = session.store.list("docs").length;
+            await session.close();
+            if (!docs) warnings.push("The project opened but holds no docs yet.");
+          } catch (err) {
+            const { toCliError } = await import("../output");
+            const e = toCliError(err);
+            warnings.push(`Could not open the project: ${e.message}${e.hint ? ` (${e.hint})` : ""}`);
+          }
+        }
         printResult(io, { ...site, warnings }, () => [`Registered ${a}: ${runtime.backend} → ${site.hosting?.type ?? "no hosting"}`, ...warnings.map((w) => `  warning: ${w}`)].join("\n"));
         return;
       }

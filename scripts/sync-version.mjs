@@ -32,10 +32,11 @@ for (const name of existsSync(skillsDir) ? readdirSync(skillsDir) : []) {
     }
   }
 }
-// Docs pin the same version in their copy-paste snippets.
-const docs = ["README.md", "docs/templates/agentdoc-cron.yml", ...(existsSync(join(root, "docs")) ? readdirSync(join(root, "docs")) : []).filter((f) => f.endsWith(".md")).map((f) => `docs/${f}`)];
-for (const doc of docs) {
-  const file = join(root, doc);
+// Docs (README + the website/ AgentDoc project) pin the same version in
+// their copy-paste snippets.
+const websiteDocs = join(root, "website", "docs");
+const docs = [join(root, "README.md"), ...(existsSync(websiteDocs) ? walk(websiteDocs) : [])];
+for (const file of docs) {
   if (!existsSync(file)) continue;
   const before = readFileSync(file, "utf8");
   const after = before.replace(/@(?:fleox-)?agent-doc\/agentdoc@\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?/g, `@fleox-agent-doc/agentdoc@${version}`);
@@ -47,5 +48,5 @@ for (const doc of docs) {
 console.log(`[sync-version] ${version} → ${existsSync(pluginJson) ? "plugin.json + " : ""}${files} file(s)`);
 
 function walk(dir) {
-  return readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(dir, e.name)) : e.name.endsWith(".md") ? [join(dir, e.name)] : []));
+  return readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(dir, e.name)) : /\.(md|mdx|ya?ml)$/.test(e.name) ? [join(dir, e.name)] : []));
 }

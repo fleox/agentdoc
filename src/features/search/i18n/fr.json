@@ -1,0 +1,6 @@
+{
+  "title": "Palette de commandes",
+  "placeholder": "Rechercher des docs, actions, pages…",
+  "empty": "Aucun résultat.",
+  "groups": { "docs": "Docs", "recent": "Modifiées récemment", "actions": "Actions", "navigation": "Aller à" }
+}

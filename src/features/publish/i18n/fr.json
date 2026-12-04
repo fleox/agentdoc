@@ -1,0 +1,32 @@
+{
+  "nav": "Publier",
+  "button": "Publier",
+  "palette": "Publier le site",
+  "pending_one": "{{count}} modification depuis la dernière publication",
+  "pending_other": "{{count}} modifications depuis la dernière publication",
+  "title": "Publier",
+  "subtitle": "Construisez le site statique dans votre navigateur et envoyez-le.",
+  "target": "Hébergement",
+  "change": "Modifier",
+  "check": "Vérifier les changements",
+  "publish": "Publier maintenant",
+  "building": "Construction du site…",
+  "progress": "{{done}} / {{total}} fichiers envoyés",
+  "failed": "Échec de la publication",
+  "zip": "Télécharger le site (ZIP)",
+  "downloadMirror": "Télécharger le ZIP",
+  "status": "État",
+  "pendingLabel": "Modifications en attente",
+  "last": "Dernière publication",
+  "never": "Jamais",
+  "hint": "Les fichiers inchangés sont ignorés (cache d'empreintes) et ceux des pages supprimées sont retirés de l'hébergement.",
+  "connectors": { "git-pages": "Dépôt git (Pages)", "s3": "Bucket compatible S3", "local-folder": "Dossier local", "browser-mirror": "ZIP (ce navigateur)" },
+  "noTarget": { "title": "Aucun hébergement configuré", "hint": "Choisissez où publier dans les Réglages, ou téléchargez le site en ZIP.", "configure": "Configurer l'hébergement" },
+  "plan": { "title": "Ce qui va changer", "upload": "À envoyer", "skip": "Inchangés", "delete": "À supprimer", "upToDate": "Le site est à jour." },
+  "done": {
+    "title": "Publié",
+    "summary": "{{uploaded}} envoyés, {{skipped}} inchangés, {{deleted}} supprimés.",
+    "failedDeletes_one": "{{count}} suppression a échoué ; elle sera retentée la prochaine fois.",
+    "failedDeletes_other": "{{count}} suppressions ont échoué ; elles seront retentées la prochaine fois."
+  }
+}

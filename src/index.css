@@ -84,3 +84,78 @@
   --srf-200: var(--acc-100);
   --srf-100: var(--acc-50);
 }
+
+/* ─── Editor prose (Tiptap content, features/editor) ─────────────────── */
+.adoc-prose {
+  @apply text-[15px] leading-7 text-surface-800 dark:text-surface-200;
+}
+.adoc-prose > * + * {
+  margin-top: 0.75em;
+}
+.adoc-prose h1 {
+  @apply mt-8 text-2xl font-bold tracking-tight text-surface-900 dark:text-white;
+}
+.adoc-prose h2 {
+  @apply mt-8 border-b border-surface-100 pb-1 text-xl font-semibold tracking-tight text-surface-900 dark:border-surface-800 dark:text-white;
+}
+.adoc-prose h3 {
+  @apply mt-6 text-lg font-semibold text-surface-900 dark:text-white;
+}
+.adoc-prose h4,
+.adoc-prose h5,
+.adoc-prose h6 {
+  @apply mt-5 font-semibold text-surface-900 dark:text-white;
+}
+.adoc-prose a {
+  @apply text-accent-700 underline decoration-accent-300 underline-offset-2 dark:text-accent-300;
+}
+.adoc-prose ul {
+  @apply list-disc pl-6;
+}
+.adoc-prose ol {
+  @apply list-decimal pl-6;
+}
+.adoc-prose li > p {
+  margin: 0;
+}
+.adoc-prose blockquote {
+  @apply border-l-4 border-surface-200 pl-4 text-surface-600 dark:border-surface-700 dark:text-surface-400;
+}
+.adoc-prose code {
+  @apply rounded bg-surface-100 px-1 py-0.5 font-mono text-[0.85em] text-surface-800 dark:bg-surface-800 dark:text-surface-100;
+}
+.adoc-prose pre {
+  @apply relative overflow-x-auto rounded-md bg-surface-900 p-3 font-mono text-[13px] leading-6 text-surface-100 dark:bg-black/40;
+}
+.adoc-prose pre code {
+  @apply bg-transparent p-0 text-inherit;
+}
+.adoc-prose pre[data-meta]::before,
+.adoc-prose pre code[class*="language-"]::before {
+  @apply absolute right-2 top-1 font-sans text-2xs text-surface-400;
+}
+.adoc-prose pre[data-meta]::before {
+  content: attr(data-meta);
+}
+.adoc-prose hr {
+  @apply my-6 border-surface-200 dark:border-surface-800;
+}
+.adoc-prose img {
+  @apply inline-block max-h-96 max-w-full rounded border border-surface-200 dark:border-surface-800;
+}
+.adoc-prose img.ProseMirror-selectednode {
+  @apply ring-2 ring-accent-400;
+}
+.adoc-prose .admonition-content > :first-child {
+  margin-top: 0;
+}
+.adoc-prose .admonition-content > * + * {
+  margin-top: 0.5em;
+}
+.adoc-prose p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  @apply pointer-events-none float-left h-0 text-surface-400;
+}
+.adoc-prose .ProseMirror-gapcursor:after {
+  @apply border-surface-900 dark:border-white;
+}

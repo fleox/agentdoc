@@ -1,0 +1,24 @@
+{
+  "nav": "Checks",
+  "title": "Checks",
+  "summary": "{{docs}} docs checked",
+  "byRule": "By rule",
+  "byFile": "By file",
+  "allScopes": "All versions & locales",
+  "severity": { "error": "Errors", "warning": "Warnings", "info": "Info" },
+  "clean": { "title": "No issue", "hint": "Links, images, front matter and translations look good." },
+  "rules": {
+    "broken-link": "Broken links",
+    "broken-anchor": "Broken anchors",
+    "missing-image": "Missing images",
+    "orphan-page": "Orphan pages",
+    "front-matter": "Front matter",
+    "duplicate-title": "Duplicate titles",
+    "unsupported-mdx": "Unsupported MDX",
+    "stale-translation": "Outdated translations",
+    "missing-translation": "Missing translations",
+    "stale-page": "Stale pages",
+    "style": "Style guide",
+    "duplicate-route": "Duplicate URLs"
+  }
+}

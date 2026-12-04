@@ -1,0 +1,48 @@
+{
+  "title": "AgentDoc",
+  "tagline": "The static documentation platform your AI agent can write and maintain",
+  "url": "https://fleox.github.io",
+  "baseUrl": "/agentdoc/",
+  "favicon": "img/favicon.svg",
+  "onBrokenLinks": "warn",
+  "i18n": { "defaultLocale": "en", "locales": ["en"] },
+  "docs": {
+    "routeBasePath": "docs",
+    "editUrl": "https://github.com/fleox/agentdoc/edit/main/website/",
+    "showLastUpdateTime": true,
+    "numberPrefixParser": true,
+    "breadcrumbs": true
+  },
+  "blog": null,
+  "navbar": {
+    "title": "AgentDoc",
+    "logo": { "alt": "AgentDoc", "src": "img/favicon.svg" },
+    "items": [
+      { "type": "docSidebar", "sidebarId": "docs", "label": "Docs", "position": "left" },
+      { "to": "/docs/reference/cli", "label": "CLI", "position": "left" },
+      { "type": "search", "position": "right" },
+      { "href": "https://github.com/fleox/agentdoc", "label": "GitHub", "position": "right" }
+    ]
+  },
+  "footer": {
+    "style": "dark",
+    "links": [
+      { "title": "Docs", "items": [{ "label": "Introduction", "to": "/docs/intro" }, { "label": "Getting started", "to": "/docs/getting-started/cli" }, { "label": "Reference", "to": "/docs/reference/cli" }] },
+      { "title": "Project", "items": [{ "label": "GitHub", "href": "https://github.com/fleox/agentdoc" }, { "label": "npm", "href": "https://www.npmjs.com/package/@fleox-agent-doc/agentdoc" }] }
+    ],
+    "copyright": "AgentDoc — built with AgentDoc."
+  },
+  "colorMode": { "defaultMode": "light", "respectPrefersColorScheme": true },
+  "tableOfContents": { "minHeadingLevel": 2, "maxHeadingLevel": 3 },
+  "search": { "enabled": true },
+  "llms": { "enabled": true, "fullText": true, "rawMarkdown": true },
+  "theme": { "id": "default" },
+  "styleGuide": {
+    "notes": "Audience: developers and technical writers who drive AgentDoc from a terminal or an AI agent. Second person, present tense, short sentences. Commands are copy-pasteable and shown with the plain `agentdoc` binary name.",
+    "forbiddenTerms": [{ "term": "simply" }, { "term": "just" }, { "term": "obviously" }, { "term": "login", "replacement": "sign in" }],
+    "maxTitleLength": 60,
+    "requireDescription": true,
+    "staleAfterDays": 365
+  },
+  "locales": [{ "code": "en", "label": "English" }]
+}

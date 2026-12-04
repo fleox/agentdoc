@@ -1,0 +1,35 @@
+{
+  "nav": "Blog",
+  "title": "Blog",
+  "new": "Nouvel article",
+  "create": "Créer",
+  "created": "Article créé.",
+  "draft": "Brouillon",
+  "delete": "Supprimer",
+  "deleted": "Article supprimé.",
+  "deleteTitle": "Supprimer « {{title}} » ?",
+  "save": "Enregistrer",
+  "empty": { "title": "Aucun article pour l'instant", "hint": "Annoncez des versions, partagez des tutoriels — les articles vivent dans blog/." },
+  "cols": { "title": "Titre", "date": "Date", "authors": "Auteurs", "tags": "Tags" },
+  "fields": {
+    "title": "Titre",
+    "slug": "Slug",
+    "date": "Date",
+    "authors": "Auteurs",
+    "authorsHelp": "Clés d'auteurs, séparées par des virgules ({{list}}).",
+    "tags": "Tags",
+    "description": "Description",
+    "image": "Image sociale",
+    "draft": "Brouillon (non publié)",
+    "unlisted": "Non listé"
+  },
+  "authors": {
+    "title": "Auteurs",
+    "add": "Ajouter un auteur",
+    "edit": "Modifier l'auteur",
+    "empty": "Aucun auteur pour l'instant.",
+    "saved": "Auteur enregistré.",
+    "deleteTitle": "Supprimer {{name}} ?",
+    "fields": { "name": "Nom", "id": "Clé", "title": "Fonction", "url": "URL", "image": "URL de l'image", "email": "E-mail" }
+  }
+}

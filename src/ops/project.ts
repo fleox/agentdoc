@@ -1,12 +1,13 @@
-// CONTRACT STUB (see CLAUDE.md "Ops contract") — owned by agent A.
-// Signatures are stable; implement the bodies, add optional params / new exports freely.
+// The resolved project of one version × locale (cached per store
+// revision — see helpers.modelFor).
 
-import type { OpsContext } from "./context";
 import type { ProjectModel } from "../core/project";
+import { assertCan, type OpsContext } from "./context";
 import type { DocRefOptions } from "./contract";
-import { notImplemented } from "./stub";
+import { modelFor, scope } from "./helpers";
 
 export function getProject(ctx: OpsContext, opts?: DocRefOptions): ProjectModel {
-  void [ctx, opts];
-  throw notImplemented("getProject");
+  assertCan(ctx, "docs.read");
+  const { version, locale } = scope(ctx.store, opts);
+  return modelFor(ctx.store, version, locale);
 }

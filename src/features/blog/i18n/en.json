@@ -1,0 +1,35 @@
+{
+  "nav": "Blog",
+  "title": "Blog",
+  "new": "New post",
+  "create": "Create",
+  "created": "Post created.",
+  "draft": "Draft",
+  "delete": "Delete",
+  "deleted": "Post deleted.",
+  "deleteTitle": "Delete “{{title}}”?",
+  "save": "Save",
+  "empty": { "title": "No post yet", "hint": "Announce releases, share tutorials — posts live in blog/." },
+  "cols": { "title": "Title", "date": "Date", "authors": "Authors", "tags": "Tags" },
+  "fields": {
+    "title": "Title",
+    "slug": "Slug",
+    "date": "Date",
+    "authors": "Authors",
+    "authorsHelp": "Author keys, comma-separated ({{list}}).",
+    "tags": "Tags",
+    "description": "Description",
+    "image": "Social image",
+    "draft": "Draft (not published)",
+    "unlisted": "Unlisted"
+  },
+  "authors": {
+    "title": "Authors",
+    "add": "Add author",
+    "edit": "Edit author",
+    "empty": "No author yet.",
+    "saved": "Author saved.",
+    "deleteTitle": "Delete {{name}}?",
+    "fields": { "name": "Name", "id": "Key", "title": "Title", "url": "URL", "image": "Image URL", "email": "Email" }
+  }
+}

@@ -18,7 +18,24 @@
     "extensionErrors_one": "{{count}} extension n'a pas pu être chargée : {{list}}",
     "extensionErrors_other": "{{count}} extensions n'ont pas pu être chargées : {{list}}",
     "tagline": "La plateforme de documentation statique que votre agent IA écrit et maintient.",
-    "placeholder": "Admin AgentDoc — bientôt disponible"
+    "opsPending": "Pas encore disponible",
+    "backHome": "Retour à l'accueil",
+    "empty": {
+      "title": "Démarrez votre documentation",
+      "hint": "Ce projet est vide. Partez d'un modèle ou importez un site Docusaurus existant.",
+      "siteTitle": "Titre du site",
+      "starter": "Doc de démarrage",
+      "blank": "Projet vide",
+      "importTitle": "Importer un projet Docusaurus",
+      "importHint": "Choisissez le dossier qui contient docusaurus.config.(ts|js), docs/ et les sidebars. Tout est converti sans perte.",
+      "importButton": "Choisir un dossier…",
+      "notDocusaurus": "Ce dossier ne ressemble pas à un projet Docusaurus (ni docusaurus.config.*, ni docs/)."
+    },
+    "unsaved": {
+      "title": "Quitter sans enregistrer ?",
+      "hint": "Vos modifications non enregistrées seront perdues.",
+      "leave": "Quitter"
+    }
   },
   "topbar": {
     "search": "Rechercher…",
@@ -29,7 +46,10 @@
     "userMenu": "Compte",
     "signOut": "Se déconnecter",
     "profile": "Profil",
-    "role": "Rôle : {{role}}"
+    "role": "Rôle : {{role}}",
+    "currentVersion": "Next (courante)",
+    "version": "Version",
+    "locale": "Langue"
   },
   "roles": {
     "admin": "Admin",
@@ -119,5 +139,21 @@
   },
   "setupRequired": {
     "title": "Configurer AgentDoc"
+  },
+  "nav": {
+    "main": "Navigation principale",
+    "expand": "Déplier le menu",
+    "collapse": "Replier",
+    "settings": "Réglages",
+    "sections": {
+      "content": "Contenu",
+      "structure": "Structure",
+      "quality": "Qualité et publication"
+    }
+  },
+  "assetPicker": {
+    "title": "Choisir une image",
+    "upload": "Envoyer",
+    "empty": "Aucun fichier. Envoyez-en un."
   }
 }

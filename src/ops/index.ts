@@ -17,3 +17,4 @@ export * from "./project";
 export * from "./seed";
 export * from "./stats";
 export * from "./publish";
+export * from "./users";

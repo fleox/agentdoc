@@ -53,8 +53,8 @@ export function printResult(io: Io, data: unknown, human: () => string): void {
 
 const OPS_HINTS: Record<string, string> = {
   forbidden: "The user the CLI acts as lacks this permission (see `site show` → user). Ask an admin, or re-register the site with an admin user (`site add … --user <email>`).",
-  notFound: "Check the id (list commands print them: `records list --object …`, `objects list`, `views list`…).",
-  validation: "Fix the input and retry (`agentdoc help <command>` lists the options; for record fields, `objects get <object>` lists field ids, types and select options).",
+  notFound: "Check the reference (list commands print them: `docs list`, `docs search <words>`, `blog list`, `pages list`, `assets list`, `versions list`, `locales list`).",
+  validation: "Fix the input and retry (`agentdoc help <command>` lists the options; front matter keys follow Docusaurus).",
   conflict: "Something with the same key already exists — list it first, then update instead of creating.",
   invalid: "Check the arguments with `agentdoc help <command>`.",
 };

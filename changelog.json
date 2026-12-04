@@ -1,0 +1,17 @@
+{
+  "versions": [
+    {
+      "version": "0.1.0",
+      "date": "2026-12-04",
+      "breaking": false,
+      "changes": [
+        "First release: Docusaurus-compatible docs projects (docs, sidebars, categories, versions, i18n, blog, pages, static assets) stored in a git repository, a bucket or a local folder, rendered to a 100% static site without a Docusaurus / webpack build.",
+        "Browser admin hosted next to the site (<site>/admin/), no server.",
+        "agentdoc CLI: init, import / export docusaurus, docs / categories / sidebars / versions / locales / blog / pages / assets / config / redirects, lint, build, publish (hash skip, stale deletes, plan unless --yes), translate, reference from-openapi / from-cli-help, install / doctor / deploy-admin, serve with live preview.",
+        "MCP server (agentdoc mcp) and AI tool catalog shared with the admin assistant.",
+        "Claude Code skills (agentdoc-install, agentdoc-manage, agentdoc-write, agentdoc-admin, agentdoc-extensions) and Hermes Agent skills."
+      ],
+      "actions": []
+    }
+  ]
+}

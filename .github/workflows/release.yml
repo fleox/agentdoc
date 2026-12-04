@@ -1,7 +1,7 @@
 name: Release
 
 # Push a tag made by `npm version <patch|minor|major>` (vX.Y.Z) to publish
-# that version to npm and create the GitHub Release. See docs/releasing.md.
+# that version to npm and create the GitHub Release. See website/docs/contributing/releasing.md.
 
 on:
   push:
