@@ -1,0 +1,123 @@
+{
+  "app": {
+    "name": "AgentDoc",
+    "loading": "Loading…",
+    "loadError": "Could not load the documentation project.",
+    "retry": "Retry",
+    "notFound": "Page not found",
+    "passphraseTitle": "Unlock your docs",
+    "passphraseHint": "The data is encrypted. Enter the passphrase created at install — it stays in this browser only.",
+    "passphrase": "Passphrase",
+    "passphraseWrong": "Wrong passphrase: the data could not be decrypted.",
+    "unlock": "Unlock",
+    "resetSetup": "Use another docs site",
+    "safeMode": {
+      "banner": "Safe mode: external extensions are not loaded.",
+      "exit": "Leave safe mode"
+    },
+    "extensionErrors_one": "{{count}} extension failed to load: {{list}}",
+    "extensionErrors_other": "{{count}} extensions failed to load: {{list}}",
+    "tagline": "The static documentation platform your AI agent can write and maintain.",
+    "placeholder": "AgentDoc admin — coming soon"
+  },
+  "topbar": {
+    "search": "Search…",
+    "searchShortcut": "⌘K",
+    "darkMode": "Dark mode",
+    "lightMode": "Light mode",
+    "language": "Language",
+    "userMenu": "Account",
+    "signOut": "Sign out",
+    "profile": "Profile",
+    "role": "Role: {{role}}"
+  },
+  "roles": {
+    "admin": "Admin",
+    "editor": "Editor",
+    "viewer": "Viewer"
+  },
+  "common": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "close": "Close",
+    "delete": "Delete",
+    "edit": "Edit",
+    "create": "Create",
+    "add": "Add",
+    "remove": "Remove",
+    "confirm": "Confirm",
+    "search": "Search",
+    "clear": "Clear",
+    "none": "None",
+    "yes": "Yes",
+    "no": "No",
+    "loading": "Loading…",
+    "empty": "Nothing here yet.",
+    "noResults": "No results",
+    "select": "Select…",
+    "more": "More",
+    "back": "Back",
+    "next": "Next",
+    "previous": "Previous",
+    "done": "Done",
+    "today": "Today",
+    "saved": "Saved",
+    "copied": "Copied",
+    "copy": "Copy",
+    "unknown": "Unknown",
+    "comingSoon": "Coming soon",
+    "readOnly": "Read-only access",
+    "error": "Something went wrong."
+  },
+  "confirm": {
+    "title": "Are you sure?",
+    "deleteTitle": "Delete {{name}}?",
+    "irreversible": "This can't be undone."
+  },
+  "storage": {
+    "actions": {
+      "upload": "Uploading file",
+      "delete": "Deleting file",
+      "rename": "Renaming file",
+      "get": "Reading file",
+      "list": "Listing files",
+      "createFolder": "Creating folder",
+      "renameFolder": "Renaming folder",
+      "deleteFolder": "Deleting folder",
+      "commit": "Saving changes"
+    },
+    "errors": {
+      "network": "{{action}}: network error or CORS blocked. Check your connection.",
+      "auth": "{{action}}: authentication failed. Check the storage credentials in Settings.",
+      "notFound": "{{action}}: not found on the storage.",
+      "tooLarge": "{{action}}: file too large for the storage.",
+      "rateLimited": "{{action}}: too many requests, please retry in a moment.",
+      "serverError": "{{action}}: storage server error ({{status}}). Please retry.",
+      "generic": "{{action}} failed ({{status}}){{detail}}.",
+      "unsupported": "{{action}}: not supported by the \"{{connector}}\" storage.",
+      "unknownConnector": "Unknown storage \"{{connector}}\". Check Settings.",
+      "folderAccess": "No access to the local folder. Open Settings and click “Reconnect folder”."
+    }
+  },
+  "connectors": {
+    "pages": {
+      "enabled": "GitHub Pages enabled for this repository.",
+      "enableHint": "Enable GitHub Pages for {{repo}}: Settings → Pages → Deploy from branch {{branch}}, folder {{folder}}."
+    }
+  },
+  "errors": {
+    "forbidden": "You don't have permission to do that.",
+    "notFound": "Not found.",
+    "validation": "Some fields are invalid."
+  },
+  "ui": {
+    "empty": "Nothing to show",
+    "dismiss": "Dismiss",
+    "openMenu": "Open menu",
+    "sortAsc": "Sort ascending",
+    "sortDesc": "Sort descending"
+  },
+  "setupRequired": {
+    "title": "Set up AgentDoc"
+  }
+}

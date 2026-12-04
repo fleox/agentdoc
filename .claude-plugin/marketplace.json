@@ -1,0 +1,14 @@
+{
+  "name": "agentdoc",
+  "owner": { "name": "fleox" },
+  "description": "AgentDoc — the static documentation platform your AI agent can write and maintain: Docusaurus-compatible docs on storage you own, driven from Claude Code.",
+  "plugins": [
+    {
+      "name": "agentdoc",
+      "source": "./plugin",
+      "description": "Skills to install AgentDoc, manage its docs sites, write and restructure documentation (style guide, lint before publish) and administer versions, locales, appearance and extensions.",
+      "category": "productivity",
+      "tags": ["documentation", "docusaurus", "docs", "static-site", "markdown", "mcp"]
+    }
+  ]
+}

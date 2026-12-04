@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#18181b" />
+    <meta name="google" content="notranslate" />
+    <!-- The docs admin is internal-only: never index it. -->
+    <meta name="robots" content="noindex, nofollow, noarchive" />
+    <meta name="googlebot" content="noindex, nofollow, noarchive" />
+    <title>AgentDoc</title>
+    <!-- External extensions (src/extensions/) import these bare specifiers;
+         the stubs re-export the admin's own instances (one React). Must stay
+         before any module script. Kept in sync by src/extensions/runtime.test.ts. -->
+    <script type="importmap">
+      {
+        "imports": {
+          "react": "./runtime/react.js",
+          "react/jsx-runtime": "./runtime/react-jsx-runtime.js",
+          "react-dom": "./runtime/react-dom.js",
+          "react-dom/client": "./runtime/react-dom-client.js",
+          "react-i18next": "./runtime/react-i18next.js",
+          "lucide-react": "./runtime/lucide-react.js",
+          "@agent-doc/runtime": "./runtime/agentdoc-runtime.js"
+        }
+      }
+    </script>
+    <script>
+      // Anti-FOUC: apply the workspace appearance cached by the last visit
+      // (localStorage "agentdoc.appearance", written by
+      // src/appearance/apply.ts — same steps as applyAppearanceCache) and the
+      // light / dark mode synchronously, before React renders.
+      (function () {
+        var d = document,
+          root = d.documentElement,
+          cache = null;
+        try {
+          var raw = localStorage.getItem("agentdoc.appearance");
+          cache = raw ? JSON.parse(raw) : null;
+          if (!cache || cache.v !== 1) cache = null;
+        } catch (e) {}
+        function style(id, css) {
+          if (!css) return;
+          var el = d.createElement("style");
+          el.id = id;
+          el.textContent = css;
+          d.head.appendChild(el);
+        }
+        if (cache) {
+          try {
+            style("agentdoc-appearance", cache.css);
+            for (var k in cache.attrs) root.setAttribute(k, cache.attrs[k]);
+            if (cache.fontHref) {
+              var link = d.createElement("link");
+              link.id = "agentdoc-font";
+              link.rel = "stylesheet";
+              link.href = cache.fontHref;
+              d.head.appendChild(link);
+            }
+            style("agentdoc-theme-css", cache.themeCss);
+            style("agentdoc-custom-css", cache.customCss);
+            // Theme / custom CSS must come after the app stylesheet (parsed later).
+            d.addEventListener("DOMContentLoaded", function () {
+              ["agentdoc-theme-css", "agentdoc-custom-css"].forEach(function (id) {
+                var el = d.getElementById(id);
+                if (el) d.head.appendChild(el);
+              });
+            });
+            if (cache.favicon) {
+              var icon = d.querySelector('link[rel="icon"]');
+              if (icon) {
+                icon.setAttribute("data-default-href", icon.getAttribute("href") || "");
+                icon.removeAttribute("type");
+                icon.setAttribute("href", cache.favicon);
+              }
+            }
+          } catch (e) {}
+        }
+        try {
+          var stored = localStorage.getItem("agentdoc.theme");
+          var mode = cache && cache.defaultMode;
+          var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+          var theme = stored === "dark" || stored === "light" ? stored : mode === "dark" || mode === "light" ? mode : prefersDark ? "dark" : "light";
+          if (theme === "dark") root.classList.add("dark");
+        } catch (e) {}
+      })();
+    </script>
+    <style>
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: #ffffff;
+      }
+      html.dark,
+      html.dark body {
+        background: #0f0f11;
+      }
+      .agentdoc-boot {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+      }
+      .agentdoc-boot-spinner {
+        width: 32px;
+        height: 32px;
+        border: 3px solid rgba(113, 113, 122, 0.25);
+        border-top-color: rgb(var(--acc-500, 51 102 255));
+        border-radius: 50%;
+        animation: agentdoc-boot-spin 0.85s linear infinite;
+      }
+      @keyframes agentdoc-boot-spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root">
+      <div class="agentdoc-boot" aria-hidden="true">
+        <div class="agentdoc-boot-spinner"></div>
+      </div>
+    </div>
+    <!-- Runtime config bootstrap — must load synchronously, before the
+         main bundle. Cache-busted so a freshly written config.js is never
+         shadowed by a cached null stub (same trick as cms-ia). -->
+    <script>
+      document.write('<script src="./config.js?_t=' + Date.now() + '"><\/script>');
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

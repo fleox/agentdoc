@@ -1,0 +1,13 @@
+node_modules
+.env
+.env.local
+.env.local*
+.DS_Store
+*.log
+.vite
+coverage
+dist
+__pycache__/
+*.pyc
+.claude/worktrees
+.github/demos/out/
