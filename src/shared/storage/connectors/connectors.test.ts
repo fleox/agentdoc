@@ -107,6 +107,39 @@ describe("git-pages connector", () => {
   });
 });
 
+describe("git-pages connector (AgentDoc additions)", () => {
+  beforeEach(() => vi.stubGlobal("fetch", vi.fn(async () => new Response("{}", { status: 200 }))));
+  afterEach(() => vi.unstubAllGlobals());
+  beforeEach(() => {
+    remote.files.clear();
+    remote.commits.length = 0;
+    remote.head = 0;
+  });
+  const base = { provider: "github" as const, owner: "me", repo: "site", branch: "main", token: "t" };
+
+  it("commits with the caller's human message", async () => {
+    const c = createGitPagesConnector({ ...base, host: "other" });
+    await c.commitBatch!([{ type: "put", path: "docs/a.md", content: "a" }], { message: "Create doc a.md" });
+    expect(remote.commits.map((x) => x.message)).toEqual(["Create doc a.md"]);
+    // Data branch: still [skip ci].
+    const data = createGitPagesConnector({ ...base, branch: "agentdoc-data" });
+    await data.commitBatch!([{ type: "put", path: "docs/b.md", content: "b" }], { message: "Update doc b.md" });
+    expect(remote.commits[1].message).toBe("Update doc b.md [skip ci]");
+  });
+
+  it("reports the head as its revision and reads many files from one listing", async () => {
+    remote.files.set("docs/a.md", "A");
+    remote.files.set("docs/b.md", "B");
+    const c = createGitPagesConnector({ ...base });
+    expect(await c.revision!()).toBe("c0");
+    expect(await c.getMany!(["docs/a.md", "docs/b.md", "docs/missing.md"])).toEqual(new Map([["docs/a.md", "A"], ["docs/b.md", "B"]]));
+    await c.commitBatch!([{ type: "put", path: "docs/c.md", content: "C" }]);
+    expect(await c.revision!()).toBe("c1");
+    // A fresh listing after our own commit.
+    expect((await c.getMany!(["docs/c.md"])).get("docs/c.md")).toBe("C");
+  });
+});
+
 describe("s3 connector", () => {
   const calls: Array<{ method: string; url: string; headers: Record<string, string> }> = [];
   beforeEach(() => {

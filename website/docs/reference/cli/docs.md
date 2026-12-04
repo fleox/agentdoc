@@ -5,7 +5,6 @@ sidebar_position: 12
 sidebar_label: docs
 agentdoc_generated: "cli-help: agentdoc"
 ---
-
 Read and write doc pages of the project (Docusaurus docs/ folder): list, read (front matter + body + headings + inbound links), create, update, delete, move with link rewriting + redirect, reorder a folder, full-text search.
 
 ```bash
@@ -97,7 +96,7 @@ agentdoc docs reorder <dir> <path> <path>…
 | `--as` | string | Act as this user (email or id) instead of the site's user. |
 | `--version` | string | Docs version ("current" = the working copy, default). |
 | `--locale` | string | Locale code (default: the site's default locale). |
-| `--dir` | string | list: only docs under this folder (relative to the docs folder). |
+| `--dir` | string | list: only docs under this folder (relative to the docs folder). A project folder (agentdoc.config.json) is taken as --project. |
 | `--project` | string | Work on the local AgentDoc project in this folder (what --dir means for the other commands). |
 | `--query` | string | list: substring of title / id / path. |
 | `--no-drafts` |  | list: hide draft docs. |

@@ -5,7 +5,6 @@
 // the data backend (never a secret) — into /admin/ of the hosting target,
 // or packs them as a ZIP.
 
-import JSZip from "jszip";
 import { buildConfigJsSource, type RuntimeConfig } from "../../../lib/runtimeConfig";
 import { bytesToBase64 } from "../../../shared/git/encoding";
 import { uploadFile, withStorageBatch } from "../../../shared/siteFiles";
@@ -86,7 +85,7 @@ export async function uploadConfigJs(target: StorageConfig, folder: string, runt
 export async function buildAdminZip(runtime: RuntimeConfig): Promise<Blob> {
   const bust = String(Date.now());
   const manifest = await loadManifest();
-  const zip = new JSZip();
+  const zip = new (await import("jszip")).default(); // loaded on demand
   for (const file of manifest.files) zip.file(file, await fetchAdminFile(file, bust));
   zip.file(ADMIN_MANIFEST, JSON.stringify(manifest, null, 2) + "\n");
   zip.file("config.js", buildConfigJsSource(runtime));

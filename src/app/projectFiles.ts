@@ -36,6 +36,24 @@ export async function readFileList(list: FileList | File[]): Promise<ProjectFile
   return files;
 }
 
+// A .zip of a Docusaurus project (works in every browser, no folder
+// picker). A single top-level folder (zip of the project folder itself) is
+// stripped; macOS metadata entries are ignored. JSZip loads on demand.
+export async function readZip(data: Blob | ArrayBuffer | Uint8Array): Promise<ProjectFiles> {
+  const { default: JSZip } = await import("jszip");
+  const zip = await JSZip.loadAsync(data);
+  const entries = Object.values(zip.files).filter((e) => !e.dir && !e.name.startsWith("__MACOSX/") && !/(^|\/)\.DS_Store$/.test(e.name));
+  const tops = new Set(entries.map((e) => (e.name.includes("/") ? e.name.split("/")[0] : "")));
+  const strip = tops.size === 1 && !tops.has("") && !entries.some((e) => DOCUSAURUS_CONFIG_FILES.includes(e.name)) ? `${[...tops][0]}/` : "";
+  const files: ProjectFiles = new Map();
+  for (const entry of entries) {
+    const rel = entry.name.slice(strip.length);
+    if (!rel || shouldSkip(rel)) continue;
+    files.set(rel, isTextPath(rel) ? await entry.async("string") : await entry.async("uint8array"));
+  }
+  return files;
+}
+
 // File System Access directory handle (Chromium).
 export async function readDirectoryHandle(handle: FileSystemDirectoryHandle, prefix = "", into: ProjectFiles = new Map()): Promise<ProjectFiles> {
   const entries = (handle as unknown as { entries(): AsyncIterable<[string, FileSystemHandle]> }).entries();

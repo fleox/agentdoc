@@ -16,7 +16,7 @@ beforeAll(() => {
 const REQUIRED = [
   "help", "version", "status", "options", "install", "init", "credentials", "site", "doctor", "serve", "deploy-admin",
   "docs", "categories", "sidebars", "versions", "locales", "translate", "blog", "pages", "assets", "config", "redirects", "reference",
-  "lint", "build", "publish", "import", "export", "tools", "mcp",
+  "lint", "build", "publish", "import", "export", "tools", "mcp", "appearance", "ext",
 ];
 
 describe("CLI contract", () => {
@@ -133,6 +133,14 @@ describe("CLI contract", () => {
     const same = await cli(["install", "--plan", write({ alias: "x", project: { location: { type: "local-folder", settings: { path: dir } } }, hosting: { type: "local-folder", settings: { path: dir } } })]);
     expect(same.body.error?.message).toContain("project folder itself");
     expect((await cli(["install", "--plan", join(dir, "missing.json")])).body.error?.code).toBe("invalid-plan");
+  });
+
+  it("answers unknown ext / appearance actions with a usage error", async () => {
+    for (const cmd of ["ext", "appearance"]) {
+      const r = await cli([cmd, "nope"]);
+      expect(r.code).toBe(2);
+      expect(r.body.error).toMatchObject({ code: "usage", hint: expect.stringContaining("Actions:") });
+    }
   });
 
   it("refuses a folder that is not a project, with a hint", async () => {

@@ -24,8 +24,13 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
-      # Bundle tests (they skip without dist/agent): the CLI runs with Node alone.
-      - run: npx vitest run agent/bundle.test.ts
+      # Bundle tests (they skip without dist/agent): the CLI runs with Node
+      # alone, and the MCP server answers over the real stdio of the bundle.
+      # Example extensions (external/) → dist/extensions/*.zip: type-checked,
+      # built and packed; the extensions e2e installs the feedback module and
+      # checks its AI tool reaches tools list / call and MCP.
+      - run: npm run build:examples
+      - run: npx vitest run agent/bundle.test.ts agent/e2e-mcp.test.ts agent/e2e-extensions.test.ts
       - run: npm run check:skills
       # Hermes Agent skills (generated from plugin/skills) + their Python tests.
       - run: npm run check:hermes
@@ -40,4 +45,23 @@ jobs:
         run: |
           node dist/agent/agentdoc.mjs lint --dir website --min-severity error
           node dist/agent/agentdoc.mjs build --dir website --out /tmp/agentdoc-website
+      # The generated CLI reference (website/docs/reference/cli) must match
+      # `help`: regenerate it after changing a command (see AGENTS.md).
+      - name: CLI reference up to date
+        run: |
+          node dist/agent/agentdoc.mjs reference from-cli-help "node dist/agent/agentdoc.mjs help" --into reference/cli --dir website --json > /tmp/cli-ref.json
+          node -e '
+            const r = JSON.parse(require("fs").readFileSync("/tmp/cli-ref.json", "utf8"));
+            const p = r.data.plan ?? r.data;
+            const stale = [...p.create, ...p.update];
+            if (stale.length) { console.error("::error::website CLI reference is stale: " + stale.join(", ") + " — run the command in AGENTS.md"); process.exit(1); }
+          '
+      # website/docs/reference/ai-tools.md mirrors the AI tool catalog.
+      - name: AI tools reference up to date
+        run: node scripts/gen-ai-tools-doc.mjs --check
+      # The migrated example (examples/flexweg-docs) lints clean and builds.
+      - name: Example (Flexweg docs migrated from Docusaurus)
+        run: |
+          node dist/agent/agentdoc.mjs lint --dir examples/flexweg-docs --min-severity error
+          node dist/agent/agentdoc.mjs build --dir examples/flexweg-docs --out /tmp/agentdoc-example
       - run: npm pack --dry-run

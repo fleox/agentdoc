@@ -1,0 +1,5 @@
+{
+  "label": "Design & extensions",
+  "position": 5,
+  "link": { "type": "generated-index", "description": "Change the look of the published site and extend AgentDoc with themes, MDX components and modules." }
+}

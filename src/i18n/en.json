@@ -27,9 +27,15 @@
       "starter": "Starter docs",
       "blank": "Empty project",
       "importTitle": "Import a Docusaurus project",
-      "importHint": "Pick the folder that holds docusaurus.config.(ts|js), docs/ and sidebars. Everything is converted losslessly.",
+      "importHint": "Pick the folder that holds docusaurus.config.(ts|js), docs/ and sidebars — or a .zip of it. Everything is converted losslessly.",
       "importButton": "Pick a folder…",
-      "notDocusaurus": "This folder doesn't look like a Docusaurus project (no docusaurus.config.* nor docs/)."
+      "notDocusaurus": "This folder doesn't look like a Docusaurus project (no docusaurus.config.* nor docs/).",
+      "importZip": "Upload a .zip…",
+      "dropZip": "Or drop a .zip of the project here.",
+      "notZip": "Drop a .zip file of the Docusaurus project.",
+      "imported": "Imported {{docs}} docs and {{assets}} assets.",
+      "importWarnings_one": "{{count}} import warning — see Checks.",
+      "importWarnings_other": "{{count}} import warnings — see Checks."
     },
     "unsaved": {
       "title": "Leave without saving?",

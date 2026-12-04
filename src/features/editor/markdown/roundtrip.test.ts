@@ -55,6 +55,24 @@ describe("visual editor round-trip", () => {
     expect(roundTrip(out, ext())).toBe(out);
   });
 
+  it("keeps marks inside list items and blockquotes (prosemirror-markdown 1.14 regression)", () => {
+    // prosemirror-markdown 1.14 + tiptap-markdown ate the first characters
+    // of a list item / quote holding a mark — pinned to 1.13 in package.json.
+    for (const s of ["- A computer running **macOS**", "> *x*", "> **Note** this", "1. Ab `c` d"]) expect(roundTrip(s, ext())).toBe(s);
+  });
+
+  it("nests inline code with bold, italic and links", () => {
+    for (const s of ["**Use `npm ci`** now", "*as `cafe.html`.*", "See [`flexweg-blocks`](/x) here", "**[Guide](/g)** — read it"]) {
+      expect(roundTrip(s, ext())).toBe(s);
+    }
+    expect(semanticallyEqual("[**x**](/y)", "**[x](/y)**")).toBe(true);
+  });
+
+  it("keeps relative doc links (Tiptap's URI check drops `a/b.md`)", () => {
+    for (const s of ["See [the tutorial](tutorial/first-page.mdx).", "[x](../a/b.md#c)", "[y](./img/a.png)"]) expect(roundTrip(s, ext())).toBe(s);
+    expect(roundTrip("[bad](javascript:alert(1))", ext()).startsWith("[bad](")).toBe(false); // kept as text, never a link
+  });
+
   it("flags documents the editor would alter (inline HTML)", () => {
     const body = "Press <kbd>Ctrl</kbd> + <kbd>S</kbd> to save.";
     expect(checkRoundTrip(body, ext()).ok).toBe(false);

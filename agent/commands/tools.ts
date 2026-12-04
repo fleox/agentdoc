@@ -2,7 +2,7 @@ import { readVersionInfo } from "../paths";
 import { printResult } from "../output";
 import { lockSite } from "../sites";
 import { dirLockName, openSession, sessionOptions, sessionPublishTarget, withSession } from "../ops/session";
-import type { Command } from "./types";
+import type { Command, OptionValue } from "./types";
 import { boolOpt, jsonObjectOpt, positional, PROJECT_OPTIONS, table, usage } from "./util";
 
 // `tools list|call` and `mcp`: the AI tool catalog (src/ai/tools.ts) from
@@ -51,10 +51,18 @@ export const mcpCommand: Command = {
     "Run the MCP server on stdio (JSON-RPC 2.0, protocol 2025-06-18 / 2025-03-26 / 2024-11-05): tools = the AI catalog (read-only mode hides the ones that write), resources = agentdoc://config, agentdoc://sidebars, agentdoc://lint, prompts = write_page, review_docs, translate_docs. For Claude Code / Claude Desktop / Cursor.",
   options: [...PROJECT_OPTIONS, { name: "read-only", type: "boolean", description: "Expose only the tools that don't write." }],
   async run({ options }) {
+    return runMcp(options, { input: process.stdin, write: (line) => process.stdout.write(line + "\n"), log: (msg) => process.stderr.write(`${msg}\n`) });
+  },
+};
+
+// The MCP server over any pair of streams (the command uses stdin / stdout;
+// the e2e tests drive a real project in-process). Resolves when `input` ends.
+export async function runMcp(options: Record<string, OptionValue>, io: { input: NodeJS.ReadableStream; write: (line: string) => void; log: (msg: string) => void }): Promise<number> {
+  {
     const readOnly = boolOpt(options, "read-only");
     const { alias, open } = sessionOptions(options);
     const session = await openSession(alias, open);
-    const log = (msg: string) => process.stderr.write(`${msg}\n`);
+    const log = io.log;
     for (const w of session.warnings) log(`[agentdoc mcp] note: ${w}`);
     const { listAiTools, setPublishTargetResolver } = await import("../../src/ai/tools");
     const { createMcpServer, serveStdio } = await import("../mcp/server");
@@ -88,11 +96,11 @@ export const mcpCommand: Command = {
     });
     log(`[agentdoc mcp] serving ${session.label}${readOnly ? " (read-only)" : ""} on stdio — ${server.toolNames().length} tools`);
     try {
-      await serveStdio(server, process.stdin, (line) => process.stdout.write(line + "\n"), log);
+      await serveStdio(server, io.input, io.write, log);
     } finally {
       setPublishTargetResolver(null);
       await session.close();
     }
     return 0;
-  },
-};
+  }
+}

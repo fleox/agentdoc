@@ -119,7 +119,7 @@ function NewPageDialog({ onClose, onCreated }: { onClose(): void; onCreated(id: 
           <Input id="page-title" autoFocus value={title} onChange={(e) => setTitle(e.target.value)} />
         </FormField>
         <FormField label={t("fields.path")} htmlFor="page-path" help={t("fields.pathHelp")}>
-          <Input id="page-path" className="font-mono" value={finalPath} onChange={(e) => setPath(e.target.value)} />
+          <Input id="page-path" className="font-mono" value={path} placeholder={title.trim() ? `${slugify(title)}.md` : "about.md"} onChange={(e) => setPath(e.target.value)} />
         </FormField>
       </form>
     </Modal>

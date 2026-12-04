@@ -55,7 +55,7 @@
   "format": { "bold": "Bold", "italic": "Italic", "strike": "Strikethrough", "code": "Inline code", "link": "Link", "unlink": "Remove link" },
   "link": { "title": "Insert a link", "toDoc": "Another doc", "toUrl": "URL", "url": "URL", "apply": "Apply", "searchDocs": "Search docs…", "noDocs": "No doc found" },
   "code": { "title": "Code block", "language": "Language", "fileTitle": "Title", "fileTitleHelp": "Shown above the block (e.g. a file name). Optional.", "insert": "Insert" },
-  "preview": { "title": "Preview", "toggle": "Preview", "desktop": "Desktop", "tablet": "Tablet", "mobile": "Mobile", "refresh": "Rebuild" },
+  "preview": { "title": "Preview", "toggle": "Preview", "desktop": "Desktop", "tablet": "Tablet", "mobile": "Mobile", "refresh": "Rebuild", "light": "Light preview", "dark": "Dark preview" },
   "inspector": {
     "toggle": "Inspector",
     "page": "Page",

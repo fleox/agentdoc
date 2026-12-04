@@ -2,7 +2,7 @@
   "save": "Save",
   "saved": "Settings saved.",
   "remove": "Remove",
-  "sections": { "general": "General", "docs": "Docs", "appearance": "Appearance", "search": "Search & AI", "style": "Style guide", "users": "Users", "danger": "Danger zone" },
+  "sections": { "general": "General", "docs": "Docs", "appearance": "Theme", "search": "Search & AI", "style": "Style guide", "users": "Users", "danger": "Danger zone" },
   "general": {
     "title": "General",
     "hint": "Identity and address of the site.",
@@ -44,8 +44,8 @@
     "blogPath": "Blog URL prefix"
   },
   "appearance": {
-    "title": "Appearance",
-    "hint": "Theme and color mode of the published site.",
+    "title": "Theme",
+    "hint": "Which theme renders the published site, and its color modes. Colors, fonts and logo are in Design.",
     "theme": "Theme",
     "themes": { "default": "Default (Docusaurus-like)", "minimal": "Minimal" },
     "options": "Theme options",

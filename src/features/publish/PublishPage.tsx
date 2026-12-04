@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import JSZip from "jszip";
 import { CheckCircle2, Download, ExternalLink, FileUp, Globe, ListChecks, Rocket, Settings, Trash2 } from "lucide-react";
 import { Button, Card, downloadBlob, EmptyState, Note, OpsErrorState, PageHeader } from "../../components/ui";
 import { errorMessage, useCan, useOps, useScope } from "../../app/DocsDataContext";
@@ -66,7 +65,7 @@ export function PublishPage() {
     setError(null);
     try {
       const build = await buildSite(ctx, {});
-      const zip = new JSZip();
+      const zip = new (await import("jszip")).default(); // loaded on demand
       for (const [path, content] of build.files) zip.file(path, content);
       downloadBlob("site.zip", await zip.generateAsync({ type: "blob", compression: "DEFLATE" }));
     } catch (err) {
@@ -83,7 +82,7 @@ export function PublishPage() {
   return (
     <div>
       <PageHeader icon={<Rocket />} title={t("title")} description={t("subtitle")} />
-      <div className="mx-auto grid max-w-5xl gap-4 p-6 lg:grid-cols-[1fr_18rem]">
+      <div className="mx-auto grid max-w-5xl gap-4 p-4 sm:p-6 lg:grid-cols-[1fr_18rem]">
         <div className="space-y-4">
           {!storage ? (
             <Card>

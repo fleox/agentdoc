@@ -30,12 +30,31 @@ export function stripTypes(code: string): string {
   if (typeof native === "function") {
     try {
       // "strip" mode keeps positions and refuses enums / namespaces.
-      return native(code, { mode: "strip" });
+      return withoutExperimentalWarning(() => native(code, { mode: "strip" }));
     } catch {
       /* fall through to the regex transform */
     }
   }
   return regexStripTypes(code);
+}
+
+// Node prints "ExperimentalWarning: stripTypeScriptTypes is an experimental
+// feature" on the first call. Scoped silence: only that warning, only
+// during the call (process.emitWarning is restored right after; no global
+// warning filter is installed).
+export function withoutExperimentalWarning<T>(fn: () => T): T {
+  const original = process.emitWarning;
+  process.emitWarning = function (this: unknown, warning: string | Error, ...rest: unknown[]) {
+    const text = typeof warning === "string" ? warning : warning?.message ?? "";
+    const type = typeof rest[0] === "string" ? rest[0] : (rest[0] as { type?: string } | undefined)?.type ?? (warning instanceof Error ? warning.name : "");
+    if (type === "ExperimentalWarning" && /stripTypeScriptTypes|Type Stripping/i.test(text)) return;
+    return (original as (...a: unknown[]) => void).call(process, warning, ...rest);
+  } as typeof process.emitWarning;
+  try {
+    return fn();
+  } finally {
+    process.emitWarning = original;
+  }
 }
 
 // Small, conservative TS → JS transform for config files.

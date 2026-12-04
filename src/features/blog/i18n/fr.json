@@ -15,6 +15,7 @@
     "title": "Titre",
     "slug": "Slug",
     "date": "Date",
+    "dateFromFile": "D’après le nom du fichier : {{date}}.",
     "authors": "Auteurs",
     "authorsHelp": "Clés d'auteurs, séparées par des virgules ({{list}}).",
     "tags": "Tags",

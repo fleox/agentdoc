@@ -18,3 +18,6 @@ export * from "./seed";
 export * from "./stats";
 export * from "./publish";
 export * from "./users";
+export * from "./extensions";
+export * from "./appearance";
+export * from "./modules";

@@ -37,6 +37,26 @@ function tabLabels(source: string): string[] {
   return [...source.matchAll(/<TabItem\b[^>]*?(?:label="([^"]*)"|value="([^"]*)")[^>]*>/g)].map((m) => m[1] ?? m[2] ?? "");
 }
 
+// Read-only cell text with `code` and **bold** shown as such (preview only;
+// the table source is kept byte for byte).
+function Cell({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(/(`[^`]+`|\*\*[^*]+\*\*)/).map((part, i) =>
+        part.startsWith("`") && part.endsWith("`") && part.length > 1 ? (
+          <code key={i} className="rounded bg-surface-100 px-1 font-mono text-[0.95em] dark:bg-surface-800">
+            {part.slice(1, -1)}
+          </code>
+        ) : part.startsWith("**") && part.endsWith("**") && part.length > 3 ? (
+          <strong key={i}>{part.slice(2, -2)}</strong>
+        ) : (
+          part
+        ),
+      )}
+    </>
+  );
+}
+
 function TablePreview({ source }: { source: string }) {
   const rows = source
     .split("\n")
@@ -49,7 +69,7 @@ function TablePreview({ source }: { source: string }) {
           <tr key={i} className={cn(i === 0 && "font-semibold")}>
             {r.map((c, j) => (
               <td key={j} className="border border-surface-200 px-2 py-1 dark:border-surface-700">
-                {c}
+                <Cell text={c} />
               </td>
             ))}
           </tr>

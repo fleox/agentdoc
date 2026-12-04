@@ -4,7 +4,7 @@ import { Sparkles } from "lucide-react";
 import type { Feature } from "../types";
 import en from "./i18n/en.json";
 import fr from "./i18n/fr.json";
-import { AssistantPanel } from "./AssistantPanel";
+import { AssistantHost } from "./AssistantHost";
 import { AssistantToggle } from "./AssistantToggle";
 import { AssistantSettingsSection } from "./AssistantSettingsSection";
 import { emitShellEvent } from "../../app/shellEvents";
@@ -15,7 +15,7 @@ const feature: Feature = {
   i18n: { en, fr },
   slots: {
     topBar: [AssistantToggle],
-    globalOverlays: [AssistantPanel],
+    globalOverlays: [AssistantHost],
     settingsSections: [{ id: "assistant", label: "assistant:settings.title", icon: Sparkles, order: 65, component: AssistantSettingsSection }],
     paletteCommands: [{ id: "assistant", label: "assistant:toggle", icon: Sparkles, order: 30, run: () => emitShellEvent("assistant.toggle") }],
   },

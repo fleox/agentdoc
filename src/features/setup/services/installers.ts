@@ -24,7 +24,7 @@ import { isEmptyProject } from "../../../app/App";
 import { buildAdminZip, DEFAULT_ADMIN_FOLDER, deployAdmin } from "./adminDeploy";
 import { CONTENT_FIELDS, CONTENT_PRESETS, HOSTING_FIELDS, hostingOption, missingRequired, type ContentLocationId, type HostingOptionId } from "./locations";
 
-export type SetupErrorKind = "missingFields" | "connection" | "readOnly" | "folderRequired" | "noManifest" | "generic";
+export type SetupErrorKind = "missingFields" | "connection" | "badToken" | "notFound" | "readOnly" | "folderRequired" | "noManifest" | "generic";
 
 export class SetupError extends Error {
   constructor(
@@ -52,7 +52,8 @@ export interface HostingInput {
 
 export interface ProjectInput {
   title: string;
-  template: "starter" | "empty";
+  /** "import": leave the project empty — the admin then offers the Docusaurus import (folder / ZIP). */
+  template: "starter" | "empty" | "import";
   locale: string;
 }
 
@@ -64,7 +65,7 @@ export interface InstallInput {
 
 export interface InstallResult {
   runtime: RuntimeConfig;
-  mode: "seeded" | "imported" | "joined";
+  mode: "seeded" | "imported" | "joined" | "empty";
   adminUrl?: string | null;
   adminZip?: Blob;
   // The project is installed; only publishing the admin failed (e.g. under
@@ -123,7 +124,7 @@ export async function testContent(content: ContentInput): Promise<string> {
   if (!conn) return "browser";
   if (conn.connectorId === "git-pages") {
     const res = await testStorageConnection("git-pages", conn.settings, { ignore: ["siteUrl"] });
-    if (!res.ok) throw new SetupError(/read-only/.test(res.detail) ? "readOnly" : "connection", res.detail);
+    if (!res.ok) throw new SetupError(/read-only/.test(res.detail) ? "readOnly" : /\((401|403)\)|authentication failed/i.test(res.detail) ? "badToken" : /\(404\)|not found/i.test(res.detail) ? "notFound" : "connection", res.detail);
     return res.detail;
   }
   // Local folder: the handle must have been picked (saved in IndexedDB).
@@ -176,12 +177,12 @@ export async function install(input: InstallInput, progress: Progress = noop): P
     await importDocusaurus(ctx, files, { overwrite: true });
     mode = "imported";
     progress.done("import");
-  } else if (isEmptyProject(store)) {
+  } else if (isEmptyProject(store) && input.project.template !== "import") {
     progress.step("seed");
     await seedNewProject(ctx, { template: input.project.template, title: input.project.title.trim() || undefined, url: typeof input.hosting.settings.siteUrl === "string" ? input.hosting.settings.siteUrl : undefined, locale: input.project.locale });
     mode = "seeded";
     progress.done("seed");
-  }
+  } else if (isEmptyProject(store)) mode = "empty";
 
   progress.step("save");
   saveLocalRuntimeConfig(config);

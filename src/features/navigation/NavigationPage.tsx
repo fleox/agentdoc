@@ -68,7 +68,7 @@ function NavigationEditor({ site, title }: { site: SiteConfig; title: string }) 
           ) : undefined
         }
       />
-      <fieldset disabled={!canWrite} className="mx-auto max-w-4xl space-y-6 p-6">
+      <fieldset disabled={!canWrite} className="mx-auto max-w-4xl space-y-6 p-4 sm:p-6">
         <SectionCard
           title={t("navbar.title")}
           description={t("navbar.hint")}

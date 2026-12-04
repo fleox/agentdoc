@@ -29,7 +29,7 @@ export function RedirectsPage() {
   return (
     <div>
       <PageHeader icon={<CornerUpRight />} title={t("title")} description={t("subtitle")} />
-      <div className="mx-auto max-w-5xl space-y-4 p-6">
+      <div className="mx-auto max-w-5xl space-y-4 p-4 sm:p-6">
         {canWrite && (
           <form
             data-form-type="other"
@@ -39,9 +39,9 @@ export function RedirectsPage() {
               void add();
             }}
           >
-            <Input className="w-64 font-mono text-xs" placeholder="/docs/old-page" aria-label={t("from")} value={from} onChange={(e) => setFrom(e.target.value)} />
+            <Input className="min-w-[10rem] flex-1 font-mono text-xs" placeholder="/docs/old-page" aria-label={t("from")} value={from} onChange={(e) => setFrom(e.target.value)} />
             <ArrowRight className="h-4 w-4 text-surface-400" />
-            <Input className="w-64 font-mono text-xs" placeholder="/docs/new-page" aria-label={t("to")} value={to} onChange={(e) => setTo(e.target.value)} />
+            <Input className="min-w-[10rem] flex-1 font-mono text-xs" placeholder="/docs/new-page" aria-label={t("to")} value={to} onChange={(e) => setTo(e.target.value)} />
             <Button type="submit" size="sm" variant="primary" icon={<Plus />} disabled={!from.trim() || !to.trim()}>
               {t("add")}
             </Button>

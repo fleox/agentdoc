@@ -26,17 +26,26 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "build": "vite build && node scripts/write-admin-manifest.mjs && vite build --config vite.agent.config.ts && node scripts/write-version.mjs",
+    "build:examples": "node scripts/build-examples.mjs",
+    "gen:runtime-stubs": "node scripts/gen-runtime-stubs.mjs",
     "preview": "vite preview",
     "check:skills": "node scripts/check-skills.mjs",
     "hermes:build": "node scripts/build-hermes.mjs",
     "check:hermes": "node scripts/build-hermes.mjs --check && ([ ! -d hermes/tests ] || python3 -m unittest discover -s hermes/tests)",
     "version": "node scripts/sync-version.mjs && npm run build && node scripts/build-hermes.mjs && git add -A plugin hermes .claude-plugin README.md website",
-    "prepublishOnly": "npm run typecheck && npm test && npm run build && npm run check:skills"
+    "prepublishOnly": "npm run typecheck && npm test && npm run build && npm run check:skills",
+    "test:e2e": "node e2e/admin.spec.ts"
   },
   "devDependencies": {
     "@dnd-kit/core": "^6.3.1",
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
+    "@tiptap/extension-code": "^2.27.2",
+    "@tiptap/extension-image": "^2.27.2",
+    "@tiptap/extension-link": "^2.27.2",
+    "@tiptap/extension-placeholder": "^2.27.2",
+    "@tiptap/react": "^2.27.2",
+    "@tiptap/starter-kit": "^2.27.2",
     "@types/node": "^25.9.9",
     "@types/react": "^18.3.31",
     "@types/react-dom": "^18.3.7",
@@ -53,24 +62,20 @@
     "lucide-react": "^0.460.0",
     "marked": "^18.1.3",
     "minisearch": "^7.2.0",
+    "playwright-core": "1.65.1",
     "postcss": "^8.5.32",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-i18next": "^15.7.4",
     "react-is": "^18.3.1",
     "react-router-dom": "^6.30.6",
+    "shiki": "^3.13.0",
     "tailwindcss": "^3.4.19",
+    "tiptap-markdown": "^0.8.10",
     "typescript": "^6.0.3",
     "vite": "^6.4.5",
     "vitest": "^4.1.12",
-    "@tiptap/extension-image": "^2.27.2",
-    "@tiptap/extension-link": "^2.27.2",
-    "@tiptap/extension-placeholder": "^2.27.2",
-    "@tiptap/react": "^2.27.2",
-    "@tiptap/starter-kit": "^2.27.2",
-    "tiptap-markdown": "^0.8.10",
-    "yaml": "^2.8.1",
-    "shiki": "^3.13.0"
+    "yaml": "^2.8.1"
   },
   "repository": {
     "type": "git",
@@ -96,5 +101,8 @@
   "agentdoc": {
     "minSkillsVersion": "0.1.0",
     "dataSchema": 1
+  },
+  "overrides": {
+    "prosemirror-markdown": "1.13.9"
   }
 }

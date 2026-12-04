@@ -12,8 +12,12 @@
 //            When the remote changed since our last read, the remote is
 //            reloaded first: untouched documents → the write is rebased,
 //            documents changed remotely → DocConflictError (rolled back).
-//   poll     `connector.revision()` when the connector has one (git head),
-//            else a listing fingerprint (paths + sizes).
+//   poll     `connector.revision()` when the connector has one (git: head
+//            sha, one request; Node folder: path + size + mtime
+//            fingerprint, no read), else a listing fingerprint (paths +
+//            sizes).
+//   message  the human message of each write ("Create doc x.md") is
+//            passed to commitBatch → the git commit message.
 //
 // Usable from the browser (createDocsFsStore with the runtime config) and
 // from the CLI (createDocsFsStoreFromConnector with the Node folder
@@ -44,11 +48,6 @@ export interface DocsFsStoreOptions {
   now?: () => number;
   /** Max parallel file reads on load. */
   concurrency?: number;
-}
-
-/** Optional connector extension: an opaque revision of the whole target (git head sha). */
-interface RevisionConnector extends StorageConnector {
-  revision?(): Promise<string>;
 }
 
 interface RemoteState {
@@ -91,7 +90,7 @@ function applyOnto(base: Snapshot, mutations: DocMutation[]): Snapshot {
 }
 
 export function createDocsFsStoreFromConnector(opts: DocsFsStoreOptions): DataStore {
-  const connector = opts.connector as RevisionConnector;
+  const connector = opts.connector;
   const root = (opts.root ?? "").replace(/^\/+|\/+$/g, "");
   const abs = (p: string) => (root ? `${root}/${p}` : p);
   const rel = (p: string) => (root ? p.slice(root.length + 1) : p);
@@ -104,10 +103,22 @@ export function createDocsFsStoreFromConnector(opts: DocsFsStoreOptions): DataSt
   async function listLayoutPaths(): Promise<{ paths: string[]; sizes: Map<string, number> }> {
     const sizes = new Map<string, number>();
     let paths: string[] = [];
-    if (connector.listPrefix) {
+    if (connector.listPrefixItems) {
+      // Paths + sizes (asset sizes without reading the bytes).
+      const lists = await Promise.all(LAYOUT_PREFIXES.map((p) => connector.listPrefixItems!(abs(p))));
+      for (const item of lists.flat()) {
+        if (item.type !== "file") continue;
+        const p = rel(item.path);
+        paths.push(p);
+        if (item.size !== undefined) sizes.set(p, item.size);
+      }
+      const roots = await Promise.all(LAYOUT_ROOT_FILES.map(async (f): Promise<string | null> => ((await connector.listPrefixItems!(abs(f))).some((i) => i.path === abs(f)) ? f : null)));
+      for (const f of roots) if (f) paths.push(f);
+    } else if (connector.listPrefix) {
       const lists = await Promise.all(LAYOUT_PREFIXES.map((p) => connector.listPrefix!(abs(p))));
       paths = lists.flat().map(rel);
-      const roots = await Promise.all(LAYOUT_ROOT_FILES.map(async (f): Promise<string | null> => ((await exists(abs(f))) ? f : null)));
+      // Existence through the listing too (no file read; git: the cached tree).
+      const roots = await Promise.all(LAYOUT_ROOT_FILES.map(async (f): Promise<string | null> => ((await connector.listPrefix!(abs(f))).includes(abs(f)) ? f : null)));
       for (const f of roots) if (f) paths.push(f);
     } else if (connector.list) {
       for (let page = 1; ; page++) {
@@ -125,16 +136,6 @@ export function createDocsFsStoreFromConnector(opts: DocsFsStoreOptions): DataSt
       throw new Error(`The "${connector.id}" connector can't list files.`);
     }
     return { paths: [...new Set(paths)].sort(), sizes };
-  }
-
-  async function exists(path: string): Promise<boolean> {
-    if (connector.getBytes) return (await connector.getBytes(path)) !== null;
-    try {
-      await connector.get(path);
-      return true;
-    } catch {
-      return false;
-    }
   }
 
   async function fingerprint(): Promise<string | null> {
@@ -166,13 +167,20 @@ export function createDocsFsStoreFromConnector(opts: DocsFsStoreOptions): DataSt
     const fp = fingerprint().catch(() => null);
     const { paths, sizes } = await listLayoutPaths();
     const textPaths = paths.filter(isLayoutTextFile);
-    const texts = await mapLimit(textPaths, opts.concurrency ?? 8, async (p) => {
-      try {
-        return await connector.get(abs(p));
-      } catch {
-        return null;
-      }
-    });
+    let texts: Array<string | null>;
+    if (connector.getMany) {
+      // Batched read (git: GraphQL / parallel blob fetches over one tree listing).
+      const got = await connector.getMany(textPaths.map(abs));
+      texts = textPaths.map((p) => got.get(abs(p)) ?? null);
+    } else {
+      texts = await mapLimit(textPaths, opts.concurrency ?? 8, async (p) => {
+        try {
+          return await connector.get(abs(p));
+        } catch {
+          return null;
+        }
+      });
+    }
     const files = new Map<string, ProjectFileContent>();
     textPaths.forEach((p, i) => {
       const t = texts[i];
@@ -186,10 +194,11 @@ export function createDocsFsStoreFromConnector(opts: DocsFsStoreOptions): DataSt
     return { snapshot, index, baseline, fingerprint: await fp };
   }
 
-  async function sendBatch(ops: BatchOp[]): Promise<void> {
+  async function sendBatch(ops: BatchOp[], message?: string): Promise<void> {
     if (!ops.length) return;
     if (connector.commitBatch) {
-      await connector.commitBatch(ops);
+      // One write = one commit, with the op's human message ("Create doc x.md").
+      await connector.commitBatch(ops, message ? { message } : undefined);
       return;
     }
     for (const op of ops) {
@@ -199,7 +208,7 @@ export function createDocsFsStoreFromConnector(opts: DocsFsStoreOptions): DataSt
     }
   }
 
-  async function persist(mutations: DocMutation[], before: Snapshot, after: Snapshot): Promise<void> {
+  async function persist(mutations: DocMutation[], before: Snapshot, after: Snapshot, message?: string): Promise<void> {
     if (!state) state = await loadRemote();
     let current = state;
     let target = after;
@@ -234,7 +243,7 @@ export function createDocsFsStoreFromConnector(opts: DocsFsStoreOptions): DataSt
       const asset = before.assets.get(m.id);
       if (asset && typeof asset.path === "string" && !target.assets.has(m.id)) ops.push({ type: "delete", path: abs(asset.path) });
     }
-    await sendBatch(ops);
+    await sendBatch(ops, message);
     state = {
       snapshot: target,
       index: indexAfterWrite(current.index, desired, target),
@@ -295,7 +304,7 @@ export function createDocsFsStoreFromConnector(opts: DocsFsStoreOptions): DataSt
         if (!path) throw new Error(`docs-fs: unknown asset "${it.id}" (pass meta.name = its project path).`);
         ops.push({ type: "put", path: abs(path), content: bytesToBase64(it.bytes), encoding: "base64" });
       }
-      await sendBatch(ops);
+      await sendBatch(ops, `Upload ${items.length} file(s)`);
     },
     async get(id) {
       const path = assetPath(id);

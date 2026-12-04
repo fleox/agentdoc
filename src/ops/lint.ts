@@ -3,7 +3,7 @@
 // read — every issue points at a file (+ line when known).
 
 import { serializeFrontMatter, validateBlogFrontMatter, validateDocFrontMatter } from "../core/frontMatter";
-import { resolveDocLink } from "../core/links";
+import { modelRouteSet, resolveDocLink } from "../core/links";
 import { extractLinks, fencedLines, isImageLink, splitHref } from "../core/markdownScan";
 import { scanUnsupportedMdx } from "../core/mdx";
 import type { ProjectModel, ResolvedDoc } from "../core/project";
@@ -53,6 +53,9 @@ interface Ctx {
   assetPaths: Set<string>;
   now: number;
   store: OpsContext["store"];
+  /** Routes of EVERY version × locale (built on first need): an absolute link
+   *  from the "next" docs to a released version's URL is not broken. */
+  siteRoutes: () => Set<string>;
 }
 
 function add(c: Ctx, issue: LintIssue): void {
@@ -85,7 +88,8 @@ function lintDocContent(c: Ctx, model: ProjectModel, doc: ResolvedDoc): void {
   const assetExists = (p: string) => c.assetPaths.has(p);
   const body = page.body ?? "";
   for (const link of extractLinks(body)) {
-    const r = resolveDocLink(model, doc, link.href, { assetExists });
+    let r = resolveDocLink(model, doc, link.href, { assetExists });
+    if (r.broken && r.kind === "route") r = resolveDocLink(model, doc, link.href, { assetExists, knownRoutes: c.siteRoutes() });
     const line = link.line + offset;
     if (isImageLink(link) || r.kind === "asset") {
       if (r.broken) add(c, { rule: "missing-image", severity: "error", message: `${isImageLink(link) ? "Image" : "File"} not found: ${link.href}${r.assetPath ? ` (${r.assetPath})` : ""}.`, file, line, docId: doc.storeId });
@@ -170,6 +174,7 @@ function lintModel(c: Ctx, model: ProjectModel): number {
 export function lintProject(ctx: OpsContext, opts: LintOptions = {}): LintReport {
   assertCan(ctx, "docs.read");
   const site = siteOf(ctx.store);
+  let allRoutes: Set<string> | null = null;
   const c: Ctx = {
     issues: [],
     seen: new Set(),
@@ -178,6 +183,13 @@ export function lintProject(ctx: OpsContext, opts: LintOptions = {}): LintReport
     assetPaths: new Set((ctx.store.list("assets") as unknown as { path: string }[]).map((a) => a.path)),
     now: ctx.now(),
     store: ctx.store,
+    siteRoutes: () => {
+      if (!allRoutes) {
+        allRoutes = new Set();
+        for (const v of versionNames(ctx.store)) for (const l of localeCodes(ctx.store)) for (const r of modelRouteSet(modelFor(ctx.store, v, l))) allRoutes.add(r);
+      }
+      return allRoutes;
+    },
   };
   let docs = 0;
   const pairs: [string, string][] = [];

@@ -10,6 +10,7 @@ A plan is one JSON object. It never contains secrets: credentials are referenced
 | `project.root` | no | Folder of the project inside the repository / bucket (default: the root). |
 | `project.template` | no | `starter` (default), `empty` or `import` - only used when the location holds no project. |
 | `project.importFrom` | with `import` | Absolute path of a Docusaurus site on this computer. |
+| `project.evalConfig` | no | With `import`: execute `docusaurus.config` / `sidebars` to read them (default `true`, the user's own site). `false` for a repository the user did not write: static parse, no code from it runs. |
 | `project.title`, `project.url`, `project.locale` | no | Site title, production URL (default: the hosting URL), default locale. |
 | `hosting` | no | `{ type, settings, credential, adminFolder }` or `false`. |
 | `admin` | no | Upload the browser admin to `<site>/<adminFolder>/` (default true when hosted). |

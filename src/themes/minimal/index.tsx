@@ -2,6 +2,7 @@
 // Reuses the default theme's client script (color mode, tabs, copy,
 // search) and the shared Markdown styles.
 
+import { docsAppearanceCss } from "../../appearance/css";
 import { renderDocCards } from "../../publish/components/builtins";
 import { CLIENT_JS, HEAD_SCRIPT } from "../default/client";
 import { BASE_CSS } from "../default/style";
@@ -199,6 +200,7 @@ export const minimalTheme: ThemeManifest = {
   cssText: MINIMAL_CSS,
   clientJs: CLIENT_JS,
   headScript: HEAD_SCRIPT,
+  appearanceCss: docsAppearanceCss,
   templates: {
     base: Base,
     doc: Doc,

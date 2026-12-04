@@ -1,3 +1,5 @@
+import { accessSync, constants, existsSync } from "node:fs";
+import { dirname, resolve } from "node:path";
 import { testStorageConnection } from "../../src/shared/storage/testConnection";
 import { createRemoteGitTransport } from "../../src/shared/git";
 import { subscribeToToasts } from "../../src/shared/lib/toast";
@@ -50,6 +52,17 @@ export async function probeTarget(target: Target, opts: { requireSiteUrl: boolea
     }
     if (target.connectorId === "s3") {
       return await testStorageConnection("s3", target.settings, { ignore: opts.requireSiteUrl ? [] : ["siteUrl"] });
+    }
+    if (target.connectorId === "local-folder") {
+      // A folder that doesn't exist yet: check that it can be created, without
+      // creating it (a dry run writes nothing).
+      const folder = resolve(String(target.settings.path ?? ""));
+      if (!existsSync(folder)) {
+        let parent = dirname(folder);
+        while (!existsSync(parent) && dirname(parent) !== parent) parent = dirname(parent);
+        accessSync(parent, constants.W_OK);
+        return { ok: true, detail: `${folder} (will be created)` };
+      }
     }
     const connector = buildConnector(target);
     const probe = ".agentdoc-probe.txt";
@@ -133,7 +146,8 @@ export async function runInstall(plan: ResolvedPlan, onStep: (label: string) => 
         const { evaluateDocusaurus } = await import("./evalConfig");
         const { importDocusaurus } = await import("../../src/ops/importExport");
         const { files } = readProjectFiles(plan.importFrom);
-        const { evaluated, warnings } = await evaluateDocusaurus(files);
+        // Executes the site's docusaurus.config / sidebars unless the plan says not to (untrusted repository).
+        const { evaluated, warnings } = plan.evalConfig ? await evaluateDocusaurus(files) : { evaluated: {}, warnings: [] as string[] };
         const report = await importDocusaurus(system, files, { evaluated });
         importWarnings.push(...warnings, ...report.warnings);
         project = "imported";

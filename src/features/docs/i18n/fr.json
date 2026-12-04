@@ -46,6 +46,8 @@
     "rewrite_other": "Réécrire les liens des {{count}} pages qui pointent ici",
     "redirect": "Rediriger l'ancienne URL vers la nouvelle",
     "newUrl": "nouvelle URL",
+    "sameUrl": "L’URL ne change pas (fixée par le slug ou l’id du front matter).",
+    "noRedirect": "Sans redirection, les liens vers l’ancienne URL depuis d’autres sites seront cassés.",
     "submit": "Déplacer",
     "unavailable": "Impossible de charger cette doc.",
     "done": "Déplacée. {{links}} liens réécrits dans {{files}} pages."

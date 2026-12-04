@@ -6,6 +6,7 @@ import YAML from "yaml";
 import { Button, Checkbox, FieldRow, IconButton, Input, OpsErrorState, SectionCard, Select, Spinner, Textarea } from "../../../components/ui";
 import type { SiteConfig, StyleGuide } from "../../../core/types";
 import { useSiteDraft } from "./useSiteDraft";
+import { listThemes } from "../../../themes";
 
 function Section({ title, description, children }: { title: string; description?: string; children(d: ReturnType<typeof useSiteDraft> & { draft: SiteConfig }): ReactNode }) {
   const { t } = useTranslation("settings");
@@ -32,6 +33,15 @@ function Section({ title, description, children }: { title: string; description?
 }
 
 const opt = (v: string) => (v.trim() ? v : undefined);
+
+// Built-in themes plus the ones loaded by theme extensions (listThemes),
+// and the configured id even when its extension is not loaded here.
+function themeOptions(current: string, label: (id: string, name: string) => string) {
+  const themes = listThemes();
+  const opts = themes.map((th) => ({ value: th.id, label: label(th.id, th.name) }));
+  if (!themes.some((th) => th.id === current)) opts.push({ value: current, label: current });
+  return opts;
+}
 
 export function GeneralSection() {
   const { t } = useTranslation("settings");
@@ -126,7 +136,6 @@ export function DocsSection() {
   );
 }
 
-const THEMES = ["default", "minimal"];
 
 export function AppearanceSection() {
   const { t } = useTranslation("settings");
@@ -139,7 +148,7 @@ export function AppearanceSection() {
         return (
           <>
             <FieldRow label={t("appearance.theme")}>
-              <Select value={draft.theme?.id ?? "default"} onChange={(e) => update({ theme: { ...(draft.theme ?? {}), id: e.target.value } })} options={[...new Set([...THEMES, draft.theme?.id ?? "default"])].map((id) => ({ value: id, label: t(`appearance.themes.${id}`, { defaultValue: id }) }))} />
+              <Select value={draft.theme?.id ?? "default"} onChange={(e) => update({ theme: { ...(draft.theme ?? {}), id: e.target.value } })} options={themeOptions(draft.theme?.id ?? "default", (id, name) => t(`appearance.themes.${id}`, { defaultValue: name }))} />
             </FieldRow>
             <FieldRow label={t("appearance.options")} help={optionsError ?? t("appearance.optionsHelp")}>
               <Textarea

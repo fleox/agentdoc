@@ -1,7 +1,6 @@
 // Users (who can do what) and the danger zone (export, reset).
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import JSZip from "jszip";
 import { Download, RotateCcw, Trash2 } from "lucide-react";
 import { Avatar, Badge, Button, confirmDialog, downloadBlob, FieldRow, SectionCard } from "../../../components/ui";
 import { useAuth } from "../../../app/AuthContext";
@@ -100,7 +99,7 @@ export function DangerSection() {
             setBusy(true);
             try {
               const files = await exportDocusaurus(ctx, { format: "docusaurus" });
-              const zip = new JSZip();
+              const zip = new (await import("jszip")).default(); // loaded on demand
               for (const [path, content] of files) zip.file(path, content);
               downloadBlob("docusaurus-project.zip", await zip.generateAsync({ type: "blob", compression: "DEFLATE" }));
             } catch (err) {

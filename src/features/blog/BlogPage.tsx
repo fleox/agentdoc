@@ -163,7 +163,7 @@ function NewPostDialog({ onClose, onCreated }: { onClose(): void; onCreated(id: 
 
 const BLOG_KEYS = ["title", "slug", "date", "authors", "tags", "description", "image", "keywords", "draft", "unlisted", "hide_table_of_contents"] as const;
 
-function BlogForm({ value, onChange, readOnly }: { value: FrontMatter; onChange(fm: FrontMatter): void; readOnly: boolean }) {
+function BlogForm({ value, onChange, readOnly, fileDate }: { value: FrontMatter; onChange(fm: FrontMatter): void; readOnly: boolean; fileDate?: string }) {
   const { t } = useTranslation("blog");
   const authors = useOpsQuery((c) => listAuthors(c)).data ?? [];
   const set = (k: string, v: unknown) => onChange(setKey(value, k, v));
@@ -178,7 +178,7 @@ function BlogForm({ value, onChange, readOnly }: { value: FrontMatter; onChange(
   const known = objectAuthors ? BLOG_KEYS.filter((k) => k !== "authors") : BLOG_KEYS;
   return (
     <fieldset disabled={readOnly} className="space-y-3">
-      <FormField label={t("fields.date")} htmlFor="bf-date">
+      <FormField label={t("fields.date")} htmlFor="bf-date" help={!str("date") && fileDate ? t("fields.dateFromFile", { date: fileDate }) : undefined}>
         <Input id="bf-date" type="date" value={str("date").slice(0, 10)} onChange={(e) => set("date", e.target.value)} />
       </FormField>
       <FormField label={t("fields.slug")} htmlFor="bf-slug">
@@ -227,7 +227,7 @@ export function BlogEditorPage() {
       canWrite={canWrite}
       badges={p.frontMatter.draft ? <Badge color="yellow">{t("draft")}</Badge> : undefined}
       save={({ body, frontMatter }) => updateBlogPost(ctx, p.id, { body, frontMatter: replaceAll(p.frontMatter, frontMatter) })}
-      form={(props) => <BlogForm {...props} />}
+      form={(props) => <BlogForm {...props} fileDate={/^(\d{4}-\d{2}-\d{2})/.exec(p.path)?.[1]} />}
     />
   );
 }

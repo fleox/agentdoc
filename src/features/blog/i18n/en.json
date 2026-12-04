@@ -15,6 +15,7 @@
     "title": "Title",
     "slug": "Slug",
     "date": "Date",
+    "dateFromFile": "From the file name: {{date}}.",
     "authors": "Authors",
     "authorsHelp": "Author keys, comma-separated ({{list}}).",
     "tags": "Tags",

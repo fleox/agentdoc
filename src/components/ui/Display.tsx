@@ -86,14 +86,14 @@ export function Kbd({ children }: { children: ReactNode }) {
 
 export function PageHeader({ title, icon, description, actions, children }: { title: ReactNode; icon?: ReactNode; description?: ReactNode; actions?: ReactNode; children?: ReactNode }) {
   return (
-    <div className="border-b border-surface-200 bg-white px-6 py-page dark:border-surface-800 dark:bg-surface-950">
-      <div className="flex items-center justify-between gap-3">
+    <div className="border-b border-surface-200 bg-white px-4 py-page dark:border-surface-800 dark:bg-surface-950 sm:px-6">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <div className="flex min-w-0 items-center gap-2">
           {icon && <span className="text-surface-500 [&>svg]:h-4 [&>svg]:w-4">{icon}</span>}
           <h1 className="truncate text-[15px] font-semibold text-surface-900 dark:text-white">{title}</h1>
-          {description && <span className="truncate text-sm text-surface-500">{description}</span>}
+          {description && <span className="hidden truncate text-sm text-surface-500 sm:inline">{description}</span>}
         </div>
-        {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
+        {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
       </div>
       {children}
     </div>

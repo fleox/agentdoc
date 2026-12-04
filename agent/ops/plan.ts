@@ -29,6 +29,10 @@ export interface InstallPlan {
     template?: "starter" | "empty" | "import";
     // template import: a Docusaurus site folder on this computer.
     importFrom?: string;
+    // template import: execute docusaurus.config / sidebars to read them
+    // (default true — the user's own site). false = static parse only, no
+    // code from the imported repository runs (untrusted repositories).
+    evalConfig?: boolean;
     title?: string;
     url?: string;
     locale?: string;
@@ -57,6 +61,7 @@ export interface ResolvedPlan {
   credentials: { data?: string; hosting?: string };
   template: "starter" | "empty" | "import";
   importFrom?: string;
+  evalConfig: boolean;
   title?: string;
   url?: string;
   locale?: string;
@@ -188,6 +193,7 @@ export function resolvePlan(plan: InstallPlan): ResolvedPlan {
   if (!["starter", "empty", "import"].includes(template)) fail('project.template must be "starter", "empty" or "import".');
   const importFrom = str(plan.project.importFrom);
   if (template === "import" && (!importFrom || !isAbsolute(importFrom))) fail("project.importFrom (absolute folder of the Docusaurus site) is required with template import.");
+  if (plan.project.evalConfig !== undefined && typeof plan.project.evalConfig !== "boolean") fail("project.evalConfig must be true or false.");
 
   let hostingTarget: Target | null = null;
   let hosting: SiteHosting | null = null;
@@ -241,6 +247,7 @@ export function resolvePlan(plan: InstallPlan): ResolvedPlan {
     credentials,
     template,
     ...(importFrom ? { importFrom: resolve(importFrom) } : {}),
+    evalConfig: plan.project.evalConfig !== false,
     ...(str(plan.project.title) ? { title: str(plan.project.title) } : {}),
     ...(str(plan.project.url) || siteUrl ? { url: str(plan.project.url) || siteUrl! } : {}),
     ...(str(plan.project.locale) ? { locale: str(plan.project.locale) } : {}),

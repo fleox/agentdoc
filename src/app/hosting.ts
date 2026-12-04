@@ -3,10 +3,9 @@
 
 import type { PublishTarget } from "../ops/contract";
 import { getHostingSecrets, getRuntimeConfig, saveLocalRuntimeConfig, setHostingSecrets, splitSecretSettings, type HostingConfig, type RuntimeConfig } from "../lib/runtimeConfig";
-import { bytesToBase64 } from "../shared/git/encoding";
-import { mapLimit } from "../shared/git/http";
+import { connectorPublishTarget as sharedConnectorTarget } from "../publish/target";
 import { instantiateStorageConnector, type StorageConfig } from "../shared/storage/registry";
-import type { BatchOp, StorageConnector } from "../shared/storage/types";
+import type { StorageConnector } from "../shared/storage/types";
 
 export function hostingStorageConfig(config: RuntimeConfig | null = getRuntimeConfig()): StorageConfig | null {
   if (!config?.hosting) return null;
@@ -30,44 +29,10 @@ export function saveHosting(config: RuntimeConfig, hosting: { connectorId: strin
   return next;
 }
 
-function toPut(path: string, content: string | Uint8Array): BatchOp {
-  return typeof content === "string" ? { type: "put", path, content, encoding: "utf-8" } : { type: "put", path, content: bytesToBase64(content), encoding: "base64" };
-}
-
+// Git hosts: uploads and deletes are staged and applied by flush() — ONE
+// commit (one Pages build) per publish. Buckets / folders: direct writes.
 export function connectorPublishTarget(connector: StorageConnector, siteUrl?: string): PublishTarget {
-  return {
-    id: connector.id,
-    siteUrl,
-    async uploadMany(files) {
-      if (connector.commitBatch) {
-        await connector.commitBatch(files.map((f) => toPut(f.path, f.content)));
-        return;
-      }
-      await mapLimit(files, 4, async (f) => {
-        const op = toPut(f.path, f.content) as Extract<BatchOp, { type: "put" }>;
-        await connector.put({ path: op.path, content: op.content, encoding: op.encoding });
-      });
-    },
-    async deleteMany(paths) {
-      const failed: string[] = [];
-      if (connector.commitBatch) {
-        try {
-          await connector.commitBatch(paths.map((path) => ({ type: "delete", path })));
-        } catch {
-          failed.push(...paths);
-        }
-        return { failed };
-      }
-      await mapLimit(paths, 4, async (p) => {
-        try {
-          await connector.delete(p);
-        } catch {
-          failed.push(p);
-        }
-      });
-      return { failed };
-    },
-  };
+  return sharedConnectorTarget(connector, siteUrl ? { siteUrl } : {});
 }
 
 export function publishTargetFor(config: RuntimeConfig | null = getRuntimeConfig()): PublishTarget | null {

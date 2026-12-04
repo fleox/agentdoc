@@ -27,9 +27,15 @@
       "starter": "Doc de démarrage",
       "blank": "Projet vide",
       "importTitle": "Importer un projet Docusaurus",
-      "importHint": "Choisissez le dossier qui contient docusaurus.config.(ts|js), docs/ et les sidebars. Tout est converti sans perte.",
+      "importHint": "Choisissez le dossier qui contient docusaurus.config.(ts|js), docs/ et les sidebars — ou un .zip de ce dossier. Tout est converti sans perte.",
       "importButton": "Choisir un dossier…",
-      "notDocusaurus": "Ce dossier ne ressemble pas à un projet Docusaurus (ni docusaurus.config.*, ni docs/)."
+      "notDocusaurus": "Ce dossier ne ressemble pas à un projet Docusaurus (ni docusaurus.config.*, ni docs/).",
+      "importZip": "Envoyer un .zip…",
+      "dropZip": "Ou déposez ici un .zip du projet.",
+      "notZip": "Déposez un fichier .zip du projet Docusaurus.",
+      "imported": "{{docs}} docs et {{assets}} fichiers importés.",
+      "importWarnings_one": "{{count}} avertissement d'import — voir Vérifications.",
+      "importWarnings_other": "{{count}} avertissements d'import — voir Vérifications."
     },
     "unsaved": {
       "title": "Quitter sans enregistrer ?",

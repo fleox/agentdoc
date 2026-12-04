@@ -28,7 +28,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
   );
   if (!label) return input;
   return (
-    <label className={cn("relative inline-flex cursor-pointer items-center gap-2 text-sm text-surface-700 dark:text-surface-200", className)}>
+    <label className={cn("relative flex w-fit max-w-full cursor-pointer items-center gap-2 text-sm text-surface-700 dark:text-surface-200", className)}>
       {input}
       <span>{label}</span>
     </label>

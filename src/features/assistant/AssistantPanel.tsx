@@ -9,7 +9,6 @@ import { Button, IconButton, Markdown, Note, Textarea } from "../../components/u
 import { useDocsData, useScope, useSiteConfig } from "../../app/DocsDataContext";
 import { publishTargetFor } from "../../app/hosting";
 import { paths } from "../../app/paths";
-import { useShellEvent } from "../../app/shellEvents";
 import { setPublishTargetResolver } from "../../ai/tools";
 import { cn } from "../../shared/lib/utils";
 import { AssistantError, buildSystemPrompt, loadSettings, runAssistantLoop, type ContentBlock, type Message } from "./runtime";
@@ -17,22 +16,15 @@ import { AssistantError, buildSystemPrompt, loadSettings, runAssistantLoop, type
 type ToolState = { status: "pending" | "running" | "done" | "error" | "rejected"; result?: string };
 type Approval = { id: string; name: string; input: Record<string, unknown>; resolve(ok: boolean): void };
 
-const OPEN_KEY = "agentdoc.assistantOpen";
-
-export function AssistantPanel() {
+// Mounted (lazily, by AssistantHost) once first opened, then kept mounted
+// so the conversation survives closing the panel.
+export function AssistantPanel({ open, onClose }: { open: boolean; onClose(): void }) {
   const { t } = useTranslation("assistant");
   const { ctx, user } = useDocsData();
   const [scope] = useScope();
   const site = useSiteConfig().data;
   const location = useLocation();
   const navigate = useNavigate();
-  const [open, setOpen] = useState(() => {
-    try {
-      return sessionStorage.getItem(OPEN_KEY) === "1";
-    } catch {
-      return false;
-    }
-  });
   const [messages, setMessages] = useState<Message[]>([]);
   const [tools, setTools] = useState<Record<string, ToolState>>({});
   const [approval, setApproval] = useState<Approval | null>(null);
@@ -43,14 +35,6 @@ export function AssistantPanel() {
   const autoApproved = useRef(new Set<string>());
   const scroller = useRef<HTMLDivElement>(null);
 
-  useShellEvent("assistant.toggle", () => setOpen((o) => !o));
-  useEffect(() => {
-    try {
-      sessionStorage.setItem(OPEN_KEY, open ? "1" : "0");
-    } catch {
-      // Not persisted.
-    }
-  }, [open]);
   // publish_site uploads to this browser's hosting target.
   useEffect(() => {
     setPublishTargetResolver(() => publishTargetFor());
@@ -128,7 +112,7 @@ export function AssistantPanel() {
               setError(null);
             }}
           />
-          <IconButton size="xs" label={t("close")} icon={<X />} onClick={() => setOpen(false)} />
+          <IconButton size="xs" label={t("close")} icon={<X />} onClick={onClose} />
         </div>
       </div>
       {!settings.apiKey ? (

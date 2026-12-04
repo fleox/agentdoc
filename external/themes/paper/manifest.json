@@ -1,0 +1,12 @@
+{
+  "id": "paper",
+  "kind": "theme",
+  "name": "Paper",
+  "version": "1.0.0",
+  "apiVersion": "1.0.0",
+  "description": "An editorial theme for long-form documentation: warm paper tones, serif typography, a numbered contents column and margin notes for the table of contents.",
+  "author": "AgentDoc",
+  "entry": "bundle.js",
+  "style": "style.css",
+  "icon": "BookOpen"
+}

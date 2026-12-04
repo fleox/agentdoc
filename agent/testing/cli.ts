@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { main } from "../cli";
 import type { Io } from "../output";
@@ -49,4 +49,27 @@ export function fakeDist(dir: string, version = "0.1.0"): string {
   writeFileSync(join(dist, "admin", "config.js"), "window.__AGENTDOC_CONFIG__ = null;\n");
   writeFileSync(join(dist, "version.json"), JSON.stringify({ name: "@fleox-agent-doc/agentdoc", version, minSkillsVersion: "0.1.0", dataSchema: 1 }));
   return dist;
+}
+
+// `cli` that throws with the CLI error when a step that should succeed doesn't.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export async function okCli(args: string[]): Promise<any> {
+  const r = await cli(args);
+  if (r.code !== 0 || !r.body.ok) throw new Error(`agentdoc ${args.join(" ")} → ${r.code}: ${JSON.stringify(r.body.error ?? r.body.data)}`);
+  return r.body.data;
+}
+
+// Every file under `dir` (relative paths, "/" separators) → its bytes.
+export function readTree(dir: string, skip: (rel: string) => boolean = () => false): Map<string, Buffer> {
+  const out = new Map<string, Buffer>();
+  const walk = (d: string, prefix: string) => {
+    for (const e of readdirSync(d, { withFileTypes: true })) {
+      const rel = prefix + e.name;
+      if (skip(rel)) continue;
+      if (e.isDirectory()) walk(join(d, e.name), rel + "/");
+      else out.set(rel, readFileSync(join(d, e.name)));
+    }
+  };
+  if (existsSync(dir)) walk(dir, "");
+  return out;
 }

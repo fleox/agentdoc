@@ -2,7 +2,7 @@
   "save": "Enregistrer",
   "saved": "Réglages enregistrés.",
   "remove": "Retirer",
-  "sections": { "general": "Général", "docs": "Docs", "appearance": "Apparence", "search": "Recherche et IA", "style": "Guide de style", "users": "Utilisateurs", "danger": "Zone de danger" },
+  "sections": { "general": "Général", "docs": "Docs", "appearance": "Thème", "search": "Recherche et IA", "style": "Guide de style", "users": "Utilisateurs", "danger": "Zone de danger" },
   "general": {
     "title": "Général",
     "hint": "Identité et adresse du site.",
@@ -44,8 +44,8 @@
     "blogPath": "Préfixe d'URL du blog"
   },
   "appearance": {
-    "title": "Apparence",
-    "hint": "Thème et mode de couleur du site publié.",
+    "title": "Thème",
+    "hint": "Le thème qui rend le site publié, et ses modes de couleur. Couleurs, polices et logo : voir Design.",
     "theme": "Thème",
     "themes": { "default": "Par défaut (façon Docusaurus)", "minimal": "Minimal" },
     "options": "Options du thème",

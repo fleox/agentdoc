@@ -1,0 +1,13 @@
+{
+  "id": "feedback",
+  "kind": "module",
+  "name": "Page feedback",
+  "version": "1.0.0",
+  "apiVersion": "1.0.0",
+  "description": "Adds a \"Was this page helpful?\" widget at the end of every doc page, with a settings page (question, labels, optional endpoint you own) and an AI tool.",
+  "author": "AgentDoc",
+  "entry": "bundle.js",
+  "style": "style.css",
+  "client": "client.js",
+  "icon": "ThumbsUp"
+}

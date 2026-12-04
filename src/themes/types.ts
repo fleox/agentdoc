@@ -11,6 +11,7 @@ import type { ComponentType, ReactNode } from "react";
 import type { ResolvedSidebarItem } from "../core/types";
 import type { RouteKind } from "../core/project";
 import type { DocCard } from "../publish/markdown/types";
+import type { SiteAppearance } from "../appearance/types";
 
 export type ThemeStrings = Record<string, string>;
 
@@ -259,4 +260,13 @@ export interface ThemeManifest {
   /** Inline <head> script (no-flash color mode…). Keep it tiny. */
   headScript?: string;
   templates: ThemeTemplates;
+  /**
+   * CSS for the project's appearance (config/appearance: accent, grays,
+   * radius, fonts, code theme) — appended to the theme stylesheet by the
+   * publisher (src/extensions/publish.ts). Receives the EXPLICIT values
+   * only; return "" to ignore appearance. Built-ins: docsAppearanceCss.
+   */
+  appearanceCss?: (appearance: Partial<SiteAppearance>) => string;
+  /** Default appearance values of this theme (under the project's own). */
+  appearanceDefaults?: Partial<SiteAppearance>;
 }

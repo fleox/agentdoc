@@ -14,3 +14,4 @@ __pycache__/
 
 # Generated output of the migrated example (rebuild: see examples/README.md)
 examples/flexweg-docs-site/
+e2e/.out/

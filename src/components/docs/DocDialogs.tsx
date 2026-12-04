@@ -8,8 +8,8 @@ import { ArrowRight, FilePlus2, FolderInput, Link2, Trash2 } from "lucide-react"
 import { Button, Checkbox, FormField, Input, Modal, Note, Select } from "../ui";
 import { createDoc, deleteDoc, getDoc, moveDoc } from "../../ops/docs";
 import { setCategory } from "../../ops/categories";
-import { runOp, useOps, useScope } from "../../app/DocsDataContext";
-import type { DocDetails } from "../../ops/contract";
+import { errorMessage, runOp, useOps, useScope } from "../../app/DocsDataContext";
+import type { DocDetails, MoveDocResult } from "../../ops/contract";
 import { slugify } from "../../shared/lib/utils";
 import { toast } from "../../shared/lib/toast";
 
@@ -107,8 +107,28 @@ export function MoveDocDialog({ storeId, open, onClose, onMoved }: { storeId: st
     }
   }, [open, ctx, storeId]);
   const changed = !!details && path.trim() && path.trim() !== details.path;
+  // Dry run of the move (debounced): the real new URL, the pages whose links
+  // get rewritten, or why the path is refused — before anything is written.
+  const [plan, setPlan] = useState<{ path: string; result?: MoveDocResult; error?: string } | null>(null);
+  useEffect(() => {
+    if (!details || !changed) return setPlan(null);
+    const target = path.trim();
+    let alive = true;
+    const timer = setTimeout(() => {
+      moveDoc(ctx, storeId, target, { version: details.version, locale: details.locale, redirect, rewriteLinks: rewrite, dryRun: true }).then(
+        (result) => alive && setPlan({ path: target, result }),
+        (err) => alive && setPlan({ path: target, error: errorMessage(err) }),
+      );
+    }, 250);
+    return () => {
+      alive = false;
+      clearTimeout(timer);
+    };
+  }, [ctx, storeId, details, path, changed, redirect, rewrite]);
+  const current = plan && plan.path === path.trim() ? plan : null;
+  const titleOf = (id: string) => details?.inboundLinks.find((l) => l.storeId === id)?.title ?? id.split(":").slice(2).join(":");
   const submit = async () => {
-    if (!details || !changed) return;
+    if (!details || !changed || current?.error) return;
     setBusy(true);
     const res = await runOp(() => moveDoc(ctx, storeId, path.trim(), { version: details.version, locale: details.locale, redirect, rewriteLinks: rewrite }));
     setBusy(false);
@@ -124,7 +144,7 @@ export function MoveDocDialog({ storeId, open, onClose, onMoved }: { storeId: st
       onClose={onClose}
       title={t("move.title")}
       footer={
-        <Button variant="primary" icon={<FolderInput />} loading={busy} disabled={!changed} onClick={() => void submit()}>
+        <Button variant="primary" icon={<FolderInput />} loading={busy} disabled={!changed || !current || !!current.error} onClick={() => void submit()}>
           {t("move.submit")}
         </Button>
       }
@@ -143,24 +163,35 @@ export function MoveDocDialog({ storeId, open, onClose, onMoved }: { storeId: st
           <FormField label={t("move.path")} htmlFor="move-path" help={t("move.pathHelp")}>
             <Input id="move-path" autoFocus value={path} className="font-mono" onChange={(e) => setPath(e.target.value)} />
           </FormField>
-          <Checkbox label={t("move.rewrite", { count: details.inboundLinks.length })} checked={rewrite} onChange={(e) => setRewrite(e.target.checked)} />
-          {rewrite && details.inboundLinks.length > 0 && (
-            <ul className="max-h-40 space-y-1 overflow-y-auto rounded-md border border-surface-200 p-2 text-xs dark:border-surface-800">
-              {details.inboundLinks.map((l) => (
-                <li key={l.storeId} className="flex items-center gap-1.5">
-                  <Link2 className="h-3 w-3 text-surface-400" />
-                  <span className="truncate">{l.title}</span>
-                  <span className="ml-auto text-surface-400">×{l.count}</span>
-                </li>
-              ))}
-            </ul>
-          )}
+          {(() => {
+            const rows = current?.result ? current.result.rewritten.map((r) => ({ storeId: r.storeId, title: titleOf(r.storeId), count: r.links })) : details.inboundLinks;
+            return (
+              <>
+                <Checkbox label={t("move.rewrite", { count: rows.length })} checked={rewrite} onChange={(e) => setRewrite(e.target.checked)} />
+                {rewrite && rows.length > 0 && (
+                  <ul className="max-h-40 space-y-1 overflow-y-auto rounded-md border border-surface-200 p-2 text-xs dark:border-surface-800">
+                    {rows.map((l) => (
+                      <li key={l.storeId} className="flex items-center gap-1.5">
+                        <Link2 className="h-3 w-3 shrink-0 text-surface-400" />
+                        <span className="truncate">{l.title}</span>
+                        <span className="ml-auto shrink-0 text-surface-400">×{l.count}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </>
+            );
+          })()}
           <Checkbox label={t("move.redirect")} checked={redirect} onChange={(e) => setRedirect(e.target.checked)} />
-          {redirect && (
+          {current?.error ? (
+            <Note tone="danger">{current.error}</Note>
+          ) : (
             <Note tone="info">
-              <span className="inline-flex flex-wrap items-center gap-1 font-mono text-xs">
-                {details.permalink} <ArrowRight className="h-3 w-3" /> {t("move.newUrl")}
+              <span className="inline-flex flex-wrap items-center gap-1 break-all font-mono text-xs" data-testid="move-preview">
+                {details.permalink} <ArrowRight className="h-3 w-3 shrink-0" /> {current?.result ? current.result.to.permalink : t("move.newUrl")}
               </span>
+              {current?.result && current.result.to.permalink === current.result.from.permalink && <span className="mt-1 block text-xs">{t("move.sameUrl")}</span>}
+              {current?.result && !redirect && <span className="mt-1 block text-xs">{t("move.noRedirect")}</span>}
             </Note>
           )}
         </form>

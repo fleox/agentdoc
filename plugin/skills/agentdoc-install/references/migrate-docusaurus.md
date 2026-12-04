@@ -13,7 +13,7 @@ Docs and their front matter (unknown keys kept), number prefixes, `_category_.js
 
 ## Steps
 
-1. `import docusaurus <src> --into <dir> --dry-run --json` and review the report with the user.
+1. `import docusaurus <src> --into <dir> --dry-run --json` and review the report with the user. The import executes `docusaurus.config` / `sidebars` (imports stubbed): add `--no-eval` when the repository is not the user's own (static parse, no code runs).
 2. Import for real, then `lint --dir <dir> --json`; fix `broken-link` and `unsupported-mdx` first.
 3. `serve --project <dir>` and compare a few pages with the old site.
 4. Publish to a staging folder (`publish --out ...`) or the new hosting.

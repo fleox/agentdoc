@@ -46,6 +46,8 @@
     "rewrite_other": "Rewrite the links in {{count}} pages pointing here",
     "redirect": "Redirect the old URL to the new one",
     "newUrl": "new URL",
+    "sameUrl": "The URL doesn’t change (fixed by the slug or id in the front matter).",
+    "noRedirect": "Without a redirect, links to the old URL from other sites will break.",
     "submit": "Move",
     "unavailable": "This doc can't be loaded.",
     "done": "Moved. {{links}} links rewritten in {{files}} pages."

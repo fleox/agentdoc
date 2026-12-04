@@ -84,6 +84,7 @@ const EXPECTED = [
   "list_categories", "set_category", "get_sidebars", "set_sidebars", "list_versions", "create_version", "list_locales", "translation_status", "save_translation",
   "list_blog_posts", "create_blog_post", "update_blog_post", "list_pages", "create_page", "update_page", "list_assets", "list_redirects", "add_redirect",
   "lint_docs", "build_preview", "publish_site",
+  "get_appearance", "set_appearance", "apply_appearance_preset", "list_extensions", "set_extension_enabled",
 ];
 
 describe("AI tool catalog", () => {

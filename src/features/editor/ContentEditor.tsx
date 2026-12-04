@@ -7,7 +7,8 @@ import { useTranslation } from "react-i18next";
 import type { Editor } from "@tiptap/core";
 import { Code2, Eye, Plus } from "lucide-react";
 import { AssetPicker } from "../../components/AssetPicker";
-import { assetHref } from "../../components/assets";
+import { assetHref, resolveImageRef } from "../../components/assets";
+import { useOps } from "../../app/DocsDataContext";
 import { Button, confirmDialog, Note, Popover, usePopover } from "../../components/ui";
 import type { AssetMeta } from "../../core/types";
 import { cn } from "../../shared/lib/utils";
@@ -31,6 +32,8 @@ export interface ContentEditorProps {
   value: string;
   onChange(value: string): void;
   mode: EditorMode;
+  // Called by the lossless guard (forced source mode for this document) —
+  // must not persist the user's preferred mode.
   onModeChange(mode: EditorMode): void;
   // Project path of the file (relative asset links) and docs-relative
   // path (relative doc links).
@@ -55,11 +58,12 @@ export function ModeToggle({ mode, onChange }: { mode: EditorMode; onChange(mode
           key={m}
           type="button"
           aria-pressed={mode === m}
+          aria-label={t(`mode.${m}`)}
           onClick={() => onChange(m)}
           className={cn("flex h-6 items-center gap-1 rounded px-2 text-xs font-medium", mode === m ? "bg-surface-900 text-white dark:bg-white dark:text-surface-900" : "text-surface-600 hover:text-surface-900 dark:text-surface-300")}
         >
           <span className="inline-flex">{m === "visual" ? <Eye className="h-3 w-3" /> : <Code2 className="h-3 w-3" />}</span>
-          {t(`mode.${m}`)}
+          <span className="hidden sm:inline">{t(`mode.${m}`)}</span>
         </button>
       ))}
     </div>
@@ -82,6 +86,8 @@ export function ContentEditor({ docKey, value, onChange, mode, onModeChange, fil
   const [editor, setEditor] = useState<Editor | null>(null);
   const insert = usePopover();
   const checked = useRef<string | null>(null);
+  const ctx = useOps();
+  const resolveImage = useCallback((src: string) => resolveImageRef(ctx, src, filePath), [ctx, filePath]);
 
   // Lossless guard, once per document.
   useEffect(() => {
@@ -127,7 +133,7 @@ export function ContentEditor({ docKey, value, onChange, mode, onModeChange, fil
               </Popover>
             </div>
           )}
-          <MarkdownEditor value={value} onChange={onChange} helpers={helpers} pickLink={pickLink} placeholder={placeholder} editable={!readOnly} onEditorReady={setEditor} />
+          <MarkdownEditor value={value} onChange={onChange} helpers={helpers} pickLink={pickLink} placeholder={placeholder} editable={!readOnly} onEditorReady={setEditor} resolveImage={resolveImage} />
         </>
       ) : (
         <SourceEditor value={value} onChange={onChange} readOnly={readOnly} />

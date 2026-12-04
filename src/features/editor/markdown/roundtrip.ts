@@ -13,6 +13,8 @@ function normalizeHtml(html: string): string {
     .replace(/\s+/g, " ")
     .replace(/<(\/?)(strong|b)>/g, "<$1strong>")
     .replace(/<(\/?)(em|i)>/g, "<$1em>")
+    // `[**x**](y)` ≡ `**[x](y)**`: one canonical mark nesting.
+    .replace(/<a ([^>]*)><(strong|em)>((?:(?!<\/?(?:a|strong|em)[ >]).)*?)<\/\2><\/a>/g, "<$2><a $1>$3</a></$2>")
     .trim();
 }
 

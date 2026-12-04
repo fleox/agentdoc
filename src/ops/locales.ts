@@ -11,7 +11,7 @@ import type { DocMutation, StoredDoc } from "../data/types";
 import { actorId, assertCan, emit, OpsError, type OpsContext } from "./context";
 import type { DocDetails, TranslationStatusEntry } from "./contract";
 import { getDoc, resolveDocRef } from "./docs";
-import { blogOf, categoriesOf, docsOf, getPage, localesOf, modelFor, pagesOf, plain, requireVersion, siteOf, storedSite } from "./helpers";
+import { blogOf, categoriesOf, docsOf, getPage, localesOf, modelFor, pagesOf, plain, requireVersion, siteOf, storedSite, withNavbarDropdown } from "./helpers";
 
 const CODE_RE = /^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/;
 
@@ -32,7 +32,8 @@ function validateLocalePatch(patch: Record<string, unknown>): void {
   for (const k of ["htmlLang", "path"]) if (patch[k] !== undefined && typeof patch[k] !== "string") throw new OpsError("validation", `${k} must be a string.`);
 }
 
-export async function addLocale(ctx: OpsContext, locale: Omit<LocaleDef, "id">): Promise<LocaleDef> {
+export async function addLocale(ctx: OpsContext, input: Omit<LocaleDef, "id"> & { /** Add a locale dropdown to the navbar when it has none (default true). */ navbarDropdown?: boolean }): Promise<LocaleDef> {
+  const { navbarDropdown, ...locale } = input;
   assertCan(ctx, "settings.write");
   const code = (locale?.code ?? "").trim();
   if (!CODE_RE.test(code)) throw new OpsError("validation", `Invalid locale code "${locale?.code}" (e.g. "fr", "pt-BR").`);
@@ -41,7 +42,12 @@ export async function addLocale(ctx: OpsContext, locale: Omit<LocaleDef, "id">):
   validateLocalePatch(locale as unknown as Record<string, unknown>);
   const def: LocaleDef = { ...locale, id: code, code, label: locale.label?.trim() || code };
   const mutations: DocMutation[] = [{ op: "set", collection: "locales", doc: def as unknown as StoredDoc }];
-  if (!site.i18n.locales.includes(code)) mutations.push(siteLocalesMutation(ctx, [...site.i18n.locales, code]));
+  if (!site.i18n.locales.includes(code)) {
+    const m = siteLocalesMutation(ctx, [...site.i18n.locales, code]) as Extract<DocMutation, { op: "set" }>;
+    // A second locale: readers need the locale dropdown (unless the navbar has one).
+    const withDropdown = navbarDropdown === false ? null : withNavbarDropdown(ctx.store, "localeDropdown", m.doc as Record<string, unknown>);
+    mutations.push(withDropdown ? { ...m, doc: withDropdown as StoredDoc } : m);
+  }
   await ctx.store.write(mutations, { message: `Add locale ${code}` });
   await emit(ctx, "config.updated", { id: "site" });
   return def;

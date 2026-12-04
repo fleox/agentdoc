@@ -77,6 +77,11 @@ function routeSet(model: ProjectModel): Set<string> {
 }
 const routeCache = new WeakMap<ProjectModel, Set<string>>();
 
+/** Every route of a model (pages, generated indexes, doc permalinks), canonical form. */
+export function modelRouteSet(model: ProjectModel): Set<string> {
+  return routeSet(model);
+}
+
 function docByPermalink(model: ProjectModel, path: string): ResolvedDoc | undefined {
   let map = permalinkCache.get(model);
   if (!map) {

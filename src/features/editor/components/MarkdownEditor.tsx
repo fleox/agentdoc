@@ -22,10 +22,23 @@ export interface MarkdownEditorProps {
   placeholder?: string;
   editable?: boolean;
   onEditorReady?(editor: Editor | null): void;
+  resolveImage?(src: string): Promise<string | null>;
 }
 
 function getMarkdown(editor: Editor): string {
   return (editor.storage.markdown as { getMarkdown(): string }).getMarkdown();
+}
+
+// Blank lines before / after the content (e.g. the empty line after the
+// front matter, the final newline) are not part of the editor document:
+// keep the original ones so an edit only changes what was edited.
+function edges(markdown: string): { lead: string; trail: string } {
+  return { lead: /^\s*\n/.exec(markdown)?.[0] ?? "", trail: /\n\s*$/.exec(markdown)?.[0] ?? "" };
+}
+
+function withEdges(markdown: string, e: { lead: string; trail: string }): string {
+  const core = markdown.replace(/^\s*\n/, "").replace(/\n\s*$/, "");
+  return core ? e.lead + core + e.trail : core;
 }
 
 function BubbleButton({ onClick, active, icon: Icon, label }: { onClick(): void; active?: boolean; icon: typeof Bold; label: string }) {
@@ -45,11 +58,17 @@ function BubbleButton({ onClick, active, icon: Icon, label }: { onClick(): void;
   );
 }
 
-export function MarkdownEditor({ value, onChange, helpers, pickLink, placeholder, editable = true, onEditorReady }: MarkdownEditorProps) {
+export function MarkdownEditor({ value, onChange, helpers, pickLink, placeholder, editable = true, onEditorReady, resolveImage }: MarkdownEditorProps) {
   const { t } = useTranslation("editor");
   const lastEmitted = useRef<string>(value);
+  const edgesRef = useRef(edges(value));
   const [inserter, setInserter] = useState(false);
-  const extensions = useMemo(() => editorExtensions({ placeholder: placeholder ?? t("placeholder") }), [placeholder, t]);
+  const resolveRef = useRef(resolveImage);
+  resolveRef.current = resolveImage;
+  const extensions = useMemo(
+    () => editorExtensions({ placeholder: placeholder ?? t("placeholder"), resolveImage: (src) => resolveRef.current?.(src) ?? Promise.resolve(null) }),
+    [placeholder, t],
+  );
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
 
@@ -61,7 +80,7 @@ export function MarkdownEditor({ value, onChange, helpers, pickLink, placeholder
     onUpdate: ({ editor, transaction }) => {
       // setEditable() & co emit "update" without a document change.
       if (!transaction.docChanged) return;
-      const md = getMarkdown(editor as Editor);
+      const md = withEdges(getMarkdown(editor as Editor), edgesRef.current);
       lastEmitted.current = md;
       onChangeRef.current(md);
     },
@@ -71,6 +90,7 @@ export function MarkdownEditor({ value, onChange, helpers, pickLink, placeholder
   useEffect(() => {
     if (!editor || value === lastEmitted.current) return;
     editor.commands.setContent(toEditorMarkdown(value), false);
+    edgesRef.current = edges(value);
     lastEmitted.current = value;
   }, [editor, value]);
 

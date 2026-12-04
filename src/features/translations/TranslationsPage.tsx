@@ -60,7 +60,7 @@ export function TranslationsPage() {
           ) : undefined
         }
       />
-      <div className="space-y-6 p-6">
+      <div className="space-y-6 p-4 sm:p-6">
         {locales.error ? (
           <OpsErrorState error={locales.error} />
         ) : !locales.data ? (

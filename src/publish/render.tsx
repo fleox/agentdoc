@@ -79,6 +79,12 @@ export function siteUrl(site: SiteConfig, path: string): string {
   return joinUrl(base, path) + (path.endsWith("/") && path !== "/" ? "/" : "");
 }
 
+/** siteUrl for config / front matter URLs: undefined when the value is not a safe URL (javascript:, vbscript:, data:text/html…). */
+export function safeSiteUrl(site: SiteConfig, path: string | undefined, allowDataImage = false): string | undefined {
+  if (!path || !isSafeUrl(path, allowDataImage)) return undefined;
+  return siteUrl(site, path);
+}
+
 /** Absolute URL of a site path (canonical, sitemap, feeds). */
 export function absoluteUrl(site: SiteConfig, path: string): string {
   if (/^https?:\/\//i.test(path)) return path;
@@ -262,7 +268,7 @@ export function buildChrome(ctx: RenderContext, route: RouteInfo, doc?: Resolved
             .filter((i): i is NavLink | { html: string } => !!i),
         })),
         copyrightHtml: site.footer.copyright ? sanitizeHtml(site.footer.copyright) : undefined,
-        logo: site.footer.logo ? { src: siteUrl(site, site.footer.logo.src), alt: site.footer.logo.alt ?? "", href: site.footer.logo.href } : undefined,
+        logo: site.footer.logo && safeSiteUrl(site, site.footer.logo.src, true) ? { src: safeSiteUrl(site, site.footer.logo.src, true)!, alt: site.footer.logo.alt ?? "", href: safeSiteUrl(site, site.footer.logo.href) } : undefined,
       }
     : null;
   const logo = site.navbar?.logo;
@@ -275,16 +281,16 @@ export function buildChrome(ctx: RenderContext, route: RouteInfo, doc?: Resolved
     baseUrl: base,
     homeHref: publicPath(site, localeBasePath(site, model.locale)),
     assets: { css: base + assets.css, js: base + assets.js },
-    favicon: site.favicon ? siteUrl(site, site.favicon) : undefined,
+    favicon: safeSiteUrl(site, site.favicon, true),
     navbar: {
       title: site.navbar?.title ?? site.title,
-      logo: logo?.src
+      logo: safeSiteUrl(site, logo?.src, true)
         ? {
-            src: siteUrl(site, logo.src),
-            srcDark: logo.srcDark ? siteUrl(site, logo.srcDark) : undefined,
-            alt: logo.alt ?? site.title,
-            href: logo.href ? siteUrl(site, logo.href) : publicPath(site, localeBasePath(site, model.locale)),
-            target: logo.target,
+            src: safeSiteUrl(site, logo!.src, true)!,
+            srcDark: safeSiteUrl(site, logo!.srcDark, true),
+            alt: logo!.alt ?? site.title,
+            href: safeSiteUrl(site, logo!.href) ?? publicPath(site, localeBasePath(site, model.locale)),
+            target: logo!.target,
           }
         : undefined,
       items: resolveNavItems(ctx, site.navbar?.items ?? [], route, doc),
@@ -348,7 +354,7 @@ function pageHead(
     description: input.description,
     keywords: input.keywords,
     canonical: absoluteUrl(site, publicPath(site, route.path)),
-    image: image ? absoluteUrl(site, siteUrl(site, image)) : undefined,
+    image: safeSiteUrl(site, image) ? absoluteUrl(site, safeSiteUrl(site, image)!) : undefined,
     noIndex: !!(input.noIndex || route.noIndex || site.noIndex),
     ogType: input.ogType ?? "website",
     alternates: route.noIndex ? [] : alternates(ctx, route),
@@ -567,7 +573,7 @@ async function renderDoc(ctx: RenderContext, route: RouteInfo): Promise<string> 
       prev={pager(site, doc.prev)}
       next={pager(site, doc.next)}
       tags={doc.tags.map((t) => ({ label: t.label, href: publicPath(site, t.permalink) }))}
-      editUrl={doc.editUrl}
+      editUrl={doc.editUrl && isSafeUrl(doc.editUrl) ? doc.editUrl : undefined}
       lastUpdate={lastUpdate}
       banner={versionBanner(ctx, route)}
       versionBadge={multipleVersions && model.version.badge !== false ? (model.version.label ?? model.version.name) : undefined}

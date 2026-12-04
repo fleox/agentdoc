@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { evaluateConfigModule, evaluateDocusaurus, regexStripTypes, rewriteImports } from "./evalConfig";
+import { evaluateConfigModule, evaluateDocusaurus, regexStripTypes, rewriteImports, withoutExperimentalWarning } from "./evalConfig";
 
 const FIXTURE = join(__dirname, "..", "..", "fixtures", "flexweg-docs");
 
@@ -37,5 +37,34 @@ describe("evaluating Docusaurus config modules", () => {
     expect(isEsm).toBe(true);
     expect(code).toContain('const { themes: t } = __stub("p");');
     expect((await evaluateConfigModule(js, "c.js")).value).toEqual({ a: 1 });
+  });
+});
+
+describe("stripTypeScriptTypes warning", () => {
+  it("silences only Node's type-stripping ExperimentalWarning, only during the call", () => {
+    const seen: string[] = [];
+    const original = process.emitWarning;
+    const spy = ((w: string | Error, type?: unknown) => void seen.push(`${typeof type === "string" ? type : ""}:${typeof w === "string" ? w : w.message}`)) as typeof process.emitWarning;
+    process.emitWarning = spy;
+    try {
+      withoutExperimentalWarning(() => {
+        process.emitWarning("stripTypeScriptTypes is an experimental feature and might change at any time", "ExperimentalWarning");
+        process.emitWarning("Something else", "DeprecationWarning");
+        process.emitWarning("Another experimental thing", "ExperimentalWarning");
+      });
+      expect(process.emitWarning).toBe(spy);
+      process.emitWarning("stripTypeScriptTypes is an experimental feature", "ExperimentalWarning");
+    } finally {
+      process.emitWarning = original;
+    }
+    expect(seen).toEqual(["DeprecationWarning:Something else", "ExperimentalWarning:Another experimental thing", "ExperimentalWarning:stripTypeScriptTypes is an experimental feature"]);
+  });
+
+  it("restores process.emitWarning even when the call throws", () => {
+    const before = process.emitWarning;
+    expect(() => withoutExperimentalWarning(() => {
+      throw new Error("boom");
+    })).toThrow("boom");
+    expect(process.emitWarning).toBe(before);
   });
 });

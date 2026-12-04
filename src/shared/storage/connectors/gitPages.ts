@@ -3,7 +3,7 @@ import { toast } from "../../lib/toast";
 import { getGitToken } from "../../../lib/runtimeConfig";
 import { createRemoteGitTransport, joinRepoPath, type GitChange, type GitTreeEntry } from "../../git";
 import type { StorageConnectorFactory } from "../registry";
-import { StorageError, type BatchOp, type ListItem, type StorageConnector } from "../types";
+import { StorageError, type BatchOp, type CommitOptions, type ListItem, type StorageConnector } from "../types";
 
 // Git-backed storage: files are committed to a GitHub / GitLab repo
 // (copied from cms-ia, see SHARED.md; listPrefix() added for the journal
@@ -27,6 +27,9 @@ import { StorageError, type BatchOp, type ListItem, type StorageConnector } from
 // ONE commit — one Pages build instead of one per file, which matters
 // with build quotas (Cloudflare: 500 builds / month on the free plan,
 // GitHub Pages: ~10 builds / hour soft limit).
+
+// How long a head check is trusted before asking the host again.
+const FRESH_MS = 1500;
 
 export type GitPagesHost = "github-pages" | "gitlab-pages" | "cloudflare-pages" | "other";
 
@@ -157,14 +160,29 @@ export function createGitPagesConnector(settings: GitPagesSettings): StorageConn
   const sitePath = (path: string) => (dir ? path.slice(dir.length + 1) : path);
   const inSite = (path: string) => !dir || path.startsWith(dir + "/");
 
-  let cache: { head: string; files: Map<string, GitTreeEntry> } | null = null;
+  let cache: { head: string; files: Map<string, GitTreeEntry>; checkedAt: number } | null = null;
+  // One head check serves every call made within FRESH_MS (a docs-fs load
+  // lists 8 prefixes and reads ~100 files: 1 head request, not 100+).
+  let inflight: Promise<{ head: string; files: Map<string, GitTreeEntry> }> | null = null;
 
-  async function tree() {
-    const head = await transport.headSha();
-    if (cache && cache.head === head) return cache;
-    const listed = await transport.listTree();
-    cache = { head: listed.headSha, files: new Map(listed.entries.map((e) => [e.path, e])) };
-    return cache;
+  function tree(): Promise<{ head: string; files: Map<string, GitTreeEntry> }> {
+    if (cache && Date.now() - cache.checkedAt < FRESH_MS) return Promise.resolve(cache);
+    if (inflight) return inflight;
+    inflight = (async () => {
+      try {
+        const head = await transport.headSha();
+        if (cache && cache.head === head) {
+          cache.checkedAt = Date.now();
+          return cache;
+        }
+        const listed = await transport.listTree();
+        cache = { head: listed.headSha, files: new Map(listed.entries.map((e) => [e.path, e])), checkedAt: Date.now() };
+        return cache;
+      } finally {
+        inflight = null;
+      }
+    })();
+    return inflight;
   }
 
   // Host-specific marker files, added once.
@@ -181,7 +199,9 @@ export function createGitPagesConnector(settings: GitPagesSettings): StorageConn
     return [];
   }
 
-  async function commitBatch(ops: BatchOp[]): Promise<void> {
+  async function commitBatch(ops: BatchOp[], opts: CommitOptions = {}): Promise<void> {
+    // Always against the current head (a stale listing would mis-count deletes).
+    cache = null;
     const { files } = await tree();
     const changes: GitChange[] = [];
     let count = 0;
@@ -208,7 +228,10 @@ export function createGitPagesConnector(settings: GitPagesSettings): StorageConn
     // branch deploys) from queueing a build per save.
     const skipCi = settings.branch === "agentdoc-data" || !settings.host ? " [skip ci]" : "";
     const verb = settings.host ? "Publish files" : "Update data";
-    await transport.commit(changes, { message: `${verb}${summary ? ` (${summary})` : ""} — AgentDoc${skipCi}` });
+    // The caller's human message ("Create doc guides/install.md") when given.
+    const human = opts.message?.trim();
+    const message = human ? `${human}${skipCi}` : `${verb}${summary ? ` (${summary})` : ""} — AgentDoc${skipCi}`;
+    await transport.commit(changes, { message });
     cache = null;
     if (settings.host === "github-pages" && settings.provider === "github") {
       void ensureGithubPages(settings, token, dir);
@@ -242,6 +265,27 @@ export function createGitPagesConnector(settings: GitPagesSettings): StorageConn
       return text;
     },
 
+    async getMany(paths) {
+      const { files } = await tree();
+      const entries = paths.map((p) => files.get(repoPath(p))).filter((e): e is GitTreeEntry => !!e);
+      // GitHub: GraphQL, 50 blobs per request (+ parallel REST fallback);
+      // GitLab: parallel raw blob reads. Blob texts are cached by sha.
+      const texts = await transport.readTexts(entries);
+      const out = new Map<string, string>();
+      for (const p of paths) {
+        const t = texts.get(repoPath(p));
+        if (t !== undefined) out.set(p, t);
+      }
+      return out;
+    },
+
+    // The branch head: the docs-fs backend polls it (one request).
+    async revision() {
+      const head = await transport.headSha();
+      if (cache && cache.head === head) cache.checkedAt = Date.now();
+      return head;
+    },
+
     async getBytes(path) {
       const { files } = await tree();
       const entry = files.get(repoPath(path));
@@ -264,6 +308,15 @@ export function createGitPagesConnector(settings: GitPagesSettings): StorageConn
         .filter((p) => inSite(p) && p.startsWith(want))
         .map(sitePath)
         .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+    },
+
+    async listPrefixItems(under) {
+      const { files } = await tree();
+      const want = repoPath(under.replace(/^\/+/, ""));
+      return [...files.values()]
+        .filter((e) => inSite(e.path) && e.path.startsWith(want))
+        .map((e): ListItem => ({ path: sitePath(e.path), type: "file", ...(e.size !== undefined ? { size: e.size } : {}) }))
+        .sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
     },
 
     async publicUrl(path) {

@@ -10,14 +10,20 @@ export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   invalid?: boolean;
 }
 
+// `cn` does not merge Tailwind classes: a caller's width / height must
+// replace the defaults instead of fighting them in the stylesheet order.
+const hasWidth = (c?: string) => !!c && /(^|\s)w-/.test(c);
+const hasHeight = (c?: string) => !!c && /(^|\s)h-/.test(c);
+const baseFor = (c?: string) => (hasWidth(c) ? inputBase.replace(/^w-full /, "") : inputBase);
+
 export const Input = forwardRef<HTMLInputElement, InputProps>(function Input({ icon, invalid, className, ...rest }, ref) {
   if (!icon) {
-    return <input ref={ref} className={cn(inputBase, "h-8", invalid && "border-red-400 focus:border-red-500 focus:ring-red-500/20", className)} {...rest} />;
+    return <input ref={ref} className={cn(baseFor(className), !hasHeight(className) && "h-8", invalid && "border-red-400 focus:border-red-500 focus:ring-red-500/20", className)} {...rest} />;
   }
   return (
-    <div className={cn("relative", className)}>
+    <div className={cn("relative", !hasWidth(className) && "w-full", className)}>
       <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-surface-400 [&>svg]:h-4 [&>svg]:w-4">{icon}</span>
-      <input ref={ref} className={cn(inputBase, "h-8 pl-8", invalid && "border-red-400")} {...rest} />
+      <input ref={ref} className={cn(inputBase, hasHeight(className) ? "h-full" : "h-8", "pl-8", invalid && "border-red-400")} {...rest} />
     </div>
   );
 });
@@ -26,7 +32,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<H
   { className, invalid, rows = 3, ...rest },
   ref,
 ) {
-  return <textarea ref={ref} rows={rows} className={cn(inputBase, "py-1.5", invalid && "border-red-400", className)} {...rest} />;
+  return <textarea ref={ref} rows={rows} className={cn(baseFor(className), "py-1.5", invalid && "border-red-400", className)} {...rest} />;
 });
 
 export interface SelectOptionItem {

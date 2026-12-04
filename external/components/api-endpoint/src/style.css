@@ -1,0 +1,19 @@
+/* <ApiEndpoint> — uses the theme's --ad-* variables (light / dark). */
+.api-endpoint { margin: 1.5rem 0; border: 1px solid var(--ad-border); border-radius: var(--ad-radius); overflow: hidden; background: var(--ad-bg-raised); }
+.api-endpoint-header { display: flex; align-items: center; gap: 0.75rem; padding: 0.7rem 1rem; background: var(--ad-bg-soft); border-bottom: 1px solid var(--ad-border); flex-wrap: wrap; }
+.api-endpoint-method { font: 700 0.75rem/1 var(--ad-font-mono); letter-spacing: 0.04em; padding: 0.35rem 0.55rem; border-radius: 4px; color: #fff; background: #64748b; }
+.api-endpoint--get .api-endpoint-method { background: #0f766e; }
+.api-endpoint--post .api-endpoint-method { background: #1d4ed8; }
+.api-endpoint--put .api-endpoint-method, .api-endpoint--patch .api-endpoint-method { background: #b45309; }
+.api-endpoint--delete .api-endpoint-method { background: #b91c1c; }
+.api-endpoint-path { font-size: 0.95rem; background: none !important; border: 0 !important; padding: 0 !important; word-break: break-all; }
+.api-endpoint-path-param { color: var(--ad-primary); font-weight: 600; }
+.api-endpoint--deprecated .api-endpoint-path { text-decoration: line-through; }
+.api-endpoint-summary { margin: 0.75rem 1rem 0; font-weight: 600; }
+.api-endpoint-auth { margin: 0.5rem 1rem 0; font-size: 0.9rem; color: var(--ad-text-muted); }
+.api-endpoint-description { padding: 0 1rem; }
+.api-endpoint-params { width: calc(100% - 2rem); margin: 0.75rem 1rem 1rem; border-collapse: collapse; font-size: 0.9rem; display: table; }
+.api-endpoint-params caption { text-align: left; font-weight: 600; padding-bottom: 0.4rem; }
+.api-endpoint-params th, .api-endpoint-params td { text-align: left; vertical-align: top; padding: 0.45rem 0.6rem; border-bottom: 1px solid var(--ad-border); }
+.api-endpoint-required { font-size: 0.75rem; color: var(--ad-danger); font-weight: 600; }
+.api-endpoint-default { color: var(--ad-text-muted); font-size: 0.85em; }

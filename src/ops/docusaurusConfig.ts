@@ -634,7 +634,8 @@ export function generateDocusaurusConfig(site: SiteConfig, opts: { versions?: Ve
   const usesPrism = !!(site.prism?.theme || site.prism?.darkTheme);
   const themeConfig = clean({
     image: site.image,
-    navbar: site.navbar,
+    // Docusaurus convention (and what an import keeps): title, logo…, then items.
+    navbar: site.navbar ? (({ items, ...rest }) => ({ ...rest, items }))(site.navbar) : undefined,
     footer: site.footer ?? undefined,
     colorMode: site.colorMode,
     announcementBar: site.announcementBar ?? undefined,

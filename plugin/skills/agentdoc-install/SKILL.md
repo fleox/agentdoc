@@ -56,7 +56,7 @@ npx -y @fleox-agent-doc/agentdoc@0.1.0 lint --dir ./website-agentdoc --json
 ```
 
 - The dry run reports docs, categories, versions, locales, blog posts, pages and assets, plus `unmodeledConfig` (config keys kept verbatim but not used) and `warnings`. Show both to the user.
-- `docusaurus.config.ts` and `sidebars.ts` are evaluated without their npm dependencies; plugins and swizzled React components are not run. Pages using custom JSX components are rendered inertly and reported by `lint` as `unsupported-mdx`: list them with the user and rewrite them with the supported components (see references/migrate-docusaurus.md).
+- `docusaurus.config.ts` and `sidebars.ts` are **executed** in Node (their npm imports replaced by inert stubs) to read the real values: that runs code from the repository on the user's computer. Do it only for the user's own site. For a repository the user did not write (a third-party or downloaded site), add `--no-eval` (static parse, no code runs) - and say so. Plugins and swizzled React components are never run. Pages using custom JSX components are rendered inertly and reported by `lint` as `unsupported-mdx`: list them with the user and rewrite them with the supported components (see references/migrate-docusaurus.md).
 - A Docusaurus repository can also be adopted in place by an install plan whose location points at it: the files stay as they are, `agentdoc.config.json` is added.
 - Compare the result with `serve` (preview) before switching hosting.
 

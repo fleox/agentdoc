@@ -22,6 +22,7 @@ import { getResolvedSidebars, getSidebars, setSidebars } from "../ops/sidebars";
 import { getSiteConfig, updateSiteConfig } from "../ops/site";
 import { getStats } from "../ops/stats";
 import { createVersion, listVersions } from "../ops/versions";
+import { CUSTOMIZE_TOOLS } from "./customizeTools";
 
 export type JsonSchema = {
   type?: string | string[];
@@ -714,6 +715,9 @@ export const AI_TOOLS: AiTool[] = [
       };
     },
   },
+
+  // ── Appearance & extensions (src/ai/customizeTools.ts) ──
+  ...CUSTOMIZE_TOOLS,
 ];
 
 // ─── Registry ───────────────────────────────────────────────────────────

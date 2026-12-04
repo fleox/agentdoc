@@ -25,7 +25,7 @@ sidebar_position: 1
    agentdoc import docusaurus ./website --into ./website-agentdoc
    ```
 
-   `docusaurus.config.ts` and `sidebars.ts` are evaluated in Node without their dependencies; pass `--no-eval` to use a static parse instead.
+   `docusaurus.config.ts` and `sidebars.ts` are **executed** in Node to read their real values (TypeScript stripped, every `import` / `require` replaced by an inert stub) — like `docusaurus build` would run them. That is code from the repository running on your computer: do it only on a site you trust. For anything else pass `--no-eval`: a static parser reads the config and sidebars and no code from the repository runs.
 
 3. Check the result:
 

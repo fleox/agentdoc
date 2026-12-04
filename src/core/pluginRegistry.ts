@@ -41,6 +41,66 @@ export interface DocActionPayloads {
 
 export type DocActionName = keyof DocActionPayloads;
 
+// ─── Publish filters (extensions — src/extensions/publish.ts) ───────────
+// Applied by every build (buildSite, publishSite, renderPreview; admin and
+// CLI alike) on the process-wide registry AND the context's registry.
+// Each filter receives the current value and one info object, and returns
+// the new value (sync or async). A failing filter is skipped (logged).
+
+/** What a page-level filter knows about the page. */
+export interface PageHookInfo {
+  /** Output file ("guides/install/index.html"). */
+  file: string;
+  /** Route path, baseUrl included ("/docs/guides/install"). */
+  path: string;
+  /** Route kind: doc, docIndex, blogPost, blogList, page, search, notFound, tag, tagsList… */
+  kind: string;
+  locale: string;
+  /** Store id of the doc / post / page when the route has one. */
+  ref?: string;
+  /** True for a single-page preview (admin live preview, `agentdoc serve`). */
+  preview: boolean;
+  /** The ops context of the build (read module config: ops.getModuleConfig(ctx, id)). */
+  ctx: OpsContextLike;
+}
+
+export interface MarkdownHookInfo {
+  kind: "doc" | "blog" | "page";
+  /** Store id. */
+  id: string;
+  locale?: string;
+  version?: string;
+  ctx: OpsContextLike;
+}
+
+export interface ExtraFilesHookInfo {
+  /** Site config of the build (title, url, baseUrl…). */
+  site: { title: string; url: string; baseUrl: string };
+  /** Files already produced (read-only): don't overwrite them. */
+  existing: ReadonlySet<string>;
+  preview: boolean;
+  ctx: OpsContextLike;
+}
+
+export interface DocFilterPayloads {
+  /** Raw Markdown body (no front matter) of a doc / blog post / page, before rendering. */
+  "markdown.source": { value: string; info: MarkdownHookInfo };
+  /** Extra tags for <head> (strings of HTML: <meta>, <link>, <script>…). */
+  "page.head": { value: string[]; info: PageHookInfo };
+  /** HTML inserted just before </body> (widgets, scripts). */
+  "page.bodyEnd": { value: string[]; info: PageHookInfo };
+  /** The final HTML document of a page. */
+  "page.html": { value: string; info: PageHookInfo };
+  /** Additional files of the site (path relative to the site root → content). */
+  "publish.extraFiles": { value: Record<string, string | Uint8Array>; info: ExtraFilesHookInfo };
+}
+
+export type DocFilterName = keyof DocFilterPayloads;
+
+export type DocFilterHandler<K extends DocFilterName> = (value: DocFilterPayloads[K]["value"], info: DocFilterPayloads[K]["info"]) => DocFilterPayloads[K]["value"] | Promise<DocFilterPayloads[K]["value"]>;
+
+export const DOC_FILTERS: readonly DocFilterName[] = ["markdown.source", "page.head", "page.bodyEnd", "page.html", "publish.extraFiles"];
+
 export type DocActionHandler<K extends DocActionName> = (
   ctx: OpsContextLike,
   payload: DocActionPayloads[K],

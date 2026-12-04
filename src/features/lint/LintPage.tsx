@@ -40,7 +40,7 @@ export function LintPage() {
   return (
     <div>
       <PageHeader icon={<ShieldCheck />} title={t("title")} description={stats ? t("summary", { docs: stats.docs }) : undefined} />
-      <div className="mx-auto max-w-5xl space-y-4 p-6">
+      <div className="mx-auto max-w-5xl space-y-4 p-4 sm:p-6">
         {report.error ? (
           <OpsErrorState error={report.error} />
         ) : !report.data ? (

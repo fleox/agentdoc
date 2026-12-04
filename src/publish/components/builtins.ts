@@ -137,8 +137,9 @@ function renderDetails(node: MdxComponentNode, api: MdxRenderApi): string {
   for (const child of node.children) {
     if (summaryHtml === undefined && child.type === "component" && child.name === "summary") {
       summaryHtml = renderSummaryContent(child, api);
-    } else if (summaryHtml === undefined && child.type === "markdown" && /^\s*<summary>/.test(child.text)) {
-      const m = /^\s*<summary>([\s\S]*?)<\/summary>([\s\S]*)$/.exec(child.text);
+    } else if (summaryHtml === undefined && child.type === "markdown" && /^\s*<summary[\s>]/i.test(child.text)) {
+      // Attributes on <summary> (class, onclick…) are dropped: the content is what counts.
+      const m = /^\s*<summary(?:\s[^>]*)?>([\s\S]*?)<\/summary>([\s\S]*)$/i.exec(child.text);
       if (m) {
         summaryHtml = api.renderInline(m[1].trim());
         if (m[2].trim()) rest.push({ ...child, text: m[2] });

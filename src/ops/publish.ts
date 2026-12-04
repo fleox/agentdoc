@@ -11,7 +11,7 @@ import { sha256Hex } from "../core/sha256";
 import type { AssetMeta, DocPage, PublishState } from "../core/types";
 import { buildSiteFiles, type BuildAsset } from "../publish/build";
 import { inlineThemeAssets } from "../publish/preview";
-import { getTheme } from "../themes";
+import { preparePublish } from "../extensions/publish";
 import { actorId, assertCan, emit, OpsError, type OpsContext } from "./context";
 import { projectSource } from "./helpers";
 import type { BuildOptions, PublishOptions, PublishPlan, PublishReport, PublishTarget, SiteBuild } from "./contract";
@@ -58,13 +58,16 @@ async function loadAssets(ctx: OpsContext, metas: AssetMeta[]): Promise<{ assets
 /** Builds the whole static site in memory (or only some routes for a preview). */
 export async function buildSite(ctx: OpsContext, opts: BuildOptions = {}): Promise<SiteBuild> {
   assertCan(ctx, "docs.read");
-  const source = readProjectSource(ctx);
   const metas = list<AssetMeta>(ctx, "assets");
   const preview = !!opts.only?.length;
+  // Extensions + appearance (src/extensions/publish.ts): theme, CSS, hooks.
+  const prepared = await preparePublish(ctx, readProjectSource(ctx), { preview });
+  const source = prepared.source;
   const loaded = preview ? { assets: [], warnings: [] } : await loadAssets(ctx, metas);
   const locales = source.site.i18n?.locales?.length ? source.site.i18n.locales : [source.site.i18n?.defaultLocale ?? "en"];
   const result = await buildSiteFiles({
     source,
+    theme: prepared.theme,
     assets: loaded.assets,
     assetPaths: metas.map((m) => m.path),
     codeStrings: codeStrings(ctx, [...new Set([...locales, ...source.locales.map((l) => l.code)])]),
@@ -72,7 +75,8 @@ export async function buildSite(ctx: OpsContext, opts: BuildOptions = {}): Promi
     locales: opts.locales,
     only: opts.only,
   });
-  return { files: result.files, routes: result.routes, warnings: [...loaded.warnings, ...result.warnings] };
+  const hookWarnings = await prepared.finish(result.files, result.routes);
+  return { files: result.files, routes: result.routes, warnings: [...prepared.warnings, ...loaded.warnings, ...result.warnings, ...hookWarnings] };
 }
 
 function hashOf(content: string | Uint8Array): string {
@@ -210,7 +214,9 @@ export interface PreviewResult {
  */
 export async function renderPreview(ctx: OpsContext, opts: PreviewOptions): Promise<PreviewResult> {
   assertCan(ctx, "docs.read");
-  const source = readProjectSource(ctx);
+  // Extensions + appearance (src/extensions/publish.ts): theme, CSS, hooks.
+  const prepared = await preparePublish(ctx, readProjectSource(ctx), { preview: true });
+  const source = prepared.source;
   let path = opts.path;
   if (opts.doc) {
     const original = source.docs.find((d) => d.id === opts.doc!.storeId);
@@ -228,7 +234,7 @@ export async function renderPreview(ctx: OpsContext, opts: PreviewOptions): Prom
     if (!path) throw new OpsError("notFound", `No page for doc ${edited.id}`);
   }
   if (!path) throw new OpsError("validation", "renderPreview needs a path or a doc.");
-  const theme = getTheme(source.site.theme?.id);
+  const theme = prepared.theme;
   const result = await buildSiteFiles({
     source,
     theme,
@@ -236,8 +242,9 @@ export async function renderPreview(ctx: OpsContext, opts: PreviewOptions): Prom
     codeStrings: codeStrings(ctx, [...new Set([...(source.site.i18n?.locales ?? []), ...source.locales.map((l) => l.code)])]),
     only: [path],
   });
+  const hookWarnings = await prepared.finish(result.files, result.routes);
   const file = [...result.files.entries()].find(([p]) => p.endsWith(".html"));
   if (!file) throw new OpsError("notFound", `No page at ${path}`);
   const html = String(file[1]);
-  return { path, html: opts.inlineAssets === false ? html : inlineThemeAssets(html, theme), warnings: result.warnings };
+  return { path, html: opts.inlineAssets === false ? html : inlineThemeAssets(html, theme), warnings: [...prepared.warnings, ...result.warnings, ...hookWarnings] };
 }

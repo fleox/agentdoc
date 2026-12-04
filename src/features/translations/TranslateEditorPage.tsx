@@ -79,7 +79,7 @@ function Translate({ src, tr, status, locale }: { src: DocDetails; tr: DocDetail
           </Button>
         </div>
       </div>
-      <div className="grid min-h-0 flex-1 grid-cols-2 divide-x divide-surface-200 dark:divide-surface-800">
+      <div className="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto divide-y divide-surface-200 dark:divide-surface-800 md:grid-cols-2 md:divide-x md:divide-y-0 md:overflow-visible">
         <div className="overflow-y-auto bg-surface-50/50 p-5 dark:bg-surface-900/40">
           <p className="mb-1 text-2xs font-semibold uppercase tracking-wide text-surface-400">{t("source", { locale: src.locale })}</p>
           <h2 className="mb-4 text-2xl font-bold">{src.title}</h2>

@@ -55,7 +55,7 @@
   "format": { "bold": "Gras", "italic": "Italique", "strike": "Barré", "code": "Code en ligne", "link": "Lien", "unlink": "Retirer le lien" },
   "link": { "title": "Insérer un lien", "toDoc": "Une autre doc", "toUrl": "URL", "url": "URL", "apply": "Appliquer", "searchDocs": "Rechercher une doc…", "noDocs": "Aucune doc trouvée" },
   "code": { "title": "Bloc de code", "language": "Langage", "fileTitle": "Titre", "fileTitleHelp": "Affiché au-dessus du bloc (ex. un nom de fichier). Facultatif.", "insert": "Insérer" },
-  "preview": { "title": "Aperçu", "toggle": "Aperçu", "desktop": "Ordinateur", "tablet": "Tablette", "mobile": "Mobile", "refresh": "Reconstruire" },
+  "preview": { "title": "Aperçu", "toggle": "Aperçu", "desktop": "Ordinateur", "tablet": "Tablette", "mobile": "Mobile", "refresh": "Reconstruire", "light": "Aperçu clair", "dark": "Aperçu sombre" },
   "inspector": {
     "toggle": "Inspecteur",
     "page": "Page",

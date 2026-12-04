@@ -102,7 +102,8 @@
     "templateHelp": "Ignoré si un projet existe déjà à cet endroit.",
     "templates": {
       "starter": "Doc de démarrage (recommandé)",
-      "empty": "Projet vide"
+      "empty": "Projet vide",
+      "import": "Importer un projet Docusaurus (dossier ou ZIP)"
     },
     "summary": {
       "content": "Contenu",
@@ -123,7 +124,8 @@
     "mode": {
       "seeded": "Un nouveau projet de documentation a été créé.",
       "imported": "Votre projet Docusaurus a été importé.",
-      "joined": "Le projet AgentDoc existant a été ouvert."
+      "joined": "Le projet AgentDoc existant a été ouvert.",
+      "empty": "Le projet est prêt — importez votre site Docusaurus à l'écran suivant."
     },
     "adminDeployed": "L'admin est en ligne",
     "configJsTitle": "Utiliser cet admin depuis d'autres navigateurs",
@@ -166,6 +168,8 @@
   "errors": {
     "missingFields": "Champs manquants : {{detail}}",
     "connection": "Connexion impossible : {{detail}}",
+    "badToken": "Le jeton d’accès a été refusé (erroné, expiré ou sans les permissions). Créez-en un nouveau et collez-le à nouveau.",
+    "notFound": "Dépôt ou branche introuvable — vérifiez le propriétaire, le nom et la branche (et que le jeton voit ce dépôt).",
     "readOnly": "Ce jeton ne peut pas écrire dans le dépôt ({{detail}}).",
     "folderRequired": "Choisissez à nouveau le dossier : {{detail}}",
     "noManifest": "Les fichiers de l'admin sont introuvables — utilisez un admin construit.",

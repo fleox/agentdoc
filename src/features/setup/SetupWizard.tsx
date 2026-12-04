@@ -28,7 +28,7 @@ export interface WizardState {
   deployAdmin: boolean;
   folder: string;
   title: string;
-  template: "starter" | "empty";
+  template: "starter" | "empty" | "import";
 }
 
 export const initialWizardState: WizardState = {
@@ -374,6 +374,7 @@ function InstallStep({ state, update, onBack }: StepProps) {
             options={[
               { value: "starter", label: t("install.templates.starter") },
               { value: "empty", label: t("install.templates.empty") },
+              { value: "import", label: t("install.templates.import") },
             ]}
           />
         </FormField>

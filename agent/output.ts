@@ -73,6 +73,15 @@ function dependencyHint(details: Record<string, unknown> | undefined): string | 
   return null;
 }
 
+// A precise hint for the not-found errors a user hits most.
+function notFoundHint(message: string): string | null {
+  const locale = /^Locale "([^"]+)" not found/.exec(message);
+  if (locale) return `\`agentdoc locales list\` shows the site's locales; add this one with \`agentdoc locales add ${locale[1]} --label <name>\`.`;
+  const version = /^Version "([^"]+)" not found/.exec(message);
+  if (version) return "`agentdoc versions list` shows the versions (\"current\" is the working copy); release one with `agentdoc versions create <name>`.";
+  return null;
+}
+
 // Known errors thrown by the engine, translated into codes and hints an
 // agent can act on.
 export function knownError(error: unknown): CliError | null {
@@ -90,7 +99,7 @@ export function knownError(error: unknown): CliError | null {
   if (error.name === "OpsError") {
     const code = (error as Error & { code?: string }).code ?? "invalid";
     const details = (error as Error & { details?: Record<string, unknown> }).details;
-    return new CliError(code, error.message, (code === "conflict" && dependencyHint(details)) || OPS_HINTS[code], code === "validation" || code === "invalid" ? 2 : 1);
+    return new CliError(code, error.message, (code === "conflict" && dependencyHint(details)) || (code === "notFound" && notFoundHint(error.message)) || OPS_HINTS[code], code === "validation" || code === "invalid" ? 2 : 1);
   }
   if (error.name === "FieldValidationError") {
     return new CliError("validation", error.message, OPS_HINTS.validation, 2);

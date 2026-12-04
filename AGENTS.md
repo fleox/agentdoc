@@ -44,8 +44,8 @@ Read `CLAUDE.md` first (architecture, hard rules, contracts). This file lists wh
 ## Documentation (`website/`)
 
 - `website/` is AgentDoc's own documentation and an AgentDoc project (dogfooding). Edit it with AgentDoc (`agentdoc docs … --dir website`), lint it (`agentdoc lint --dir website`).
-- `website/docs/reference/cli/` is generated: after changing commands run `node dist/agent/agentdoc.mjs reference from-cli-help "node dist/agent/agentdoc.mjs help" --into reference/cli --dir website --yes`.
-- `website/docs/reference/ai-tools.md` mirrors `src/ai/tools.ts`: update it with the catalog.
+- `website/docs/reference/cli/` is generated: after changing commands run `node dist/agent/agentdoc.mjs reference from-cli-help "node dist/agent/agentdoc.mjs help" --into reference/cli --dir website --yes`. CI fails when it is stale ("CLI reference up to date").
+- `website/docs/reference/ai-tools.md` mirrors `src/ai/tools.ts`: after changing a tool, `npm run build && node scripts/gen-ai-tools-doc.mjs` rewrites its "## Tools" section (the text above it is hand-written). CI runs it with `--check`.
 
 ## Versions and releases
 
@@ -55,7 +55,16 @@ Read `CLAUDE.md` first (architecture, hard rules, contracts). This file lists wh
 
 ## Tests
 
-- `npx vitest run agent scripts src/ai` — CLI contract, AI tool catalog, MCP protocol, config evaluation, reference generators, e2e on local folders (`agent/e2e-*.test.ts`, skipped automatically while engine parts are contract stubs), bundle (when `dist/agent` exists).
+- `npx vitest run agent scripts src/ai` — CLI contract, AI tool catalog, MCP protocol, config evaluation, reference generators, bundle (when `dist/agent` exists), and the end-to-end suites (`agent/e2e-*.test.ts`, the CLI in-process, no network):
+  - `e2e-local` — init → docs → lint → move → versions / translations → reference → export / import;
+  - `e2e-publish` — publish to a folder (plan, re-publish skips everything, an edit uploads only its files, stale files deleted), to a fake S3 bucket and to fake GitHub Pages (exactly ONE commit per publish), a project in a fake GitHub repo (one commit per docs write, with its human message);
+  - `e2e-roundtrip` — `fixtures/flexweg-docs` import → export → re-import is byte-identical (one documented loss: `presets.classic.theme.customCss`);
+  - `e2e-i18n` — version + locale + `translate` / `locales save` loop → `/fr/` and `/next/` routes, hreflang, dropdowns;
+  - `e2e-mcp` — an MCP session on a real project (in-process, and over the bundle's real stdio when built);
+  - `e2e-install` — install on local folders + deploy-admin → doctor all green;
+  - `e2e-import` — `import docusaurus` executes the config, `--no-eval` / `evalConfig: false` run no repository code;
+  - `e2e-extensions` — the example `feedback` module installed on a project exposes its AI tool in `tools list|call` and MCP (needs `npm run build:examples`, skipped otherwise).
+- `src/publish/security.test.ts` builds a site from hostile content (`xss-payload.fixture.mdx` + a hostile site config) and asserts nothing executable comes out. Add a payload there when you add a renderer feature that outputs a URL or HTML.
 - `npx tsc --noEmit -p tsconfig.agent.json` — the CLI typechecks with the DOM lib (it reuses browser-written modules through `agent/browserEnv.ts`).
 - Tests never touch the network: stub `fetch` with the fakes (`agent/testing/fakeS3.ts`, `fakeGithub.ts`); point `AGENTDOC_HOME` and `AGENTDOC_DIST` at temp folders.
 

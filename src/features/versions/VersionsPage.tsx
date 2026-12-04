@@ -37,7 +37,7 @@ export function VersionsPage() {
           ) : undefined
         }
       />
-      <div className="mx-auto max-w-5xl space-y-4 p-6">
+      <div className="mx-auto max-w-5xl space-y-4 p-4 sm:p-6">
         {versions.error ? (
           <OpsErrorState error={versions.error} />
         ) : !versions.data ? (
@@ -133,7 +133,6 @@ function CreateVersionDialog({ existing, onClose }: { existing: string[]; onClos
   const valid = /^[\w.-]+$/.test(name.trim()) && !taken && name.trim() !== CURRENT_VERSION;
   const submit = async () => {
     if (!valid) return;
-    if (!(await confirmDialog({ title: t("confirmTitle", { name: name.trim() }), description: t("confirmHint", { count: docs.data?.length ?? 0 }) }))) return;
     setBusy(true);
     const res = await runOp(() => createVersion(ctx, name.trim(), { label: label.trim() || undefined }));
     setBusy(false);
@@ -166,8 +165,9 @@ function CreateVersionDialog({ existing, onClose }: { existing: string[]; onClos
           <Input id="v-name" autoFocus className="font-mono" value={name} placeholder="1.0" onChange={(e) => setName(e.target.value)} />
         </FormField>
         <FormField label={t("fields.label")} htmlFor="v-label">
-          <Input id="v-label" value={label} placeholder="v1.0" onChange={(e) => setLabel(e.target.value)} />
+          <Input id="v-label" value={label} placeholder={name.trim() || "1.0"} onChange={(e) => setLabel(e.target.value)} />
         </FormField>
+        {valid && <p className="text-xs text-surface-500">{t("confirmHint", { count: docs.data?.length ?? 0 })}</p>}
       </form>
     </Modal>
   );

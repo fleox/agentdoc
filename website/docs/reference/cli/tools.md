@@ -2,11 +2,10 @@
 title: agentdoc tools
 description: The AI tool catalog (src/ai/tools.ts) — exactly what the MCP server
   and the in-admin assistant expose.
-sidebar_position: 29
+sidebar_position: 31
 sidebar_label: tools
 agentdoc_generated: "cli-help: agentdoc"
 ---
-
 The AI tool catalog (src/ai/tools.ts) — exactly what the MCP server and the in-admin assistant expose: list the tools with their JSON schemas, or call one with a JSON input.
 
 ```bash

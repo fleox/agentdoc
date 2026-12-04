@@ -21,7 +21,8 @@ AgentCRM / cms-ia original needs the same fix (and vice versa).
 | `src/shared/storage/mime.ts`, `kvStore.ts`, `sigv4.ts` (+ `sigv4.test.ts`) | same paths | `src/services/storage/*` | Renamed. |
 | `src/shared/storage/storage.test.ts` | same path | `src/services/storage/storage.test.ts` | Renamed. |
 | `src/shared/storage/connectors/s3.ts`, `localFolder.ts`, `browserMirror.ts` | same paths | `src/services/storage/connectors/*` | Renamed. |
-| `src/shared/storage/connectors/gitPages.ts` | same path | `src/services/storage/connectors/gitPages.ts` | Token reuse no longer tied to the git-json backend: an empty `token` falls back to `getGitToken(settings)` (the user's own token for that repo, whatever uses it — docs-fs project, journal, hosting). |
+| `src/shared/storage/connectors/gitPages.ts` | same path | `src/services/storage/connectors/gitPages.ts` | Token reuse no longer tied to the git-json backend: an empty `token` falls back to `getGitToken(settings)` (the user's own token for that repo, whatever uses it — docs-fs project, journal, hosting). **Wave 2:** `commitBatch(ops, { message })` uses the caller's human commit message (data branches keep `[skip ci]`); `revision()` = branch head (one request, for polling); `getMany(paths)` reads many files over one tree listing with the transport's batched `readTexts` (GitHub GraphQL 50 blobs / request + parallel REST fallback, GitLab parallel raw reads); `listPrefixItems()` (paths + sizes from the tree); one head check serves every call within 1.5 s (was: one `headSha` request per `get` — 100+ requests to load a project) and `commitBatch` always lists the current head. **The AgentCRM / cms-ia originals have the per-`get` head check and the fixed commit message too** — port when touching them. The tarball / zipball API was not used: it answers with a redirect to codeload.github.com, which is not reliably CORS-enabled for the browser admin, and would need gzip + tar parsing in the client. |
+| `src/shared/storage/types.ts` (AgentDoc additions) | — | — | Optional connector methods `revision()`, `getMany()`, `listPrefixItems()`, and `CommitOptions` for `commitBatch`. |
 | `src/shared/storage/connectors/memory.ts` | same path | — (AgentCRM) | Renamed. |
 | `src/shared/storage/connectors/connectors.test.ts` | same path | `src/services/storage/connectors/connectors.test.ts` | Paths `crm/…` → `docs/…`. |
 | `src/shared/siteFiles.ts` | same path | `src/services/siteFiles.ts` | Renamed. |
@@ -72,7 +73,8 @@ AgentCRM / cms-ia original needs the same fix (and vice versa).
 | `agent/credentials.ts` | same path | `agent/credentials.ts` | `firebase` credential type removed; texts. |
 | `agent/sites.ts` | same path | `agent/sites.ts` | Texts. |
 | `agent/remote.ts` | same path | `agent/remote.ts` | Firebase `apiKey` exception removed from `findSecretKeys`. |
-| `agent/ops/hosting.ts`, `agent/ops/fsConnector.ts` | same paths | `agent/ops/hosting.ts` | `Target` type moved here (was `ops/plan.ts`). Unused until deploy-admin / publish come back. |
+| `agent/ops/hosting.ts`, `agent/ops/fsConnector.ts` | same paths | `agent/ops/hosting.ts` | `Target` type moved here (was `ops/plan.ts`). **Wave 2 (fsConnector):** walks skip `node_modules`, `.git`, `.docusaurus`, `.cache`… (any depth) and `build` / `dist` / `coverage` (root); `listPrefix` walks only the prefix folder and prunes sub-folders that can't match; `revision()` = sha1 of (path, size, mtime) — what docs-fs polls (no file read). The AgentCRM original walks the whole root on every `list` / `listPrefix` — same fix applies. |
+| `agent/ops/publishTarget.ts` | — | — | `connectorPublishTarget` now wraps `src/publish/target.ts` (staged + one `commitBatch` in `flush()`): a publish to a git host is ONE commit (it was one commit per 50-file upload chunk plus one for deletes). `src/app/hosting.ts` (admin) still has its own non-staged target — see the note to agent G. |
 | `agent/commands/index.ts` | same path | `agent/commands/*` | Only help, version, status, credentials, site, serve; AgentDoc help text. |
 | `agent/commands/meta.ts` | same path | — | `version` + `status` only (`options` removed: depended on `catalog.ts` / install plans); advice no longer names deploy-admin / doctor. |
 | `agent/commands/credentials.ts` | same path | `agent/commands/credentials.ts` | Firebase session hooks removed. |
@@ -103,3 +105,30 @@ only), CRM search (`src/core/search.ts`), CRM UI (`FieldInput`, `FieldValue`,
 `deploy-admin`, `tools`, `mcp`, `options`, scripts `build-examples.mjs`,
 `gen-runtime-stubs.mjs`. The AgentCRM originals are the starting point when they
 are rebuilt for docs.
+
+## Extensions & appearance (Phase 5)
+
+| AgentDoc file | AgentCRM origin | cms-ia origin | Changes in AgentDoc |
+|---|---|---|---|
+| `src/appearance/color.ts` | same path | — | Header comment only. |
+| `src/appearance/palettes.ts` | same path | — | `NEUTRAL_SCALES` only (the default accent scale is not needed: no appearance = the theme's own colors). |
+| `src/appearance/{types,fonts,presets,schema}.ts` | same paths | — | Rewritten for the PUBLISHED site: `SiteAppearance { preset, accent, neutral, radius, font, headingFont?, codeTheme, logo?, logoDark?, favicon?, customCss? }` (no density / sidebar / buttons / contrast / defaultMode — color mode stays in the site config); serif fonts; docs presets; `explicitAppearance` keeps valid keys one by one. |
+| `src/appearance/css.ts`, `codeThemes.ts`, `codeThemeLoaders.ts` | — (`css.ts` replaces `apply.ts`) | — | New: `docsAppearanceCss` (theme `appearanceCss` → `--ad-*` variables, explicit values only), `accentColors` (readable steps per mode), `adminAccentVars`; shiki light / dark pairs. |
+| `src/extensions/api.ts` | same path | — | `RUNTIME_GLOBAL = "__AGENTDOC_RUNTIME__"`; runtime specifiers without `react-dom/client` / `lucide-react` (extensions bundle their icons); `client` limit (128 KB). |
+| `src/extensions/package.ts` | same path | — | Kinds `theme` / `component` / `module`, optional `client.js`, no category / dependsOn, AgentDoc reserved ids. |
+| `src/extensions/loader.ts`, `nodeImport.ts` | same paths | — | Renamed only. |
+| `src/extensions/registry.ts` | same path | — | Per-kind activation: theme → `registerTheme(themeManifestOf(...))` (extends a built-in theme), component → `registerMdxComponent`, module → AI tools, components, plugin filters / actions, site CSS / JS, admin feature through an injectable registrar (`setFeatureRegistrar`); `registered` summary per extension. |
+| `src/extensions/runtime.ts` | same path | — | Node-safe core API (definitions, ops, plugin registry, HTML / MDX / theme helpers, appearance engine) + admin keys filled by `extendRuntime()` (`adminRuntime.ts`). |
+| `src/extensions/{types,testing,runtime.test,package.test,e2e.test}.ts` | same paths | — | Rewritten for the docs kinds; `publish.ts` / `assets.ts` (build integration) are new. |
+| `src/ops/extensions.ts` | same path | — | No module dependencies; `selectTheme`; `selected` in summaries; uninstall keeps the site `theme.id` (builds warn and fall back). |
+| `src/ops/appearance.ts`, `modules.ts` | same paths | — | Appearance ops for `SiteAppearance` (`setAppearanceImage`, `listAppearancePresets`); modules = module extensions + `config/modules` configuration (no built-in module catalog). |
+| `agent/ops/extensions.ts` | same path | — | `installCliExtensionSync()` plugs the loader into every build; `AGENTDOC_SAFE`; no session object. |
+| `agent/ops/extPackage.ts` | same path | — | + `client.js`. |
+| `agent/ops/extCheck.ts`, `extScaffold.ts` | same paths | — | Docs kinds; the check renders the starter demo site (+ a page using every component); scaffold pinned to the CLI version, `--into`. |
+| `agent/ops/extScreenshot.ts` | — | `agent/ops/extScreenshot.ts` | Renamed (profile / query prefixes). |
+| `agent/ops/extPreview.ts` | — | `agent/ops/extPreview.ts` (idea) | Rewritten: starter demo site + extensions → folder, optional screenshots through `agent/ops/preview.ts`'s server. |
+| `agent/commands/ext.ts`, `appearance.ts` | `agent/commands/ext.ts`, `customize.ts` | — | `ext preview`, `--select`, `--into`; `appearance get|set|preset|logo|reset`. |
+| `scripts/gen-runtime-stubs.mjs`, `scripts/build-examples.mjs` | same paths | — | AgentDoc specifiers; examples paper / api-endpoint / feedback; `client.js`. |
+| `external/vite.extension.ts`, `external/tsconfig.base.json` | same paths | — | AgentDoc runtime externals. |
+| `public/runtime/*.js` | same paths | — | Regenerated / rewritten for `__AGENTDOC_RUNTIME__`. |
+| `src/features/customize/*` | same path | — | Rewritten: Settings → Design (published-site appearance + live preview) and Settings → Extensions; `ExtensionHost` overlay. |

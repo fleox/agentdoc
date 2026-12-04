@@ -1,4 +1,3 @@
-import JSZip from "jszip";
 import { base64ToBytes, base64ToUtf8 } from "../../git/encoding";
 import { createKvStore } from "../kvStore";
 import type { StorageConnectorFactory } from "../registry";
@@ -26,7 +25,7 @@ interface StoredFile {
 const mirror = createKvStore<StoredFile>("agentdoc-site-mirror", "files");
 
 export async function exportMirrorZip(): Promise<Blob> {
-  const zip = new JSZip();
+  const zip = new (await import("jszip")).default(); // loaded on demand
   for (const [path, file] of await mirror.entries()) {
     zip.file(path, file.encoding === "base64" ? base64ToBytes(file.content) : file.content);
   }

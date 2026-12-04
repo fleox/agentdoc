@@ -8,7 +8,7 @@ import { categoryStoreId, docStoreId, orderVersions } from "../core/routes";
 import { CURRENT_VERSION, type VersionDef } from "../core/types";
 import type { DocMutation, StoredDoc } from "../data/types";
 import { assertCan, emit, OpsError, type OpsContext } from "./context";
-import { categoriesOf, docsOf, plain, siteOf, sidebarsOf, versionsOf } from "./helpers";
+import { categoriesOf, docsOf, plain, siteOf, sidebarsOf, versionsOf, withNavbarDropdown } from "./helpers";
 
 type StoredVersion = VersionDef & { position?: number };
 
@@ -27,7 +27,7 @@ function validatePatch(patch: Record<string, unknown>): void {
   for (const k of ["badge", "noIndex"]) if (patch[k] !== undefined && patch[k] !== null && typeof patch[k] !== "boolean") throw new OpsError("validation", `${k} must be true or false.`);
 }
 
-export async function createVersion(ctx: OpsContext, name: string, opts: { label?: string } = {}): Promise<{ version: VersionDef; docs: number }> {
+export async function createVersion(ctx: OpsContext, name: string, opts: { label?: string; /** Add a version dropdown to the navbar when it has none (default true). */ navbarDropdown?: boolean } = {}): Promise<{ version: VersionDef; docs: number }> {
   assertCan(ctx, "versions.write");
   const n = (name ?? "").trim();
   if (!NAME_RE.test(n) || n === CURRENT_VERSION) throw new OpsError("validation", `Invalid version name "${name}" (letters, digits, ".", "-", "_"; not "current").`);
@@ -53,6 +53,9 @@ export async function createVersion(ctx: OpsContext, name: string, opts: { label
   }
   const current = sidebarsOf(ctx.store).find((s) => s.version === CURRENT_VERSION);
   mutations.push({ op: "set", collection: "sidebars", doc: { id: n, version: n, sidebars: current ? plain(current.sidebars) : defaultSidebars() } as unknown as StoredDoc });
+  // First release: readers need the version dropdown (unless the navbar has one).
+  const withDropdown = opts.navbarDropdown === false ? null : withNavbarDropdown(ctx.store, "docsVersionDropdown");
+  if (withDropdown) mutations.push({ op: "set", collection: "config", doc: { ...withDropdown, id: "site", updatedAt: now } as StoredDoc });
   await ctx.store.write(mutations, { message: `Create version ${n} (${count} docs)` });
   await emit(ctx, "config.updated", { id: `version:${n}` });
   return { version: listVersions(ctx).find((v) => v.name === n)!, docs: count };

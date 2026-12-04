@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import type { AssetMeta } from "../core/types";
 import type { OpsContext } from "../ops/context";
-import { getAssetBytes } from "../ops/assets";
+import { getAssetBytes, listAssets } from "../ops/assets";
 
 export function isImage(mime: string | undefined, path = ""): boolean {
   return (mime ?? "").startsWith("image/") || /\.(png|jpe?g|gif|webp|svg|avif)$/i.test(path);
@@ -53,4 +53,35 @@ export function useAssetUrl(ctx: OpsContext, asset: AssetMeta | null | undefined
     };
   }, [ctx, asset]);
   return url;
+}
+
+// Project path of the asset an image reference points to, from a project
+// file: "/img/x.png" → static/img/x.png (or a baseUrl-less root path),
+// "./img/x.png" / "img/x.png" / "../x.png" → relative to the file.
+export function assetPathOfRef(ref: string, fromFile?: string): string | null {
+  if (!ref || /^(https?:|data:|blob:|mailto:|#)/i.test(ref)) return null;
+  const clean = decodeURI(ref.split(/[?#]/)[0]);
+  if (clean.startsWith("/")) return `static${clean}`;
+  const parts = (fromFile ?? "").split("/").slice(0, -1);
+  for (const seg of clean.split("/")) {
+    if (seg === "..") parts.pop();
+    else if (seg && seg !== ".") parts.push(seg);
+  }
+  return parts.join("/");
+}
+
+// Displayable URL (object URL of the stored bytes) of an image reference
+// written in a project file — the editor shows real images, not broken
+// site-relative links. null when the asset is not in the project.
+export function resolveImageRef(ctx: OpsContext, ref: string, fromFile?: string): Promise<string | null> {
+  const path = assetPathOfRef(ref, fromFile);
+  if (!path) return Promise.resolve(/^(https?:|data:|blob:)/i.test(ref) ? ref : null);
+  let asset: AssetMeta | undefined;
+  try {
+    const all = listAssets(ctx);
+    asset = all.find((a) => a.path === path) ?? (path.startsWith("static/") ? all.find((a) => a.path === path.slice("static/".length)) : undefined);
+  } catch {
+    return Promise.resolve(null);
+  }
+  return asset ? assetObjectUrl(ctx, asset).catch(() => null) : Promise.resolve(null);
 }

@@ -62,14 +62,14 @@ export const importCommand: Command = {
   name: "import",
   usage: "import docusaurus <src-dir> (--into <dir> | --site <alias>) [--dry-run] [--overwrite --yes] [--no-eval]",
   summary:
-    "Import an existing Docusaurus site (docs, _category_ files, sidebars, versions, i18n, blog, pages, static files, docusaurus.config) into a local AgentDoc project folder or a registered site. Unknown config / front matter keys are kept verbatim; the report lists what is not modeled. docusaurus.config / sidebars are evaluated in Node without their dependencies (--no-eval: static parse only).",
+    "Import an existing Docusaurus site (docs, _category_ files, sidebars, versions, i18n, blog, pages, static files, docusaurus.config) into a local AgentDoc project folder or a registered site. Unknown config / front matter keys are kept verbatim; the report lists what is not modeled. docusaurus.config / sidebars are EXECUTED in Node (their imports stubbed) to read the real values — only on a repository you trust; --no-eval reads them with a static parser and runs no code from the repository (use it for anything you did not write).",
   subcommands: [{ name: "docusaurus", usage: "import docusaurus <src-dir> --into <dir> [--dry-run]", summary: "Import a Docusaurus project folder.", writes: true }],
   options: [
     SITE_OPTION,
     { name: "into", type: "string", description: "Local folder of the new AgentDoc project (created)." },
     { name: "dry-run", type: "boolean", description: "Report what would be imported; write nothing." },
     { name: "overwrite", type: "boolean", description: "Replace the content of a non-empty target (needs --yes)." },
-    { name: "no-eval", type: "boolean", description: "Don't evaluate docusaurus.config / sidebars (static parse only)." },
+    { name: "no-eval", type: "boolean", description: "Don't execute docusaurus.config / sidebars: static parse only, no code from the repository runs (the safe choice for untrusted repositories)." },
     YES_OPTION,
   ],
   async run({ io, options, positionals }) {

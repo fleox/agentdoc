@@ -6,10 +6,10 @@
 // AuthProvider + DocsDataProvider + HashRouter + Layout with every
 // feature's routes.
 
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createHashRouter, HashRouter, Navigate, Outlet, Route, RouterProvider, Routes, type RouteObject } from "react-router-dom";
 import { I18nextProvider, useTranslation } from "react-i18next";
-import { AlertTriangle, BookOpen, FolderInput, KeyRound, LayoutTemplate, Sparkles } from "lucide-react";
+import { AlertTriangle, BookOpen, FileArchive, FolderInput, KeyRound, LayoutTemplate, Sparkles } from "lucide-react";
 import i18n from "../i18n";
 import { Button, Card, ConfirmHost, EmptyState, FormField, Input, Note, Spinner, ToastContainer } from "../components/ui";
 import { getDataStore, resetDataStore } from "../data";
@@ -27,7 +27,9 @@ import { DocsDataProvider, errorMessage } from "./DocsDataContext";
 import { getFeatures, getSlot, useFeatures } from "./featureRegistry";
 import { Layout } from "./Layout";
 import { paths } from "./paths";
-import { hasDocusaurusConfig, readDirectoryHandle, readFileList } from "./projectFiles";
+import { hasDocusaurusConfig, readDirectoryHandle, readFileList, readZip } from "./projectFiles";
+import { toast } from "../shared/lib/toast";
+import { cn } from "../shared/lib/utils";
 import { missingDataAccess } from "./access";
 
 export { useAppControl };
@@ -64,7 +66,14 @@ function UnconfiguredApp() {
   const { t } = useTranslation();
   const routes = getFeatures().flatMap((f) => f.unconfiguredRoutes ?? []);
   return (
-    <HashRouter>
+    <HashRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <Suspense
+        fallback={
+          <CenteredScreen>
+            <Spinner size="lg" />
+          </CenteredScreen>
+        }
+      >
       <Routes>
         {routes.map((r) => (
           <Route key={r.path} path={r.path} element={r.element} />
@@ -80,6 +89,7 @@ function UnconfiguredApp() {
           />
         )}
       </Routes>
+      </Suspense>
     </HashRouter>
   );
 }
@@ -183,19 +193,35 @@ function Shell({ role }: { role: DocUser["role"] }) {
       { path: "/setup/*", element: <Navigate to="/" replace /> },
       { path: "*", element: <NotFound /> },
     ];
-    return createHashRouter([
-      {
-        element: (
-          <Layout>
-            <Outlet />
-          </Layout>
-        ),
-        children,
-      },
-    ]);
+    return createHashRouter(
+      [
+        {
+          element: (
+            <Layout>
+              <Outlet />
+            </Layout>
+          ),
+          children,
+        },
+      ],
+      { future: { v7_relativeSplatPath: true } },
+    );
   }, [features, role]);
-  useEffect(() => () => router.dispose(), [router]);
-  return <RouterProvider router={router} />;
+  // Dispose a router once it is really gone. A plain cleanup would dispose
+  // it under StrictMode's simulated unmount (dev) — the memoized router then
+  // stops listening to hash changes and links typed in the URL bar, `go()`
+  // and back / forward no longer route.
+  const live = useRef<typeof router | null>(null);
+  useEffect(() => {
+    live.current = router;
+    return () => {
+      live.current = null;
+      setTimeout(() => {
+        if (live.current !== router) router.dispose();
+      }, 0);
+    };
+  }, [router]);
+  return <RouterProvider router={router} future={{ v7_startTransition: true }} />;
 }
 
 function NotFound() {
@@ -289,13 +315,16 @@ function SignInScreen({ onSignedIn }: { onSignedIn(): void }) {
 }
 
 // A configured but empty project: start from a template or import an
-// existing Docusaurus folder.
+// existing Docusaurus project (folder picker, or a .zip that works in every
+// browser — dropped on the card or picked).
 export function EmptyProject({ store, onDone }: { store: DataStore; onDone(): void }) {
   const { t } = useTranslation();
   const [busy, setBusy] = useState<"starter" | "empty" | "import" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [title, setTitle] = useState("");
+  const [dragging, setDragging] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
+  const zipInput = useRef<HTMLInputElement>(null);
   const ctx = useMemo(() => createOpsContext(store, null), [store]);
 
   const seed = async (template: "starter" | "empty") => {
@@ -317,13 +346,20 @@ export function EmptyProject({ store, onDone }: { store: DataStore; onDone(): vo
     try {
       const files = await load();
       if (!hasDocusaurusConfig(files.keys()) && ![...files.keys()].some((p) => p.startsWith("docs/"))) throw new Error(t("app.empty.notDocusaurus"));
-      await importDocusaurus(ctx, files, {});
+      const report = await importDocusaurus(ctx, files, {});
+      toast.success(t("app.empty.imported", { docs: report.docs, assets: report.assets }));
+      if (report.warnings.length) toast.warn(t("app.empty.importWarnings", { count: report.warnings.length }));
       onDone();
     } catch (err) {
       if ((err as Error).name !== "AbortError") setError(errorMessage(err));
     } finally {
       setBusy(null);
     }
+  };
+
+  const importZip = (file: File) => {
+    if (!/\.zip$/i.test(file.name)) return setError(t("app.empty.notZip"));
+    void importFiles(() => readZip(file));
   };
 
   const pickFolder = () => {
@@ -336,7 +372,7 @@ export function EmptyProject({ store, onDone }: { store: DataStore; onDone(): vo
       <Card className="w-full max-w-lg">
         <div className="space-y-5 p-2">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-surface-900 text-white dark:bg-white dark:text-surface-900">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-surface-900 text-white dark:bg-white dark:text-surface-900">
               <Sparkles className="h-5 w-5" />
             </span>
             <div>
@@ -355,12 +391,36 @@ export function EmptyProject({ store, onDone }: { store: DataStore; onDone(): vo
               {t("app.empty.blank")}
             </Button>
           </div>
-          <div className="rounded-lg border border-dashed border-surface-300 p-3 dark:border-surface-700">
+          <div
+            data-testid="import-drop"
+            className={cn(
+              "rounded-lg border border-dashed p-4 transition-colors",
+              dragging ? "border-accent-500 bg-accent-50 dark:bg-accent-950/30" : "border-surface-300 dark:border-surface-700",
+            )}
+            onDragOver={(e) => {
+              if (busy) return;
+              e.preventDefault();
+              setDragging(true);
+            }}
+            onDragLeave={() => setDragging(false)}
+            onDrop={(e) => {
+              e.preventDefault();
+              setDragging(false);
+              const file = e.dataTransfer.files?.[0];
+              if (file && !busy) importZip(file);
+            }}
+          >
             <p className="text-sm font-medium">{t("app.empty.importTitle")}</p>
-            <p className="mb-2 text-xs text-surface-500">{t("app.empty.importHint")}</p>
-            <Button size="sm" icon={<FolderInput />} loading={busy === "import"} disabled={!!busy} onClick={pickFolder}>
-              {t("app.empty.importButton")}
-            </Button>
+            <p className="mb-3 mt-0.5 text-xs text-surface-500">{t("app.empty.importHint")}</p>
+            <div className="flex flex-wrap gap-2">
+              <Button size="sm" icon={<FolderInput />} loading={busy === "import"} disabled={!!busy} onClick={pickFolder}>
+                {t("app.empty.importButton")}
+              </Button>
+              <Button size="sm" icon={<FileArchive />} disabled={!!busy} onClick={() => zipInput.current?.click()}>
+                {t("app.empty.importZip")}
+              </Button>
+            </div>
+            <p className="mt-2 text-2xs text-surface-400">{t("app.empty.dropZip")}</p>
             <input
               ref={fileInput}
               type="file"
@@ -370,6 +430,18 @@ export function EmptyProject({ store, onDone }: { store: DataStore; onDone(): vo
               onChange={(e) => {
                 const list = e.target.files;
                 if (list?.length) void importFiles(() => readFileList(list));
+                e.target.value = "";
+              }}
+            />
+            <input
+              ref={zipInput}
+              type="file"
+              accept=".zip,application/zip"
+              className="hidden"
+              data-testid="import-zip-input"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) importZip(file);
                 e.target.value = "";
               }}
             />

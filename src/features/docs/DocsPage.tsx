@@ -139,7 +139,7 @@ export function DocsPage() {
         ) : tree.length === 0 ? (
           <EmptyState icon={<Search />} title={t("noMatch")} />
         ) : (
-          <div role="tree" aria-label={t("title")} className="mx-auto max-w-4xl">
+          <div role="tree" aria-label={t("title")} className="w-full">
             <NodeList nodes={tree} dir="" depth={0} sortable={canWrite && filter === "all" && !query} actions={actions} />
           </div>
         )}
@@ -195,7 +195,7 @@ function TreeRow({ node, depth, sortable, actions }: { node: TreeNode; depth: nu
   const style = { transform: CSS.Transform.toString(s.transform), transition: s.transition };
   const pad = { paddingLeft: `${depth * 18 + 4}px` };
   const grip = sortable ? (
-    <span {...s.attributes} {...s.listeners} className="flex h-6 w-4 shrink-0 cursor-grab items-center justify-center text-surface-300 opacity-0 group-hover:opacity-100" aria-label={t("drag")}>
+    <span {...s.attributes} {...s.listeners} className="flex h-6 w-4 shrink-0 cursor-grab items-center justify-center text-surface-300 opacity-0 focus-visible:opacity-100 group-hover:opacity-100" aria-label={t("drag")}>
       <GripVertical className="h-3.5 w-3.5" />
     </span>
   ) : (
@@ -220,7 +220,7 @@ function TreeRow({ node, depth, sortable, actions }: { node: TreeNode; depth: nu
           {actions.canWrite && (
             <Dropdown
               align="end"
-              trigger={({ ref, onClick }) => <IconButton ref={ref as never} size="xs" className="opacity-0 group-hover:opacity-100" label={t("rowActions")} icon={<MoreHorizontal />} onClick={onClick} />}
+              trigger={({ ref, onClick }) => <IconButton ref={ref as never} size="xs" className="opacity-0 focus-visible:opacity-100 group-hover:opacity-100 group-focus-within:opacity-100" label={t("rowActions")} icon={<MoreHorizontal />} onClick={onClick} />}
               items={[
                 { id: "doc", label: t("newDocHere"), icon: <FilePlus2 className="h-4 w-4" />, onSelect: () => actions.setDialog({ kind: "create", dir: node.dir, what: "doc" }) },
                 { id: "cat", label: t("newCategoryHere"), icon: <FolderPlus className="h-4 w-4" />, onSelect: () => actions.setDialog({ kind: "create", dir: node.dir, what: "category" }) },
@@ -253,11 +253,11 @@ function TreeRow({ node, depth, sortable, actions }: { node: TreeNode; depth: nu
               <AlertCircle className="h-3 w-3" /> {issues}
             </span>
           )}
-          <span className="hidden w-20 text-right text-2xs text-surface-400 lg:inline">{d.updatedAt ? formatRelative(d.updatedAt, activeLocale()) : ""}</span>
+          <span className="hidden min-w-[5rem] whitespace-nowrap text-right text-2xs text-surface-400 lg:inline">{d.updatedAt ? formatRelative(d.updatedAt, activeLocale()) : ""}</span>
         </span>
         <Dropdown
           align="end"
-          trigger={({ ref, onClick }) => <IconButton ref={ref as never} size="xs" className="opacity-0 group-hover:opacity-100" label={t("rowActions")} icon={<MoreHorizontal />} onClick={onClick} />}
+          trigger={({ ref, onClick }) => <IconButton ref={ref as never} size="xs" className="opacity-0 focus-visible:opacity-100 group-hover:opacity-100 group-focus-within:opacity-100" label={t("rowActions")} icon={<MoreHorizontal />} onClick={onClick} />}
           items={[
             { id: "open", label: t("actions.open"), icon: <ExternalLink className="h-4 w-4" />, onSelect: () => actions.open(d.storeId) },
             ...(actions.canWrite
@@ -284,7 +284,7 @@ function SidebarView({ onOpen }: { onOpen(storeIdOrDocId: string): void }) {
   const entries = Object.entries(sidebars.data);
   if (!entries.length) return <EmptyState icon={<ListTree />} title={t("sidebars.empty")} />;
   return (
-    <div className="mx-auto grid max-w-4xl gap-4">
+    <div className="grid gap-4">
       <p className="text-xs text-surface-500">{t("sidebars.hint")}</p>
       {entries.map(([id, items]) => (
         <section key={id} className="rounded-lg border border-surface-200 p-3 dark:border-surface-800">

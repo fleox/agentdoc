@@ -1,0 +1,12 @@
+{
+  "id": "api-endpoint",
+  "kind": "component",
+  "name": "API endpoint",
+  "version": "1.0.0",
+  "apiVersion": "1.0.0",
+  "description": "<ApiEndpoint> and <Param>: an HTTP method + path header and a parameters table, rendered at build time to static HTML.",
+  "author": "AgentDoc",
+  "entry": "bundle.js",
+  "style": "style.css",
+  "icon": "Webhook"
+}

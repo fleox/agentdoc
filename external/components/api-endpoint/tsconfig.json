@@ -1,0 +1,5 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": { "paths": { "@agent-doc/runtime": ["../../../types/agentdoc-runtime.d.ts"] } },
+  "include": ["src"]
+}

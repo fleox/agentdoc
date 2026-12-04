@@ -16,6 +16,33 @@ import { escapeHtml } from "./html";
 export const LIGHT_THEME = "github-light";
 export const DARK_THEME = "github-dark";
 
+// Active light / dark pair (appearance `codeTheme`, set by the publish
+// hook in src/extensions/publish.ts through setCodeThemes()).
+let activeThemes = { light: LIGHT_THEME, dark: DARK_THEME };
+
+export function getCodeThemes(): { light: string; dark: string } {
+  return { ...activeThemes };
+}
+
+/**
+ * Highlights with another pair of shiki themes (loaded theme objects, e.g.
+ * `(await import("shiki/themes/nord.mjs")).default`); `null` restores the
+ * GitHub defaults. Process-wide, like the highlighter itself.
+ */
+export async function setCodeThemes(themes: { light: { name?: string }; dark: { name?: string } } | null): Promise<void> {
+  if (!themes) {
+    activeThemes = { light: LIGHT_THEME, dark: DARK_THEME };
+    return;
+  }
+  const h = await loadHighlighter();
+  const loaded = new Set(h.getLoadedThemes());
+  for (const t of [themes.light, themes.dark]) {
+    if (!t.name) throw new Error("setCodeThemes: theme without a name.");
+    if (!loaded.has(t.name)) await h.loadTheme(t as Parameters<HighlighterCore["loadTheme"]>[0]);
+  }
+  activeThemes = { light: themes.light.name!, dark: themes.dark.name! };
+}
+
 let highlighterPromise: Promise<HighlighterCore> | null = null;
 let highlighter: HighlighterCore | null = null;
 const failedLangs = new Set<string>();
@@ -140,7 +167,7 @@ export function highlightCode(code: string, lang: string | undefined, opts: High
       };
       const html = highlighter.codeToHtml(code, {
         lang: l,
-        themes: { light: LIGHT_THEME, dark: DARK_THEME },
+        themes: { light: activeThemes.light, dark: activeThemes.dark },
         defaultColor: false,
         transformers: [transformer],
       });

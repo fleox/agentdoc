@@ -107,8 +107,28 @@ export interface StorageConnector {
   // target when they can (S3 ListObjectsV2 `prefix=`).
   listPrefix?(prefix: string): Promise<string[]>;
 
+  // Optional (AgentDoc): listPrefix with sizes when the target knows them
+  // without a read (local folder stat, git tree, S3 listing).
+  listPrefixItems?(prefix: string): Promise<ListItem[]>;
+
   // Required for "commit" / "deployment" models: applies every op
   // collected during a withStorageBatch() scope in one go. Ops are
-  // already de-duplicated (last write per path wins).
-  commitBatch?(ops: BatchOp[]): Promise<void>;
+  // already de-duplicated (last write per path wins). `opts.message` is
+  // the human commit message (git); connectors without commits ignore it.
+  commitBatch?(ops: BatchOp[], opts?: CommitOptions): Promise<void>;
+
+  // Optional (AgentDoc): an opaque revision of the whole target — the
+  // head sha on git, a (path, size, mtime) fingerprint on a local
+  // folder. Cheap: the docs-fs backend polls it to detect remote changes.
+  revision?(): Promise<string>;
+
+  // Optional (AgentDoc): UTF-8 contents of many files at once (missing
+  // files are omitted). Git connectors batch the reads (GraphQL / parallel
+  // blob fetches) instead of one request per file.
+  getMany?(paths: string[]): Promise<Map<string, string>>;
+}
+
+export interface CommitOptions {
+  // Human commit message ("Create doc guides/install.md").
+  message?: string;
 }

@@ -5,7 +5,12 @@ import { cn } from "../../shared/lib/utils";
 // builds its data grid on top.
 
 export const Table = forwardRef<HTMLTableElement, HTMLAttributes<HTMLTableElement>>(function Table({ className, ...rest }, ref) {
-  return <table ref={ref} className={cn("w-full border-separate border-spacing-0 text-[13px]", className)} {...rest} />;
+  // Wide tables scroll horizontally on narrow screens instead of overflowing the page.
+  return (
+    <div className="w-full overflow-x-auto">
+      <table ref={ref} className={cn("w-full border-separate border-spacing-0 text-[13px]", className)} {...rest} />
+    </div>
+  );
 });
 
 export function THead({ className, ...rest }: HTMLAttributes<HTMLTableSectionElement>) {

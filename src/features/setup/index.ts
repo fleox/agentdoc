@@ -2,12 +2,11 @@
 // (Terms → Content → Hosting → Install), the `loginScreen` slot (git token,
 // folder access, journal secrets on a new browser) and two Settings
 // sections (Data, Hosting & admin).
-import { createElement } from "react";
 import { Database, Globe } from "lucide-react";
 import type { Feature } from "../types";
 import en from "./i18n/en.json";
 import fr from "./i18n/fr.json";
-import { SetupWizard } from "./SetupWizard";
+import { lazyPage } from "../../app/lazy";
 import { AccessScreen } from "./access/AccessScreen";
 import { DataBackendSection } from "./settings/DataBackendSection";
 import { HostingSection } from "./settings/HostingSection";
@@ -15,7 +14,8 @@ import { HostingSection } from "./settings/HostingSection";
 const feature: Feature = {
   id: "setup",
   routes: [],
-  unconfiguredRoutes: [{ path: "*", element: createElement(SetupWizard) }],
+  // Loaded only while the admin is not configured.
+  unconfiguredRoutes: [{ path: "*", element: lazyPage(() => import("./SetupWizard"), "SetupWizard") }],
   i18n: { en, fr },
   slots: {
     loginScreen: AccessScreen,

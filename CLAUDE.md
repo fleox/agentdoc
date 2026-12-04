@@ -158,6 +158,31 @@ project), `doctor`, `serve` (admin + preview of the built site), `deploy-admin`,
 `assets`, `config get|set`, `redirects`, `lint`, `build [--out dir]`, `publish [--yes]`, `import docusaurus <dir>`,
 `export docusaurus <dir>`, `reference from-openapi|from-cli-help`, `tools list|call`, `mcp`.
 
+## Extensions & appearance
+
+Ported from AgentCRM's runtime (see `SHARED.md`); full author guide in `plugin/skills/agentdoc-extensions/` and
+`website/docs/extensions/`.
+
+- **Kinds** (`src/extensions/types.ts`): `theme` (extends `default` or `minimal`: templates, CSS, client JS), `component` (safe MDX
+  components rendered to static HTML at build time, + CSS / client JS) and `module` (publish hooks, AI tools, components, settings
+  page, admin feature). ZIP = `manifest.json` + `bundle.js` (+ `style.css`, `client.js`); limits `EXTENSION_LIMITS`, version
+  `EXTENSION_API_VERSION` (`src/extensions/api.ts`). Stored in the `extensions` collection (`.agentdoc/extensions/<id>.json`).
+- **Runtime** `@agent-doc/runtime` = `globalThis.__AGENTDOC_RUNTIME__` (`src/extensions/runtime.ts`, Node-safe core; admin extras via
+  `extendRuntime`), stubs in `public/runtime/` (generated: `npm run gen:runtime-stubs`), public typings
+  `types/agentdoc-runtime.d.ts` — `src/extensions/runtime.test.ts` keeps the three in lockstep; `docs.test.ts` keeps the website's
+  runtime API page complete. Adding an export = runtime.ts + stub + .d.ts + bump the minor API version.
+- **Build integration** (`src/extensions/publish.ts` `preparePublish` / `finish`, called by `src/ops/publish.ts`): the CLI and the
+  admin load the same enabled extensions, so both builds are identical. Publish filters are typed in `src/core/pluginRegistry.ts`
+  (`DOC_FILTERS`: `markdown.source`, `page.head`, `page.bodyEnd`, `page.html`, `publish.extraFiles`).
+- **Safety**: installing an extension runs code → admin only, explicit "I trust the author" in the UI, plan + `--yes` in the CLI,
+  never an AI tool. Safe mode: `?safe=1` in the admin, `AGENTDOC_SAFE=1` in the CLI.
+- **Appearance of the published site** (`src/appearance/`, `src/ops/appearance.ts`, doc `config/appearance`): accent (OKLCH scale),
+  neutral, radius, fonts, shiki code theme pair, logo / dark logo / favicon (published under `theme-assets/brand/`), custom CSS,
+  presets. Only explicit values are stored (no appearance = byte-identical build). Themes consume it through
+  `ThemeManifest.appearanceCss`.
+- **Examples** in `external/` (`paper` theme, `api-endpoint` component, `feedback` module): `npm run build:examples`;
+  `src/extensions/e2e.test.ts` builds, packs, installs and publishes them.
+
 ## Contracts for parallel agents
 
 Each agent edits only its own folders (+ additive files in `src/components/ui/` and its own i18n namespace). Don't change exported

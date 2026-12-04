@@ -2,6 +2,7 @@
 // docs sidebar, TOC, breadcrumbs, pagination, footer, blog), original
 // markup and styles, light / dark.
 
+import { docsAppearanceCss } from "../../appearance/css";
 import { RedirectDocument } from "../shared";
 import type { ThemeManifest } from "../types";
 import { CLIENT_JS, HEAD_SCRIPT } from "./client";
@@ -27,6 +28,7 @@ export const defaultTheme: ThemeManifest = {
   cssText: BASE_CSS,
   clientJs: CLIENT_JS,
   headScript: HEAD_SCRIPT,
+  appearanceCss: docsAppearanceCss,
   templates: {
     base: makeBase(HEAD_SCRIPT),
     doc: DocTemplate,

@@ -69,7 +69,7 @@ export function AssetsPage() {
       <div className="border-b border-surface-200 px-6 py-2 dark:border-surface-800">
         <Input icon={<Search />} className="h-7 max-w-xs" placeholder={t("filter")} value={query} onChange={(e) => setQuery(e.target.value)} />
       </div>
-      <div className={cn("relative min-h-0 flex-1 overflow-y-auto p-6", dragging && "bg-accent-50/60 dark:bg-accent-500/10")}>
+      <div className={cn("relative min-h-0 flex-1 overflow-y-auto p-4 sm:p-6", dragging && "bg-accent-50/60 dark:bg-accent-500/10")}>
         {dragging && canWrite && (
           <div className="pointer-events-none absolute inset-4 z-10 flex items-center justify-center rounded-xl border-2 border-dashed border-accent-400 text-sm font-medium text-accent-700 dark:text-accent-300">{t("dropHere", { folder })}</div>
         )}
@@ -127,8 +127,8 @@ function AssetDrawer({ asset, canWrite, onClose }: { asset: AssetMeta; canWrite:
         ) : undefined
       }
     >
-      <div className="space-y-4 text-sm">
-        <div className="flex h-48 items-center justify-center rounded-md bg-surface-50 dark:bg-surface-900">
+      <div className="space-y-4 p-4 text-sm">
+        <div className="flex h-48 items-center justify-center overflow-hidden rounded-md border border-surface-200 bg-surface-50 dark:border-surface-800 dark:bg-surface-950">
           <Thumb asset={asset} />
         </div>
         <dl className="grid grid-cols-[6rem_1fr] gap-y-1.5 text-xs">

@@ -16,6 +16,10 @@ This writes `versioned_docs/version-2.0/`, `versioned_sidebars/version-2.0-sideb
 
 Each version is independent: fixing a typo in 1.0 means editing the 1.0 page (`--version 1.0`).
 
+The first release also adds a version dropdown (`{ "type": "docsVersionDropdown", "position": "right" }`) to the navbar when it has none, so readers can switch; likewise adding a second locale adds a `localeDropdown`. Move or remove them in `navbar.items` like any other item.
+
+Absolute links (`/docs/guides/install`) keep pointing at the URL they name: after a release, a link written in the current docs reaches the released page, and `lint` accepts any route of any version or locale.
+
 ## Translations
 
 Every page exists per locale. A translation is a separate file under `i18n/<locale>/docusaurus-plugin-content-docs/current/` with the same path as its source. When AgentDoc saves a translation it records the hash of the source body; when the source changes, the translation becomes **stale**.

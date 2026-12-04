@@ -34,7 +34,7 @@ No input.
 
 ### update_site_config
 
-**Writes.** Patch the site configuration (deep merge; a key set to null resets it to the default). E.g. { "tagline": "…" }, { "navbar": { "items": [...] } }, { "styleGuide": { "forbiddenTerms": [{ "term": "simply" }] } }. Changes every page on the next publish: confirm with the user first.
+**Writes.** Patch the site configuration (deep merge; a key set to null resets it to the default). E.g. `{ "tagline": "…" }`, `{ "navbar": { "items": [...] } }`, `{ "styleGuide": { "forbiddenTerms": [{ "term": "simply" }] } }`. Changes every page on the next publish: confirm with the user first.
 
 | Input | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -89,7 +89,7 @@ Full-text search over the docs (title, headings, body) of one version × locale.
 | `path` | string | yes | Path relative to the docs folder, e.g. "guides/install.md". |
 | `title` | string |  | Page title (front matter title, also the H1). |
 | `frontMatter` | object |  | Docusaurus front matter keys: title, description, sidebar_label, sidebar_position, slug, tags, keywords, draft, unlisted, hide_table_of_contents, pagination_prev / pagination_next… Unknown keys are kept verbatim. |
-| `body` | string |  | Markdown body WITHOUT the front matter block. Start sections at ## (the title is the H1). Admonitions: :::note\|tip\|info\|warning\|danger [Title] … :::. Code fences with a language and optional title="file.ts". Link other docs by relative .md path (../guides/install.md). Allowed components: <Tabs>/<TabItem>, <details>, <DocCardList />, ```mermaid fences. No import lines or other JSX. |
+| `body` | string |  | Markdown body WITHOUT the front matter block. Start sections at ## (the title is the H1). Admonitions: :::note\|tip\|info\|warning\|danger [Title] … :::. Code fences with a language and optional title="file.ts". Link other docs by relative .md path (../guides/install.md). Allowed components: `<Tabs>`/`<TabItem>`, `<details>`, `<DocCardList />`, `mermaid` code fences. No import lines or other JSX. |
 | `format` | "md" \| "mdx" |  | File format (default md; mdx only when using components such as Tabs). |
 | `version` | string |  | Docs version: "current" (the working copy, default) or a released version name such as "1.2" (see list_versions). |
 | `locale` | string |  | Locale code (default: the site's default locale, see list_locales). |
@@ -102,7 +102,7 @@ Full-text search over the docs (title, headings, body) of one version × locale.
 | --- | --- | --- | --- |
 | `ref` | string | yes | The doc: its doc id ("guides/install"), project path ("docs/guides/01-install.md"), permalink ("/docs/guides/install") or store id — all returned by list_docs / search_docs. |
 | `frontMatter` | object |  | Docusaurus front matter keys: title, description, sidebar_label, sidebar_position, slug, tags, keywords, draft, unlisted, hide_table_of_contents, pagination_prev / pagination_next… Unknown keys are kept verbatim. |
-| `body` | string |  | Markdown body WITHOUT the front matter block. Start sections at ## (the title is the H1). Admonitions: :::note\|tip\|info\|warning\|danger [Title] … :::. Code fences with a language and optional title="file.ts". Link other docs by relative .md path (../guides/install.md). Allowed components: <Tabs>/<TabItem>, <details>, <DocCardList />, ```mermaid fences. No import lines or other JSX. |
+| `body` | string |  | Markdown body WITHOUT the front matter block. Start sections at ## (the title is the H1). Admonitions: :::note\|tip\|info\|warning\|danger [Title] … :::. Code fences with a language and optional title="file.ts". Link other docs by relative .md path (../guides/install.md). Allowed components: `<Tabs>`/`<TabItem>`, `<details>`, `<DocCardList />`, `mermaid` code fences. No import lines or other JSX. |
 | `replaceFrontMatter` | boolean |  | Replace the front matter instead of patching it. |
 | `version` | string |  | Docs version: "current" (the working copy, default) or a released version name such as "1.2" (see list_versions). |
 | `locale` | string |  | Locale code (default: the site's default locale, see list_locales). |
@@ -154,7 +154,7 @@ List the docs folders' category metadata (_category_.json): label, position, col
 
 ### set_category
 
-**Writes.** Create or update a folder's _category_.json (label, position, collapsed, collapsible, description, link). link: { "type": "generated-index", "title"?, "description"? } gives the category its own index page; { "type": "doc", "id": "<doc id>" } makes a doc its landing page.
+**Writes.** Create or update a folder's _category_.json (label, position, collapsed, collapsible, description, link). link: `{ "type": "generated-index", "title"?, "description"? }` gives the category its own index page; `{ "type": "doc", "id": "<doc id>" }` makes a doc its landing page.
 
 | Input | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -180,7 +180,7 @@ Read the sidebars of a version as written in sidebars.json (Docusaurus shape: au
 
 ### set_sidebars
 
-**Writes.** Replace the sidebars of a version (sidebars.json). Docusaurus shape: { "<sidebarId>": [ { "type": "autogenerated", "dirName": "." } | "doc-id" | { "type": "category", "label": "…", "items": [...] } | { "type": "link", "label": "…", "href": "…" } ] }. Prefer autogenerated sidebars + _category_.json; read get_sidebars first.
+**Writes.** Replace the sidebars of a version (sidebars.json). Docusaurus shape: `{ "<sidebarId>": [ { "type": "autogenerated", "dirName": "." } | "doc-id" | { "type": "category", "label": "…", "items": [...] } | { "type": "link", "label": "…", "href": "…" } ] }`. Prefer autogenerated sidebars + _category_.json; read get_sidebars first.
 
 | Input | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -195,7 +195,7 @@ No input.
 
 ### create_version
 
-**Writes.** Release a version: snapshot the current docs and sidebars as version <name> (versioned_docs/version-<name>, versions.json), like `docusaurus docs:version`. The new version becomes the default one readers see. Site-wide: confirm with the user first.
+**Writes.** Release a version: snapshot the current docs and sidebars as version `<name>` (versioned_docs/version-`<name>`, versions.json), like `docusaurus docs:version`. The new version becomes the default one readers see. Site-wide: confirm with the user first.
 
 | Input | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -220,7 +220,7 @@ Translation coverage of a locale: for each source doc, "missing" (no translation
 
 ### save_translation
 
-**Writes.** Save the translation of a source doc into a locale (creates or replaces i18n/<locale>/…/<path>, records the source hash so staleness is tracked). Translate the title and description too; keep code blocks, link targets, anchors and front matter keys unchanged.
+**Writes.** Save the translation of a source doc into a locale (creates or replaces i18n/`<locale>`/…/`<path>`, records the source hash so staleness is tracked). Translate the title and description too; keep code blocks, link targets, anchors and front matter keys unchanged.
 
 | Input | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -243,7 +243,7 @@ List blog posts (newest first) with id, title, date, authors, tags and draft fla
 
 ### create_blog_post
 
-**Writes.** Create a blog post (blog/<date>-<slug>.md). Put a <!-- truncate --> line after the intro paragraph so the list shows an excerpt. authors are ids from blog/authors.yml.
+**Writes.** Create a blog post (blog/`<date>`-`<slug>`.md). Put a `<!-- truncate -->` line after the intro paragraph so the list shows an excerpt. authors are ids from blog/authors.yml.
 
 | Input | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -252,7 +252,7 @@ List blog posts (newest first) with id, title, date, authors, tags and draft fla
 | `date` | string |  | YYYY-MM-DD (default: today). |
 | `authors` | string[] |  |  |
 | `tags` | string[] |  |  |
-| `body` | string | yes | Markdown body WITHOUT the front matter block. Start sections at ## (the title is the H1). Admonitions: :::note\|tip\|info\|warning\|danger [Title] … :::. Code fences with a language and optional title="file.ts". Link other docs by relative .md path (../guides/install.md). Allowed components: <Tabs>/<TabItem>, <details>, <DocCardList />, ```mermaid fences. No import lines or other JSX. |
+| `body` | string | yes | Markdown body WITHOUT the front matter block. Start sections at ## (the title is the H1). Admonitions: :::note\|tip\|info\|warning\|danger [Title] … :::. Code fences with a language and optional title="file.ts". Link other docs by relative .md path (../guides/install.md). Allowed components: `<Tabs>`/`<TabItem>`, `<details>`, `<DocCardList />`, `mermaid` code fences. No import lines or other JSX. |
 | `frontMatter` | object |  | Docusaurus front matter keys: title, description, sidebar_label, sidebar_position, slug, tags, keywords, draft, unlisted, hide_table_of_contents, pagination_prev / pagination_next… Unknown keys are kept verbatim. |
 | `locale` | string |  | Locale code (default: the site's default locale, see list_locales). |
 
@@ -264,7 +264,7 @@ List blog posts (newest first) with id, title, date, authors, tags and draft fla
 | --- | --- | --- | --- |
 | `ref` | string | yes | Post id or path (list_blog_posts). |
 | `frontMatter` | object |  | Docusaurus front matter keys: title, description, sidebar_label, sidebar_position, slug, tags, keywords, draft, unlisted, hide_table_of_contents, pagination_prev / pagination_next… Unknown keys are kept verbatim. |
-| `body` | string |  | Markdown body WITHOUT the front matter block. Start sections at ## (the title is the H1). Admonitions: :::note\|tip\|info\|warning\|danger [Title] … :::. Code fences with a language and optional title="file.ts". Link other docs by relative .md path (../guides/install.md). Allowed components: <Tabs>/<TabItem>, <details>, <DocCardList />, ```mermaid fences. No import lines or other JSX. |
+| `body` | string |  | Markdown body WITHOUT the front matter block. Start sections at ## (the title is the H1). Admonitions: :::note\|tip\|info\|warning\|danger [Title] … :::. Code fences with a language and optional title="file.ts". Link other docs by relative .md path (../guides/install.md). Allowed components: `<Tabs>`/`<TabItem>`, `<details>`, `<DocCardList />`, `mermaid` code fences. No import lines or other JSX. |
 | `locale` | string |  | Locale code (default: the site's default locale, see list_locales). |
 
 ### list_pages
@@ -283,7 +283,7 @@ List the standalone Markdown pages (src/pages/*.md: home, about, changelog…) w
 | --- | --- | --- | --- |
 | `path` | string | yes |  |
 | `title` | string |  |  |
-| `body` | string | yes | Markdown body WITHOUT the front matter block. Start sections at ## (the title is the H1). Admonitions: :::note\|tip\|info\|warning\|danger [Title] … :::. Code fences with a language and optional title="file.ts". Link other docs by relative .md path (../guides/install.md). Allowed components: <Tabs>/<TabItem>, <details>, <DocCardList />, ```mermaid fences. No import lines or other JSX. |
+| `body` | string | yes | Markdown body WITHOUT the front matter block. Start sections at ## (the title is the H1). Admonitions: :::note\|tip\|info\|warning\|danger [Title] … :::. Code fences with a language and optional title="file.ts". Link other docs by relative .md path (../guides/install.md). Allowed components: `<Tabs>`/`<TabItem>`, `<details>`, `<DocCardList />`, `mermaid` code fences. No import lines or other JSX. |
 | `frontMatter` | object |  | Docusaurus front matter keys: title, description, sidebar_label, sidebar_position, slug, tags, keywords, draft, unlisted, hide_table_of_contents, pagination_prev / pagination_next… Unknown keys are kept verbatim. |
 | `locale` | string |  | Locale code (default: the site's default locale, see list_locales). |
 
@@ -295,7 +295,7 @@ List the standalone Markdown pages (src/pages/*.md: home, about, changelog…) w
 | --- | --- | --- | --- |
 | `ref` | string | yes | Page id or path. |
 | `frontMatter` | object |  | Docusaurus front matter keys: title, description, sidebar_label, sidebar_position, slug, tags, keywords, draft, unlisted, hide_table_of_contents, pagination_prev / pagination_next… Unknown keys are kept verbatim. |
-| `body` | string |  | Markdown body WITHOUT the front matter block. Start sections at ## (the title is the H1). Admonitions: :::note\|tip\|info\|warning\|danger [Title] … :::. Code fences with a language and optional title="file.ts". Link other docs by relative .md path (../guides/install.md). Allowed components: <Tabs>/<TabItem>, <details>, <DocCardList />, ```mermaid fences. No import lines or other JSX. |
+| `body` | string |  | Markdown body WITHOUT the front matter block. Start sections at ## (the title is the H1). Admonitions: :::note\|tip\|info\|warning\|danger [Title] … :::. Code fences with a language and optional title="file.ts". Link other docs by relative .md path (../guides/install.md). Allowed components: `<Tabs>`/`<TabItem>`, `<details>`, `<DocCardList />`, `mermaid` code fences. No import lines or other JSX. |
 | `locale` | string |  | Locale code (default: the site's default locale, see list_locales). |
 
 ### list_assets
@@ -357,3 +357,43 @@ Render ONE page exactly as it will be published and return its HTML (route = sit
 | `confirm` | boolean |  | Actually publish (default false = plan only). |
 | `force` | boolean |  | Re-upload every file, ignoring the unchanged-file cache. |
 | `allowLintErrors` | boolean |  | Publish even when lint reports errors. |
+
+### get_appearance
+
+Read the appearance of the PUBLISHED docs site: accent color, neutral grays, corner radius, body / heading fonts, code highlighting theme, logo / favicon (summarised), custom CSS — the effective values and the ones the project sets explicitly — plus the site theme and the available presets, fonts and code themes.
+
+No input.
+
+### set_appearance
+
+**Writes.** Change the appearance of the published site (merged; a key set to null goes back to the theme default). Keys: accent ("#rrggbb"), neutral (zinc|slate|stone|gray|neutral), radius (none|sm|md|lg|xl), font / headingFont (font ids from get_appearance), codeTheme (pair id), customCss (plain CSS ≤ 50 KB). Logos and favicons are set by the user (Settings → Appearance or `agentdoc appearance logo`). Every page changes on the next publish: confirm with the user first.
+
+| Input | Type | Required | Description |
+| --- | --- | --- | --- |
+| `patch` | object | yes | E.g. `{ "accent": "#0f766e", "font": "inter", "codeTheme": "vitesse" }`. |
+
+### apply_appearance_preset
+
+**Writes.** Apply a built-in appearance preset to the published site (replaces accent, grays, radius, fonts and code theme; keeps logo, favicon and custom CSS). Presets: default, ocean, forest, sunset, graphite, editorial, violet. Confirm with the user first.
+
+| Input | Type | Required | Description |
+| --- | --- | --- | --- |
+| `preset` | "default" \| "ocean" \| "forest" \| "sunset" \| "graphite" \| "editorial" \| "violet" | yes | Preset id. |
+
+### list_extensions
+
+Installed extensions of the project: themes (full site themes), components (extra MDX components such as `<ApiEndpoint>`) and modules (admin pages, AI tools, publish hooks) — id, kind, name, version, author, enabled, and for themes whether it is the selected site theme. Installing new code is done by the user (Settings → Extensions or `agentdoc ext install`).
+
+| Input | Type | Required | Description |
+| --- | --- | --- | --- |
+| `kind` | "theme" \| "component" \| "module" |  | Only this kind. |
+
+### set_extension_enabled
+
+**Writes.** Enable or disable an installed extension (nothing is uninstalled). For a theme, select: true also makes it the site theme (site config theme.id; "default" / "minimal" select a built-in theme). Changes the published site on the next publish: confirm with the user first.
+
+| Input | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | string | yes | Extension id (list_extensions), or "default" / "minimal" with select: true. |
+| `enabled` | boolean | yes | true to enable, false to disable. |
+| `select` | boolean |  | Themes: also make it the site theme. |

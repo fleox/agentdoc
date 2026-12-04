@@ -102,7 +102,8 @@
     "templateHelp": "Ignored when a project already exists there.",
     "templates": {
       "starter": "Starter docs (recommended)",
-      "empty": "Empty project"
+      "empty": "Empty project",
+      "import": "Import a Docusaurus project (folder or ZIP)"
     },
     "summary": {
       "content": "Content",
@@ -123,7 +124,8 @@
     "mode": {
       "seeded": "A new documentation project was created.",
       "imported": "Your Docusaurus project was imported.",
-      "joined": "The existing AgentDoc project was opened."
+      "joined": "The existing AgentDoc project was opened.",
+      "empty": "The project is ready — import your Docusaurus site on the next screen."
     },
     "adminDeployed": "The admin is online",
     "configJsTitle": "Use this admin from other browsers",
@@ -166,6 +168,8 @@
   "errors": {
     "missingFields": "Missing fields: {{detail}}",
     "connection": "Could not connect: {{detail}}",
+    "badToken": "The access token was refused (wrong, expired or missing permissions). Create a new one and paste it again.",
+    "notFound": "Repository or branch not found — check the owner, the name and the branch (and that the token can see this repository).",
     "readOnly": "This token can't write to the repository ({{detail}}).",
     "folderRequired": "Pick the folder again: {{detail}}",
     "noManifest": "The admin files can't be found — use a built admin.",

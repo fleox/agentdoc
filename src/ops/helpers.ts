@@ -218,3 +218,18 @@ export function cleanPage<T extends object>(page: T): T {
 export function today(ctx: OpsContext): string {
   return new Date(ctx.now()).toISOString().slice(0, 10);
 }
+
+/**
+ * The stored site config with a navbar dropdown (`docsVersionDropdown` /
+ * `localeDropdown`) appended on the right when the navbar has none — what a
+ * Docusaurus user adds by hand after the first version / second locale, so
+ * readers can actually switch. null when the navbar already has one.
+ */
+export function withNavbarDropdown(store: DataStore, type: "docsVersionDropdown" | "localeDropdown", base?: Record<string, unknown>): Record<string, unknown> | null {
+  const site = siteOf(store);
+  const items = site.navbar?.items ?? [];
+  if (items.some((i) => i.type === type)) return null;
+  const stored = base ?? (plain(storedSite(store) ?? {}) as Record<string, unknown>);
+  const navbar = { ...site.navbar, ...((stored.navbar as Record<string, unknown> | undefined) ?? {}) };
+  return { ...stored, navbar: { ...navbar, items: [...items, { type, position: "right" }] } };
+}

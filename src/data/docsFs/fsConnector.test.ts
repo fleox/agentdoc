@@ -56,3 +56,83 @@ describe("docs-fs on a brand-new folder", () => {
     expect(await docsFsIdentity("git-pages", { provider: "github", owner: "o", repo: "r", branch: "main", token: "" })).toBeNull();
   });
 });
+
+describe("Node folder connector: scoped walks and cheap polling", () => {
+  it("skips node_modules / .git / build output and walks only the listed prefix", async () => {
+    dir = mkdtempSync(join(tmpdir(), "agentdoc-scope-"));
+    const { mkdirSync, writeFileSync } = await import("node:fs");
+    for (const f of ["docs/a.md", "docs/sub/b.md", "node_modules/x/docs/c.md", ".git/HEAD", "build/index.html", "docs/node_modules/d.md", "sidebars.json", "src/pages/p.md"]) {
+      mkdirSync(join(dir, f, ".."), { recursive: true });
+      writeFileSync(join(dir, f), f);
+    }
+    const c = createFsConnector({ path: dir });
+    expect(await c.listPrefix!("docs/")).toEqual(["docs/a.md", "docs/sub/b.md"]);
+    expect(await c.listPrefix!("sidebars.json")).toEqual(["sidebars.json"]);
+    expect(await c.listPrefix!("src/pages/")).toEqual(["src/pages/p.md"]);
+    const all = (await c.list!(1, 100)).items.map((i) => i.path);
+    expect(all).toEqual(["docs/a.md", "docs/sub/b.md", "sidebars.json", "src/pages/p.md"]);
+    // A hosting folder walks everything.
+    expect((await createFsConnector({ path: dir, listAll: true }).list!(1, 100)).total).toBe(8);
+  });
+
+  it("revision changes when a file changes (size / mtime), not when ignored folders do", async () => {
+    dir = mkdtempSync(join(tmpdir(), "agentdoc-rev-"));
+    const { mkdirSync, writeFileSync, utimesSync } = await import("node:fs");
+    mkdirSync(join(dir, "docs"), { recursive: true });
+    writeFileSync(join(dir, "docs/a.md"), "one");
+    const c = createFsConnector({ path: dir });
+    const r1 = await c.revision();
+    expect(await c.revision()).toBe(r1);
+    mkdirSync(join(dir, "node_modules/pkg"), { recursive: true });
+    writeFileSync(join(dir, "node_modules/pkg/index.js"), "x");
+    expect(await c.revision()).toBe(r1);
+    writeFileSync(join(dir, "docs/a.md"), "two");
+    const later = new Date(Date.now() + 5000);
+    utimesSync(join(dir, "docs/a.md"), later, later);
+    expect(await c.revision()).not.toBe(r1);
+  });
+
+  it("docs-fs polls the folder revision and picks up an edit made by hand", async () => {
+    dir = mkdtempSync(join(tmpdir(), "agentdoc-poll-"));
+    cpSync(FIXTURE_ROOT, dir, { recursive: true });
+    const store = createDocsFsStoreFromConnector({ connector: createFsConnector({ path: dir }), pollIntervalMs: 60_000 });
+    await store.ready();
+    const { writeFileSync, utimesSync } = await import("node:fs");
+    const file = join(dir, "docs/core-concepts/architecture.md");
+    writeFileSync(file, readFileSync(file, "utf8").replace(/^title: .*$/m, "title: Edited by hand"));
+    const later = new Date(Date.now() + 5000);
+    utimesSync(file, later, later);
+    await store.refresh();
+    const doc = store.get("docs", "current:en:core-concepts/architecture.md") as { frontMatter?: { title?: string } } | undefined;
+    expect(doc?.frontMatter?.title).toBe("Edited by hand");
+    store.close?.();
+  });
+});
+
+describe("docs-fs passes each write's human message to commitBatch", () => {
+  it("one batch per write, with the op's message", async () => {
+    const { createMemoryConnector } = await import("../../shared/storage/connectors/memory");
+    const base = createMemoryConnector();
+    const batches: Array<{ paths: string[]; message?: string }> = [];
+    const connector = {
+      ...base,
+      model: "commit" as const,
+      async commitBatch(ops: import("../../shared/storage/types").BatchOp[], opts?: { message?: string }) {
+        batches.push({ paths: ops.map((o) => o.path), message: opts?.message });
+        for (const op of ops) {
+          if (op.type === "put") await base.put(op);
+          else await base.delete(op.path);
+        }
+      },
+    };
+    const store = createDocsFsStoreFromConnector({ connector, pollMode: "none" });
+    await store.ready();
+    const ctx = createOpsContext(store, null);
+    const { seedProject } = await import("../../ops/seed");
+    await seedProject(ctx, { template: "empty", title: "Msg" });
+    const { createDoc } = await import("../../ops/docs");
+    await createDoc(ctx, { path: "guides/x.md", title: "X", body: "Hi.\n" });
+    expect(batches.at(-1)).toEqual({ paths: ["docs/guides/x.md"], message: "Create doc guides/x.md" });
+    store.close?.();
+  });
+});

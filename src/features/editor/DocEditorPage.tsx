@@ -21,6 +21,12 @@ import { PreviewPane } from "./components/PreviewPane";
 
 const MODE_KEY = "agentdoc.editorMode";
 
+// The inspector opens beside the editor on wide screens only (it overlays
+// the text on narrow ones).
+export function defaultPanel(): "inspector" | null {
+  return typeof window === "undefined" || window.matchMedia?.("(min-width: 1024px)").matches !== false ? "inspector" : null;
+}
+
 export function readMode(): EditorMode {
   try {
     return localStorage.getItem(MODE_KEY) === "source" ? "source" : "visual";
@@ -58,7 +64,7 @@ function DocEditor({ storeId }: { storeId: string }) {
   const [body, setBody] = useState(saved.body);
   const [fm, setFm] = useState<FrontMatter>(saved.fm);
   const [mode, setModeState] = useState<EditorMode>(readMode);
-  const [panel, setPanel] = useState<"inspector" | "preview" | null>("inspector");
+  const [panel, setPanel] = useState<"inspector" | "preview" | null>(defaultPanel);
   const [tab, setTab] = useState("page");
   const [saving, setSaving] = useState(false);
   const [dialog, setDialog] = useState<"move" | "delete" | null>(null);
@@ -109,7 +115,7 @@ function DocEditor({ storeId }: { storeId: string }) {
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="flex h-11 shrink-0 items-center gap-2 border-b border-surface-200 px-3 dark:border-surface-800">
+      <div className="flex h-11 shrink-0 items-center gap-2 border-b border-surface-200 px-2 dark:border-surface-800 sm:px-3">
         <nav className="flex min-w-0 items-center gap-1 text-xs text-surface-500" aria-label="Breadcrumb">
           <Link to={paths.docs()} className="hover:text-surface-900 dark:hover:text-white">
             {t("breadcrumb.docs")}
@@ -126,8 +132,8 @@ function DocEditor({ storeId }: { storeId: string }) {
         {details.draft && <Badge color="yellow">{t("badges.draft")}</Badge>}
         {details.unlisted && <Badge color="purple">{t("badges.unlisted")}</Badge>}
         {details.locale && <Badge>{details.locale}</Badge>}
-        <div className="ml-auto flex items-center gap-1.5">
-          <span className={cn("text-xs", dirty ? "text-amber-600" : "text-surface-400")} aria-live="polite">
+        <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-1.5">
+          <span className={cn("hidden whitespace-nowrap text-xs sm:inline", dirty ? "text-amber-600" : "text-surface-400")} aria-live="polite">
             {dirty ? t("status.unsaved") : t("status.saved")}
           </span>
           <ModeToggle mode={mode} onChange={(m) => void requestMode(m, body, setMode, t)} />
@@ -148,9 +154,9 @@ function DocEditor({ storeId }: { storeId: string }) {
           </Button>
         </div>
       </div>
-      <div className="flex min-h-0 flex-1">
+      <div className="relative flex min-h-0 flex-1">
         <div className="min-w-0 flex-1 overflow-y-auto">
-          <div className={cn("mx-auto w-full px-6 py-6", mode === "source" ? "max-w-5xl" : "max-w-3xl")}>
+          <div className={cn("mx-auto w-full px-4 py-5 sm:px-6 sm:py-6", mode === "source" ? "max-w-5xl" : "max-w-3xl")}>
             <input
               aria-label={t("fm.title")}
               value={typeof fm.title === "string" ? fm.title : ""}
@@ -160,12 +166,12 @@ function DocEditor({ storeId }: { storeId: string }) {
               className="mb-1 w-full bg-transparent text-3xl font-bold tracking-tight text-surface-900 outline-none placeholder:text-surface-300 dark:text-white dark:placeholder:text-surface-600"
             />
             <p className="mb-5 font-mono text-2xs text-surface-400">{details.filePath}</p>
-            <ContentEditor docKey={storeId} value={body} onChange={setBody} mode={mode} onModeChange={setMode} filePath={details.filePath} docPath={details.path} readOnly={!canWrite} />
+            <ContentEditor docKey={storeId} value={body} onChange={setBody} mode={mode} onModeChange={setModeState} filePath={details.filePath} docPath={details.path} readOnly={!canWrite} />
           </div>
         </div>
-        {panel === "preview" && patch && <PreviewPane className="w-[48%] shrink-0 border-l border-surface-200 dark:border-surface-800" storeId={storeId} version={details.version} locale={details.locale} patch={patch} />}
+        {panel === "preview" && patch && <PreviewPane className="absolute inset-0 z-20 shrink-0 border-l border-surface-200 dark:border-surface-800 lg:static lg:w-[48%]" storeId={storeId} version={details.version} locale={details.locale} patch={patch} />}
         {panel === "inspector" && (
-          <aside className="w-80 shrink-0 overflow-y-auto border-l border-surface-200 bg-surface-50/40 dark:border-surface-800 dark:bg-surface-900/40">
+          <aside className="absolute inset-y-0 right-0 z-20 w-full max-w-sm shrink-0 overflow-y-auto border-l border-surface-200 bg-white shadow-pop dark:bg-surface-950 lg:static lg:w-80 lg:bg-surface-50/40 lg:shadow-none lg:dark:bg-surface-900/40 dark:border-surface-800 dark:bg-surface-900/40">
             <Tabs
               className="px-3 pt-2"
               value={tab}

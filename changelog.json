@@ -8,8 +8,16 @@
         "First release: Docusaurus-compatible docs projects (docs, sidebars, categories, versions, i18n, blog, pages, static assets) stored in a git repository, a bucket or a local folder, rendered to a 100% static site without a Docusaurus / webpack build.",
         "Browser admin hosted next to the site (<site>/admin/), no server.",
         "agentdoc CLI: init, import / export docusaurus, docs / categories / sidebars / versions / locales / blog / pages / assets / config / redirects, lint, build, publish (hash skip, stale deletes, plan unless --yes), translate, reference from-openapi / from-cli-help, install / doctor / deploy-admin, serve with live preview.",
+        "Publishing uploads only changed files and deletes stale ones; on GitHub / GitLab / Cloudflare Pages a whole publish is exactly one commit, and every docs write is one commit carrying a human message (\"Create doc guides/install.md\").",
+        "Appearance without CSS: accent, grays, radius, fonts, code theme, logo / favicon, custom CSS and presets (default, ocean, forest, sunset, graphite, editorial, violet) — `agentdoc appearance`, AI tools get_appearance / set_appearance / apply_appearance_preset, Settings → Design in the admin.",
+        "Extensions: themes, MDX components and modules (publish hooks, admin settings page, AI tools) as ZIP bundles loaded at build time and in the admin — `agentdoc ext new|check|preview|pack|install|list|enable|disable|uninstall|export`, Settings → Extensions, AI tools list_extensions / set_extension_enabled; enabled extensions' AI tools are exposed by `tools` and the MCP server. Examples in external/ (paper theme, api-endpoint component, feedback module) and the agentdoc-extensions skill.",
+        "Git projects load with one tree listing and batched blob reads (GitHub GraphQL, parallel GitLab reads); the admin and `serve` detect remote changes from the branch head. Local folders are polled with a cheap size + mtime fingerprint that ignores node_modules, .git and build output.",
+        "The first `versions create` adds a version dropdown and the second locale (`locales add`) a locale dropdown to the navbar when it has none; pages carry hreflang alternates for every locale.",
+        "`import docusaurus` executes docusaurus.config / sidebars (imports stubbed) to read their real values; `--no-eval` (install plans: \"evalConfig\": false) reads them statically and runs no code from the repository — the documented path for untrusted repositories.",
+        "Hostile content is rendered inert: raw HTML sanitized, javascript: / vbscript: / data:text/html URLs dropped from Markdown, raw HTML, MDX attributes, front matter (custom_edit_url, image) and the site config (logo, favicon, editUrl); mermaid runs with securityLevel strict.",
         "MCP server (agentdoc mcp) and AI tool catalog shared with the admin assistant.",
-        "Claude Code skills (agentdoc-install, agentdoc-manage, agentdoc-write, agentdoc-admin, agentdoc-extensions) and Hermes Agent skills."
+        "Claude Code skills (agentdoc-install, agentdoc-manage, agentdoc-write, agentdoc-admin, agentdoc-extensions) and Hermes Agent skills.",
+        "examples/flexweg-docs: a real Docusaurus site (130 docs) migrated with one command, with a measured comparison against the original Docusaurus build (examples/README.md)."
       ],
       "actions": []
     }

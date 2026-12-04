@@ -108,6 +108,7 @@ export const optionsCommand: Command = {
           { key: "project.root", required: false, description: "Folder of the project inside the repo / bucket (\"\" = root)." },
           { key: "project.template", required: false, description: "starter (default) | empty | import — only used when the location holds no project yet." },
           { key: "project.importFrom", required: false, description: "template import: absolute folder of a Docusaurus site on this computer." },
+          { key: "project.evalConfig", required: false, description: "template import: execute docusaurus.config / sidebars to read them (default true). false = static parse, no code from the imported repository runs — use it for a repository the user did not write." },
           { key: "project.title", required: false, description: "Site title (new projects)." },
           { key: "project.url", required: false, description: "Production URL (default: the hosting siteUrl)." },
           { key: "project.locale", required: false, description: "Default locale (default en)." },

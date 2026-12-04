@@ -1,4 +1,5 @@
-import { withSession } from "../ops/session";
+import { resolve } from "node:path";
+import { isProjectDir, withSession } from "../ops/session";
 import type { Command } from "./types";
 import {
   bodyOpt,
@@ -42,7 +43,7 @@ export const docsCommand: Command = {
     ...PROJECT_OPTIONS.filter((o) => o.name !== "dir"),
     VERSION_OPTION,
     LOCALE_OPTION,
-    { name: "dir", type: "string", description: "list: only docs under this folder (relative to the docs folder)." },
+    { name: "dir", type: "string", description: "list: only docs under this folder (relative to the docs folder). A project folder (agentdoc.config.json) is taken as --project." },
     { name: "project", type: "string", description: "Work on the local AgentDoc project in this folder (what --dir means for the other commands)." },
     { name: "query", type: "string", description: "list: substring of title / id / path." },
     { name: "no-drafts", type: "boolean", description: "list: hide draft docs." },
@@ -60,14 +61,22 @@ export const docsCommand: Command = {
   async run({ io, options, positionals }) {
     const [action = "list", a, b] = positionals;
     const ro = refOpts(options);
-    // `docs list --dir x` filters by docs folder; the project folder is --project.
-    const sessionOpts = { ...options, dir: strOpt(options, "project") };
+    // `docs list --dir x` filters by docs folder; the project folder is
+    // --project — or --dir when it names a project folder (agentdoc.config.json),
+    // like every other command.
+    const dirOpt = strOpt(options, "dir");
+    const dirIsProject = !!dirOpt && !strOpt(options, "project") && isProjectDir(resolve(dirOpt));
+    if (dirOpt && !dirIsProject && action !== "list") {
+      usage(`--dir ${dirOpt} is not an AgentDoc project folder.`, "The project folder of docs commands is --project <dir> (or --dir <project folder>); a docs sub-folder filter (--dir guides) only applies to `docs list`.");
+    }
+    const listDir = dirIsProject ? undefined : dirOpt;
+    const sessionOpts = { ...options, dir: strOpt(options, "project") ?? (dirIsProject ? dirOpt : undefined) };
     switch (action) {
       case "list":
         return withSession(io, sessionOpts, {}, async ({ ctx }) => {
           const { listDocs } = await ops();
           const { summarizeDoc } = await tools();
-          const docs = listDocs(ctx, { ...ro, ...(strOpt(options, "dir") ? { dir: strOpt(options, "dir") } : {}), ...(strOpt(options, "query") ? { query: strOpt(options, "query") } : {}), ...(boolOpt(options, "no-drafts") ? { includeDrafts: false } : {}) });
+          const docs = listDocs(ctx, { ...ro, ...(listDir ? { dir: listDir } : {}), ...(strOpt(options, "query") ? { query: strOpt(options, "query") } : {}), ...(boolOpt(options, "no-drafts") ? { includeDrafts: false } : {}) });
           return { total: docs.length, docs: docs.map(summarizeDoc) };
         }, (r) => table(r.docs as Record<string, unknown>[], ["ref", "title", "permalink", "sidebarPosition"]));
       case "get": {

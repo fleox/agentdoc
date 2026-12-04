@@ -36,7 +36,7 @@ export function AuthorsPage() {
           </>
         }
       />
-      <div className="mx-auto max-w-3xl p-6">
+      <div className="mx-auto max-w-3xl p-4 sm:p-6">
         {authors.error ? (
           <OpsErrorState error={authors.error} />
         ) : !authors.data ? (

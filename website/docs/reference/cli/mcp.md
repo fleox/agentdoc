@@ -2,11 +2,10 @@
 title: agentdoc mcp
 description: Run the MCP server on stdio (JSON-RPC 2.0, protocol 2025-06-18 /
   2025-03-26 / 2024-11-05).
-sidebar_position: 30
+sidebar_position: 32
 sidebar_label: mcp
 agentdoc_generated: "cli-help: agentdoc"
 ---
-
 Run the MCP server on stdio (JSON-RPC 2.0, protocol 2025-06-18 / 2025-03-26 / 2024-11-05): tools = the AI catalog (read-only mode hides the ones that write), resources = agentdoc://config, agentdoc://sidebars, agentdoc://lint, prompts = write_page, review_docs, translate_docs. For Claude Code / Claude Desktop / Cursor.
 
 ```bash

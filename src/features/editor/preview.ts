@@ -11,6 +11,8 @@ import { buildSite } from "../../ops/publish";
 import { getProject } from "../../ops/project";
 import { bytesToBase64 } from "../../shared/git/encoding";
 import { mimeOf } from "./mime";
+import { getAssetBytes, listAssets } from "../../ops/assets";
+import type { AssetMeta } from "../../core/types";
 
 export interface DraftPatch {
   collection: CollectionName;
@@ -62,10 +64,19 @@ export function inlineAssets(html: string, files: Map<string, string | Uint8Arra
     const key = href ? findFile(files, href, baseUrl) : null;
     return key ? `<style data-href="${key}">${text(files.get(key)!)}</style>` : tag;
   });
+  // Inline scripts ignore `defer`: deferred ones move to the end of <body>
+  // so they still run once the document is parsed.
+  const deferred: string[] = [];
   out = out.replace(/<script\b([^>]*)\bsrc=["']([^"']+)["']([^>]*)><\/script>/gi, (tag, a: string, src: string, b: string) => {
     const key = findFile(files, src, baseUrl);
-    return key ? `<script${a}${b}>${text(files.get(key)!).replace(/<\/script/gi, "<\\/script")}</script>` : tag;
+    if (!key) return tag;
+    const attrs = `${a}${b}`;
+    const inline = `<script${attrs.replace(/\s+(defer|async)\b(=["'][^"']*["'])?/gi, "").trimEnd()}>${text(files.get(key)!).replace(/<\/script/gi, "<\\/script")}</script>`;
+    if (!/\b(defer|type=["']?module)/i.test(attrs)) return inline;
+    deferred.push(inline);
+    return "";
   });
+  if (deferred.length) out = /<\/body>/i.test(out) ? out.replace(/<\/body>/i, () => `${deferred.join("")}</body>`) : out + deferred.join("");
   out = out.replace(/\b(src)=["']([^"']+)["']/gi, (attr, name: string, src: string) => {
     const key = findFile(files, src, baseUrl);
     if (!key) return attr;
@@ -78,12 +89,61 @@ export function inlineAssets(html: string, files: Map<string, string | Uint8Arra
   return out.replace(/<head>/i, '<head><base target="_blank">');
 }
 
-export async function buildPreviewHtml(ctx: OpsContext, opts: { storeId: string; version?: string; locale?: string; patch?: DraftPatch; baseUrl: string }): Promise<string> {
+// Project asset served at a site path: `static/<p>`, or (copied doc-adjacent
+// assets) the only asset whose path ends with it.
+export function assetForSitePath(assets: AssetMeta[], sitePath: string): AssetMeta | undefined {
+  if (!sitePath) return undefined;
+  const exact = assets.find((a) => a.path === `static/${sitePath}` || a.path === sitePath);
+  if (exact) return exact;
+  const tail = assets.filter((a) => a.path.endsWith(`/${sitePath}`));
+  return tail.length === 1 ? tail[0] : undefined;
+}
+
+// A one-route build does not copy static files: inline the images the page
+// references straight from the project's stored assets.
+export async function inlineStoreImages(html: string, ctx: OpsContext, baseUrl: string): Promise<string> {
+  let assets: AssetMeta[];
+  try {
+    assets = listAssets(ctx);
+  } catch {
+    return html;
+  }
+  if (!assets.length) return html;
+  const refs = new Set<string>();
+  html.replace(/\b(?:src|href)=["']([^"']+)["']/gi, (_m, ref: string) => {
+    if (!/^(https?:|data:|blob:|#|mailto:)/i.test(ref) && /\.(png|jpe?g|gif|webp|svg|avif|ico)([?#].*)?$/i.test(ref)) refs.add(ref);
+    return "";
+  });
+  const urls = new Map<string, string>();
+  for (const ref of refs) {
+    const asset = assetForSitePath(assets, stripBase(ref, baseUrl));
+    if (!asset || (asset.size ?? 0) > 4_000_000) continue;
+    try {
+      const bytes = await getAssetBytes(ctx, asset.id);
+      urls.set(ref, `data:${asset.mime || mimeOf(asset.path)};base64,${bytesToBase64(bytes)}`);
+    } catch {
+      // Missing bytes: leave the reference.
+    }
+  }
+  if (!urls.size) return html;
+  return html.replace(/\b(src|href)=(["'])([^"']+)\2/gi, (attr, name: string, q: string, ref: string) => (urls.has(ref) ? `${name}=${q}${urls.get(ref)}${q}` : attr));
+}
+
+// The preview iframe is sandboxed without same-origin: localStorage throws
+// and the theme's color-mode script would bail out. Give it an in-memory
+// storage seeded with the color mode to show.
+export function withColorMode(html: string, mode: "light" | "dark"): string {
+  const shim = `<script>(function(){var m={theme:${JSON.stringify(mode)}};var s={getItem:function(k){return Object.prototype.hasOwnProperty.call(m,k)?m[k]:null},setItem:function(k,v){m[k]=String(v)},removeItem:function(k){delete m[k]},clear:function(){m={}},key:function(i){return Object.keys(m)[i]||null},get length(){return Object.keys(m).length}};try{window.localStorage.getItem("x")}catch(e){try{Object.defineProperty(window,"localStorage",{value:s,configurable:true})}catch(e2){}}})();</script>`;
+  return /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, (h) => h + shim) : shim + html;
+}
+
+export async function buildPreviewHtml(ctx: OpsContext, opts: { storeId: string; version?: string; locale?: string; patch?: DraftPatch; baseUrl: string; colorMode?: "light" | "dark" }): Promise<string> {
   const draft = await draftContext(ctx, opts.patch);
   const route = routeOf(draft, opts.storeId, opts);
   if (!route) throw new Error("No route for this page (draft or unlisted pages may be excluded from the build).");
   const build = await buildSite(draft, { only: [route], versions: opts.version ? [opts.version] : undefined, locales: opts.locale ? [opts.locale] : undefined });
   const file = htmlFileFor(build.files, route, opts.baseUrl) ?? [...build.files.keys()].find((k) => k.endsWith(".html") && k !== "404.html") ?? null;
   if (!file) throw new Error(`The build produced no HTML for ${route}.`);
-  return inlineAssets(text(build.files.get(file)!), build.files, opts.baseUrl);
+  const html = await inlineStoreImages(inlineAssets(text(build.files.get(file)!), build.files, opts.baseUrl), ctx, opts.baseUrl);
+  return opts.colorMode ? withColorMode(html, opts.colorMode) : html;
 }

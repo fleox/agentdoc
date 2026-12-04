@@ -1,8 +1,14 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { cn } from "../../shared/lib/utils";
 import { IconButton } from "./Button";
+
+function CloseButton({ onClick }: { onClick(): void }) {
+  const { t } = useTranslation();
+  return <IconButton label={t("common.close")} icon={<X />} size="sm" onClick={onClick} />;
+}
 
 // Escape closes the top-most overlay only.
 const stack: Array<() => void> = [];
@@ -67,7 +73,7 @@ export function Modal({ open, onClose, title, description, children, footer, siz
                 {title && <h2 className="text-base font-semibold text-surface-900 dark:text-white">{title}</h2>}
                 {description && <p className="mt-0.5 text-sm text-surface-500">{description}</p>}
               </div>
-              <IconButton label="Close" icon={<X />} size="sm" onClick={onClose} />
+              <CloseButton onClick={onClose} />
             </div>
           )}
           <div className="px-5 py-4">{children}</div>
@@ -111,7 +117,7 @@ export function Drawer({ open, onClose, title, children, footer, width = "md", s
             <div className="min-w-0 truncate text-sm font-semibold text-surface-900 dark:text-white">{title}</div>
             <div className="flex items-center gap-1">
               {actions}
-              <IconButton label="Close" icon={<X />} size="sm" onClick={onClose} />
+              <CloseButton onClick={onClose} />
             </div>
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>

@@ -5,7 +5,7 @@
 import { Suspense, useEffect, useState, type ReactNode } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { BookOpen, ChevronsLeft, GitBranch, Globe2, Languages, LogOut, Moon, Search, Settings, Sun } from "lucide-react";
+import { BookOpen, ChevronsLeft, GitBranch, Globe2, Languages, LogOut, Menu, Moon, Search, Settings, Sun, X } from "lucide-react";
 import { Avatar, Dropdown, IconButton, Kbd, Spinner } from "../components/ui";
 import { cn } from "../shared/lib/utils";
 import { activeLocale, LOCALE_LABELS, setActiveLocale, SUPPORTED_LOCALES } from "../i18n";
@@ -66,33 +66,47 @@ function FeatureNav({ item, collapsed }: { item: NavItem; collapsed: boolean }) 
   );
 }
 
-export function Sidebar() {
+// `mobile`: the off-canvas variant (narrow screens) — never collapsed, with
+// a close button.
+export function Sidebar({ mobile, onClose }: { mobile?: boolean; onClose?(): void } = {}) {
   const { t } = useTranslation();
   const { user } = useAuth();
   const features = useFeatures();
   const site = useSiteConfig();
-  const [collapsed, setCollapsed] = useState(readCollapsed);
+  const [collapsedPref, setCollapsed] = useState(readCollapsed);
+  const collapsed = !mobile && collapsedPref;
   useEffect(() => {
     try {
       localStorage.setItem(SIDEBAR_KEY, collapsed ? "1" : "0");
     } catch {
       // Not persisted.
     }
-  }, [collapsed]);
+  }, [collapsedPref]);
   const items = navItems(features, user.role);
   const title = site.data?.title || t("app.name");
   return (
-    <aside className={cn("flex h-full shrink-0 flex-col border-r border-surface-200 bg-surface-50 transition-[width] duration-150 dark:border-surface-800 dark:bg-surface-900", collapsed ? "w-[52px]" : "w-[224px]")}>
+    <aside
+      className={cn(
+        "h-full shrink-0 flex-col border-r border-surface-200 bg-surface-50 transition-[width] duration-150 dark:border-surface-800 dark:bg-surface-900",
+        mobile ? "flex w-[264px] max-w-[85vw]" : cn("hidden md:flex", collapsed ? "w-[52px]" : "w-[224px]"),
+      )}
+    >
       <div className={cn("flex h-12 shrink-0 items-center gap-2 px-3", collapsed && "justify-center px-0")}>
         <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-surface-900 text-white dark:bg-white dark:text-surface-900">
           <BookOpen className="h-3.5 w-3.5" />
         </span>
         {!collapsed && (
-          <span className="min-w-0 flex-1 truncate text-sm font-semibold text-surface-900 dark:text-white" data-testid="site-title">
+          <span className="min-w-0 flex-1 truncate text-sm font-semibold text-surface-900 dark:text-white" data-testid={mobile ? undefined : "site-title"}>
             {title}
           </span>
         )}
+        {mobile && <IconButton label={t("common.close")} icon={<X />} size="sm" onClick={onClose} />}
       </div>
+      {mobile && (
+        <div className="px-3 pb-1 sm:hidden">
+          <ScopeSwitchers />
+        </div>
+      )}
       <nav className="min-h-0 flex-1 overflow-y-auto px-2 pb-2" aria-label={t("nav.main")}>
         {SECTIONS.map((section) => {
           const list = items.filter((i) => (i.section ?? "content") === section);
@@ -117,7 +131,7 @@ export function Sidebar() {
           .map((i) => (
             <FeatureNav key={i.id} item={i} collapsed={collapsed} />
           ))}
-        <button
+        {!mobile && <button
           type="button"
           onClick={() => setCollapsed((c) => !c)}
           className={cn("mt-px flex h-7 w-full items-center gap-2 rounded-md px-2 text-[13px] text-surface-500 hover:bg-surface-100 dark:hover:bg-surface-800", collapsed && "justify-center px-0")}
@@ -127,7 +141,7 @@ export function Sidebar() {
             <ChevronsLeft className={cn("h-4 w-4 transition-transform", collapsed && "rotate-180")} />
           </span>
           {!collapsed && <span>{t("nav.collapse")}</span>}
-        </button>
+        </button>}
       </div>
     </aside>
   );
@@ -193,7 +207,7 @@ export function ScopeSwitchers() {
   );
 }
 
-export function TopBar() {
+export function TopBar({ onMenu }: { onMenu?(): void } = {}) {
   const { t, i18n } = useTranslation();
   const { theme, toggle } = useTheme();
   const auth = useAuth();
@@ -201,18 +215,28 @@ export function TopBar() {
   const locale = activeLocale();
   void i18n.language;
   return (
-    <header className="flex h-12 shrink-0 items-center gap-2 border-b border-surface-200 bg-white px-3 dark:border-surface-800 dark:bg-surface-950">
-      <ScopeSwitchers />
+    <header className="flex h-12 shrink-0 items-center gap-1.5 border-b border-surface-200 bg-white px-2 dark:border-surface-800 dark:bg-surface-950 sm:gap-2 sm:px-3">
+      {onMenu && (
+        <span className="md:hidden">
+          <IconButton label={t("nav.main")} icon={<Menu />} onClick={onMenu} />
+        </span>
+      )}
+      <div className="hidden sm:block">
+        <ScopeSwitchers />
+      </div>
       <button
         type="button"
         onClick={() => emitShellEvent("search.open")}
-        className="ml-1 flex h-8 w-full max-w-xs items-center gap-2 rounded-md border border-surface-200 bg-surface-50 px-2.5 text-sm text-surface-400 hover:border-surface-300 dark:border-surface-800 dark:bg-surface-900 dark:hover:border-surface-700"
+        aria-label={t("topbar.search")}
+        className="flex h-8 min-w-0 shrink items-center gap-2 rounded-md border border-surface-200 bg-surface-50 px-2.5 text-sm text-surface-400 hover:border-surface-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-500/60 dark:border-surface-800 dark:bg-surface-900 dark:hover:border-surface-700 sm:ml-1 sm:w-full sm:max-w-xs"
       >
-        <Search className="h-4 w-4" />
-        <span className="flex-1 text-left">{t("topbar.search")}</span>
-        <Kbd>⌘K</Kbd>
+        <Search className="h-4 w-4 shrink-0" />
+        <span className="hidden flex-1 text-left sm:inline">{t("topbar.search")}</span>
+        <span className="hidden sm:inline">
+          <Kbd>⌘K</Kbd>
+        </span>
       </button>
-      <div className="ml-auto flex items-center gap-1">
+      <div className="ml-auto flex shrink-0 items-center gap-0.5 sm:gap-1">
         {topBarSlots.map((C, i) => (
           <C key={i} />
         ))}
@@ -249,6 +273,8 @@ export function TopBar() {
 export function Layout({ children }: { children: ReactNode }) {
   const location = useLocation();
   const overlays = useSlot("globalOverlays");
+  const [mobileNav, setMobileNav] = useState(false);
+  useEffect(() => setMobileNav(false), [location.pathname, location.search]);
   // Cmd/Ctrl+K opens whatever the search feature registered.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -263,8 +289,16 @@ export function Layout({ children }: { children: ReactNode }) {
   return (
     <div className="flex h-screen w-full overflow-hidden bg-white text-surface-900 dark:bg-surface-950 dark:text-surface-100">
       <Sidebar />
+      {mobileNav && (
+        <div className="fixed inset-0 z-40 flex md:hidden">
+          <div className="absolute inset-0 animate-fade-in bg-black/30" aria-hidden="true" onClick={() => setMobileNav(false)} />
+          <div className="relative h-full shadow-pop">
+            <Sidebar mobile onClose={() => setMobileNav(false)} />
+          </div>
+        </div>
+      )}
       <div className="flex min-w-0 flex-1 flex-col">
-        <TopBar />
+        <TopBar onMenu={() => setMobileNav(true)} />
         <main key={location.pathname.split("/").slice(0, 2).join("/")} className="relative min-h-0 flex-1 overflow-auto">
           <Suspense fallback={<Spinner className="mx-auto mt-24" />}>{children}</Suspense>
         </main>

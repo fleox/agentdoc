@@ -8,10 +8,12 @@
 // site or a local project folder.
 import { printResult } from "../output";
 import { readVersionInfo } from "../paths";
+import { appearanceCommand } from "./appearance";
 import { assetsCommand, blogCommand, configCommand, localesCommand, pagesCommand, redirectsCommand, translateCommand, versionsCommand } from "./content";
 import { credentialsCommand } from "./credentials";
 import { deployAdminCommand } from "./deployAdmin";
 import { doctorCommand } from "./doctor";
+import { extCommand } from "./ext";
 import { categoriesCommand, docsCommand, sidebarsCommand } from "./docs";
 import { installCommand } from "./install";
 import { optionsCommand, statusCommand, versionCommand } from "./meta";
@@ -98,6 +100,9 @@ export const COMMANDS: Command[] = [
   publishCommand,
   importCommand,
   exportCommand,
+  // Customisation (appearance of the published site, extensions)
+  appearanceCommand,
+  extCommand,
   // Agents
   toolsCommand,
   mcpCommand,

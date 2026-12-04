@@ -23,8 +23,11 @@ export function SettingsPage() {
   return (
     <div className="flex h-full flex-col">
       <PageHeader icon={<Settings />} title={t("nav.settings")} />
-      <div className="flex min-h-0 flex-1">
-        <nav className="w-52 shrink-0 space-y-px overflow-y-auto border-r border-surface-200 p-2 dark:border-surface-800" aria-label={t("nav.settings")}>
+      <div className="flex min-h-0 flex-1 flex-col md:flex-row">
+        <nav
+          className="flex shrink-0 gap-1 overflow-x-auto border-b border-surface-200 p-2 dark:border-surface-800 md:block md:w-52 md:space-y-px md:overflow-y-auto md:border-b-0 md:border-r"
+          aria-label={t("nav.settings")}
+        >
           {sections.map((s) => {
             const Icon = s.icon;
             return (
@@ -32,7 +35,7 @@ export function SettingsPage() {
                 key={s.id}
                 to={paths.settings(s.id)}
                 className={({ isActive }) =>
-                  cn("flex h-8 items-center gap-2 rounded-md px-2 text-[13px]", isActive ? "bg-surface-100 font-medium text-surface-900 dark:bg-surface-800 dark:text-white" : "text-surface-600 hover:bg-surface-50 dark:text-surface-400 dark:hover:bg-surface-900")
+                  cn("flex h-8 shrink-0 items-center gap-2 whitespace-nowrap rounded-md px-2 text-[13px]", isActive ? "bg-surface-100 font-medium text-surface-900 dark:bg-surface-800 dark:text-white" : "text-surface-600 hover:bg-surface-50 dark:text-surface-400 dark:hover:bg-surface-900")
                 }
               >
                 {Icon && <Icon className="h-4 w-4" />}
@@ -42,7 +45,7 @@ export function SettingsPage() {
           })}
         </nav>
         <div className="min-w-0 flex-1 overflow-y-auto">
-          <div className="mx-auto max-w-3xl p-6">
+          <div className="mx-auto max-w-3xl p-4 sm:p-6">
             <Component />
           </div>
         </div>

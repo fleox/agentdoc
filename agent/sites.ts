@@ -138,7 +138,7 @@ function siteNotFound(alias: string, data: SitesFile): CliError {
   return new CliError(
     "site-not-found",
     `No site named "${alias}".`,
-    known.length ? `Known sites: ${known.join(", ")}.` : "No docs site registered yet — register one with `agentdoc site add`.",
+    known.length ? `Known sites: ${known.join(", ")}.` : "No docs site is registered on this computer yet: create one with `agentdoc install --plan <file>` (or register an existing one with `agentdoc site add`), or work on a local project folder with --dir <project>.",
   );
 }
 
@@ -155,7 +155,13 @@ export function resolveSite(explicit?: string): SiteRecord {
   }
   const all = Object.values(data.sites);
   if (all.length === 1) return all[0];
-  if (all.length === 0) throw siteNotFound("(none)", data);
+  if (all.length === 0) {
+    throw new CliError(
+      "site-not-found",
+      "No AgentDoc project here, and no docs site registered.",
+      "Work in a project folder (`cd <project>` or --dir <project>), create one with `agentdoc init <dir>`, import a Docusaurus site with `agentdoc import docusaurus <src> --into <dir>`, or register a site with `agentdoc install --plan …` / `agentdoc site add`.",
+    );
+  }
   if (data.default && data.sites[data.default]) return data.sites[data.default];
   throw new CliError(
     "site-required",

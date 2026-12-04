@@ -218,6 +218,11 @@ export async function openSession(alias: string | null | undefined, opts: OpenOp
     const { user, warnings } = await actingUser(store, site, opts.as);
     const log = (msg: string) => process.stderr.write(`${msg}\n`);
     const ctx = createOpsContext(store, user, { plugins, log });
+    // Enabled extensions (themes, components, modules) are loaded in this
+    // process like the admin does: their AI tools then appear in `tools
+    // list|call` and the MCP server. A no-op without enabled extensions.
+    const { syncStoreExtensions, extensionNotes } = await import("./extensions");
+    for (const note of extensionNotes(await syncStoreExtensions(store))) log(`[agentdoc] ${note}`);
     const opened = store;
     let closed = false;
     return {

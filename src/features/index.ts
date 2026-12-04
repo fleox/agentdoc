@@ -16,5 +16,6 @@ import publish from "./publish";
 import settings from "./settings";
 import search from "./search";
 import assistant from "./assistant";
+import customize from "./customize";
 
-export const FEATURES: Feature[] = [setup, docs, editor, blog, pages, assets, navigation, versions, translations, redirects, lint, publish, settings, search, assistant];
+export const FEATURES: Feature[] = [setup, docs, editor, blog, pages, assets, navigation, versions, translations, redirects, lint, publish, settings, search, assistant, customize];
