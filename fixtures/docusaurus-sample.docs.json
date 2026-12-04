@@ -1,0 +1,320 @@
+{
+  "authoring/admonitions": {
+    "id": "authoring/admonitions",
+    "title": "Admonitions",
+    "description": "A plain note.",
+    "sidebar": "docsSidebar"
+  },
+  "authoring/code-blocks": {
+    "id": "authoring/code-blocks",
+    "title": "Code blocks",
+    "description": "Titles and languages",
+    "sidebar": "docsSidebar"
+  },
+  "authoring/images": {
+    "id": "authoring/images",
+    "title": "images",
+    "description": "Dashboard preview",
+    "sidebar": "docsSidebar"
+  },
+  "authoring/jsx-components": {
+    "id": "authoring/jsx-components",
+    "title": "JSX components",
+    "description": "MDX lets a page define and use its own components: Acme blue is one.",
+    "sidebar": "docsSidebar"
+  },
+  "authoring/links": {
+    "id": "authoring/links",
+    "title": "Links",
+    "description": "Relative file links",
+    "sidebar": "docsSidebar"
+  },
+  "authoring/raw-html": {
+    "id": "authoring/raw-html",
+    "title": "Raw HTML",
+    "description": "Press Ctrl + S to save the configuration.",
+    "sidebar": "docsSidebar"
+  },
+  "authoring/tables-and-lists": {
+    "id": "authoring/tables-and-lists",
+    "title": "Tables and lists",
+    "description": "Tables",
+    "sidebar": "docsSidebar"
+  },
+  "authoring/tabs-and-details": {
+    "id": "authoring/tabs-and-details",
+    "title": "Tabs and details",
+    "description": "Tabs with the same groupId stay in sync across the page.",
+    "sidebar": "docsSidebar"
+  },
+  "community/changelog": {
+    "id": "community/changelog",
+    "title": "Changelog",
+    "description": "2.1.0",
+    "sidebar": "docsSidebar"
+  },
+  "community/code-of-conduct": {
+    "id": "community/code-of-conduct",
+    "title": "code-of-conduct",
+    "description": "Be kind, assume good intent and keep discussions on topic. Harassment of any kind is not tolerated.",
+    "sidebar": "docsSidebar"
+  },
+  "community/contributing": {
+    "id": "community/contributing",
+    "title": "Contributing",
+    "description": "Thanks for helping! Bug reports, documentation fixes and new renderers are all welcome.",
+    "sidebar": "docsSidebar"
+  },
+  "community/release-notes-v2": {
+    "id": "community/release-notes-v2",
+    "title": "Version 2 release notes",
+    "description": "This page is unlisted: it is built and reachable by its URL, but hidden from the sidebar, the sitemap and search.",
+    "sidebar": "docsSidebar"
+  },
+  "community/support": {
+    "id": "community/support",
+    "title": "Getting support",
+    "description": "There are three ways to get help, from fastest to slowest:",
+    "sidebar": "docsSidebar"
+  },
+  "faq": {
+    "id": "faq",
+    "title": "Frequently asked questions",
+    "description": "Is Acme Widgets free?",
+    "sidebar": "docsSidebar"
+  },
+  "getting-started/configuration": {
+    "id": "getting-started/configuration",
+    "title": "Configuration",
+    "description": "Every project is configured by a single widgets.config.json file at its root.",
+    "sidebar": "docsSidebar"
+  },
+  "getting-started/first-widget": {
+    "id": "getting-started/first-widget",
+    "title": "Your first widget",
+    "description": "A widget needs three things: a type, a source and a title.",
+    "sidebar": "docsSidebar"
+  },
+  "getting-started/installation": {
+    "id": "getting-started/installation",
+    "title": "Installation",
+    "description": "Install the Acme Widgets CLI and runtime on macOS, Linux or Windows.",
+    "sidebar": "docsSidebar"
+  },
+  "getting-started/next-steps": {
+    "id": "getting-started/next-steps",
+    "title": "Next steps",
+    "description": "You now have a working dashboard. Where to go from here depends on what you need.",
+    "sidebar": "docsSidebar"
+  },
+  "getting-started/quick-start": {
+    "id": "getting-started/quick-start",
+    "title": "Quick start",
+    "description": "Five minutes from an empty folder to a dashboard with one live widget.",
+    "sidebar": "docsSidebar"
+  },
+  "glossary": {
+    "id": "glossary",
+    "title": "Glossary of terms",
+    "description": "Short definitions of the words used across this documentation.",
+    "sidebar": "docsSidebar"
+  },
+  "guides/data/caching": {
+    "id": "guides/data/caching",
+    "title": "Caching strategies",
+    "description": "Caching reduces the load on your APIs when many people watch the same dashboard.",
+    "sidebar": "docsSidebar"
+  },
+  "guides/data/rest-sources": {
+    "id": "guides/data/rest-sources",
+    "title": "REST sources",
+    "description": "The rest source polls a URL and passes the JSON response to the widget.",
+    "sidebar": "docsSidebar"
+  },
+  "guides/data/websocket-sources": {
+    "id": "guides/data/websocket-sources",
+    "title": "WebSocket sources",
+    "description": "Ports the websocket source keeps a connection open and re-renders on every message.",
+    "sidebar": "docsSidebar"
+  },
+  "guides/deployment/cloud/aws": {
+    "id": "guides/deployment/cloud/aws",
+    "title": "Amazon Web Services",
+    "description": "Serve the bundle from an S3 bucket behind CloudFront.",
+    "sidebar": "docsSidebar"
+  },
+  "guides/deployment/cloud/azure": {
+    "id": "guides/deployment/cloud/azure",
+    "title": "Azure",
+    "description": "Deploy to Azure Static Web Apps.",
+    "sidebar": "docsSidebar"
+  },
+  "guides/deployment/cloud/gcp": {
+    "id": "guides/deployment/cloud/gcp",
+    "title": "Google Cloud",
+    "description": "Use a Cloud Storage bucket configured as a website.",
+    "sidebar": "docsSidebar"
+  },
+  "guides/deployment/docker": {
+    "id": "guides/deployment/docker",
+    "title": "Docker",
+    "description": "Build a static bundle, then serve it with any web server image.",
+    "sidebar": "docsSidebar"
+  },
+  "guides/deployment/kubernetes": {
+    "id": "guides/deployment/kubernetes",
+    "title": "Kubernetes",
+    "description": "Use the Docker image in a Deployment.",
+    "sidebar": "docsSidebar"
+  },
+  "guides/deployment/static-hosting": {
+    "id": "guides/deployment/static-hosting",
+    "title": "Static hosting",
+    "description": "The output of acme build is a folder of static files. Upload it to any static host.",
+    "sidebar": "docsSidebar"
+  },
+  "guides/index": {
+    "id": "guides/index",
+    "title": "Guides",
+    "description": "Task-oriented guides for everyday work with Acme Widgets.",
+    "sidebar": "docsSidebar"
+  },
+  "guides/migrating-from-v1": {
+    "id": "guides/migrating-from-v1",
+    "title": "Migrating from version 1",
+    "description": "Version 2 renames a few options and drops the XML configuration format.",
+    "sidebar": "docsSidebar"
+  },
+  "guides/troubleshooting": {
+    "id": "guides/troubleshooting",
+    "title": "Troubleshooting",
+    "description": "The page stays blank",
+    "sidebar": "docsSidebar"
+  },
+  "guides/widgets/creating-widgets": {
+    "id": "guides/widgets/creating-widgets",
+    "title": "Creating widgets",
+    "description": "Four renderers ship with the runtime: counter, chart, table and list.",
+    "sidebar": "docsSidebar"
+  },
+  "guides/widgets/styling/css-variables": {
+    "id": "guides/widgets/styling/css-variables",
+    "title": "CSS variables",
+    "description": "All variables are prefixed with --acme-.",
+    "sidebar": "docsSidebar"
+  },
+  "guides/widgets/styling/dark-mode": {
+    "id": "guides/widgets/styling/dark-mode",
+    "title": "Dark mode",
+    "description": "The auto theme follows prefers-color-scheme.",
+    "sidebar": "docsSidebar"
+  },
+  "guides/widgets/styling/README": {
+    "id": "guides/widgets/styling/README",
+    "title": "Styling",
+    "description": "Widgets are styled with plain CSS. Nothing is hard-coded: colours, spacing, radii and fonts all come from CSS custom properties.",
+    "sidebar": "docsSidebar"
+  },
+  "guides/widgets/styling/themes": {
+    "id": "guides/widgets/styling/themes",
+    "title": "Themes",
+    "description": "A theme is a stylesheet that sets variables on .acme-dashboard.",
+    "sidebar": "docsSidebar"
+  },
+  "guides/widgets/widget-lifecycle": {
+    "id": "guides/widgets/widget-lifecycle",
+    "title": "Widget lifecycle",
+    "description": "What happens between the moment a widget is declared and the moment it shows data.",
+    "sidebar": "docsSidebar"
+  },
+  "guides/widgets/widgets": {
+    "id": "guides/widgets/widgets",
+    "title": "Widgets in depth",
+    "description": "A widget is a small, self-contained view over one data source.",
+    "sidebar": "docsSidebar"
+  },
+  "intro": {
+    "id": "intro",
+    "title": "Welcome to Acme Widgets",
+    "description": "Acme Widgets is a small toolkit for building dashboard widgets. You describe a widget in a few lines of configuration, plug in a data source, and the runtime takes care of layout, theming and refreshing.",
+    "sidebar": "docsSidebar"
+  },
+  "reference/api/errors": {
+    "id": "reference/api/errors",
+    "title": "Errors",
+    "description": "Error codes raised by sources and renderers.",
+    "sidebar": "docsSidebar"
+  },
+  "reference/api/events": {
+    "id": "reference/api/events",
+    "title": "Events",
+    "description": "Widgets emit DOM events on their root element.",
+    "sidebar": "docsSidebar"
+  },
+  "reference/api/hooks/use-data-source": {
+    "id": "reference/api/hooks/use-data-source",
+    "title": "useDataSource",
+    "description": "Subscribes to a source without rendering a widget. Useful to share one source between components.",
+    "sidebar": "docsSidebar"
+  },
+  "reference/api/hooks/use-theme": {
+    "id": "reference/api/hooks/use-theme",
+    "title": "useTheme",
+    "description": "Reads and changes the active theme. Theme names are listed in Themes.",
+    "sidebar": "docsSidebar"
+  },
+  "reference/api/hooks/use-widget": {
+    "id": "reference/api/hooks/use-widget",
+    "title": "useWidget",
+    "description": "Returns the state of one widget. status is one of idle, loading, ready or failed (see the lifecycle).",
+    "sidebar": "docsSidebar"
+  },
+  "reference/api/widget": {
+    "id": "reference/api/widget",
+    "title": "The Widget class",
+    "description": "Widget is the base class of every renderer.",
+    "sidebar": "docsSidebar"
+  },
+  "reference/cli": {
+    "id": "reference/cli",
+    "title": "The acme CLI",
+    "description": "acme is the command line tool installed by @acme/widgets-cli.",
+    "sidebar": "docsSidebar"
+  },
+  "reference/config-file": {
+    "id": "reference/config-file",
+    "title": "Configuration file",
+    "description": "Top-level keys",
+    "sidebar": "docsSidebar"
+  },
+  "reference/overview": {
+    "id": "reference/overview",
+    "title": "Reference overview",
+    "description": "The reference is exhaustive and terse. It assumes you read the guides.",
+    "sidebar": "docsSidebar"
+  },
+  "tutorials/add-live-data": {
+    "id": "tutorials/add-live-data",
+    "title": "Part 2: add live data",
+    "description": "Polling every minute is fine for sign-ups but too slow for orders. Switch the first counter to a WebSocket source.",
+    "sidebar": "docsSidebar"
+  },
+  "tutorials/build-a-dashboard": {
+    "id": "tutorials/build-a-dashboard",
+    "title": "Part 1: build the dashboard",
+    "description": "Start from the blank template:",
+    "sidebar": "docsSidebar"
+  },
+  "tutorials/deploy-the-dashboard": {
+    "id": "tutorials/deploy-the-dashboard",
+    "title": "Part 3: deploy it",
+    "description": "Build and ship the container described in the Docker guide.",
+    "sidebar": "docsSidebar"
+  },
+  "tutorials/overview": {
+    "id": "tutorials/overview",
+    "title": "Tutorials overview",
+    "description": "In this three-part tutorial you build a dashboard that monitors a fictional web shop: orders per minute, error rate and the latest sign-ups.",
+    "sidebar": "docsSidebar"
+  }
+}

@@ -65,6 +65,12 @@ export interface DocPage {
   body: string;
   /** Set on translations: the source page and the sha256 of its body when translated (staleness check). */
   translatedFrom?: { locale: string; hash: string };
+  /**
+   * Imported page whose front matter YAML a fresh serialization would restyle
+   * (`tags: [a, b]`, comments…): the YAML as written, used as the base when the
+   * page is first written to the project (edits are spliced into it).
+   */
+  frontMatterRaw?: string;
   createdAt: number;
   updatedAt: number;
   updatedBy?: string;
@@ -86,6 +92,9 @@ export interface CategoryMeta {
   link?: CategoryLink | null;
   /** Unknown keys of the file, preserved on write. */
   extra?: Record<string, unknown>;
+  /** Imported category: its file name ("_category_.yml") and text as written, used for the first write. */
+  sourceFile?: string;
+  sourceText?: string;
 }
 
 export type CategoryLink =
@@ -317,7 +326,15 @@ export interface SiteConfig {
   colorMode: { defaultMode: "light" | "dark"; disableSwitch?: boolean; respectPrefersColorScheme?: boolean };
   announcementBar?: { id: string; content: string; backgroundColor?: string; textColor?: string; isCloseable?: boolean } | null;
   tableOfContents?: { minHeadingLevel: number; maxHeadingLevel: number };
-  prism?: { additionalLanguages?: string[]; theme?: string; darkTheme?: string };
+  prism?: {
+    additionalLanguages?: string[];
+    theme?: string;
+    darkTheme?: string;
+    /** Docusaurus magic comments (the first one also styles `{1,3-5}` ranges). */
+    magicComments?: { className: string; line?: string; block?: { start: string; end: string } }[];
+    /** Other `themeConfig.prism` keys, kept verbatim for export. */
+    extra?: Record<string, unknown>;
+  };
   sidebar?: { hideable?: boolean; autoCollapseCategories?: boolean };
   search?: { enabled: boolean; resultLimit?: number };
   /** AgentDoc extras for agents: llms.txt, llms-full.txt and raw .md next to every page. */

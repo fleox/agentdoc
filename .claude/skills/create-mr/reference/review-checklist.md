@@ -12,7 +12,7 @@ in [AGENTS.md](../../../../AGENTS.md).
   go through `runStaged`.
 - Docusaurus parity: doc ids, number prefixes, slugs, `index.md` / `README.md`,
   version and locale URL segments, `trailingSlash` (`src/core/routes.ts`). A
-  route change must keep the golden test on `fixtures/flexweg-docs` green.
+  route change must keep the golden tests on `fixtures/docusaurus-sample` green.
 - Round trip: unknown front matter / config keys preserved, key order kept, a
   file whose parsed content did not change is not rewritten.
 - Publishing: hash skip from `.agentdoc/publish-state.json`; deletes only files

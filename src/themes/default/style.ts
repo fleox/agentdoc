@@ -210,6 +210,8 @@ html[data-sidebar-hidden="true"] .sidebar-expand-button { display: block; }
 .markdown :not(pre) > code { font-family: var(--ad-font-mono); font-size: 0.875em; padding: 0.1rem 0.35rem; border-radius: 4px; background: var(--ad-code-inline-bg); border: 1px solid color-mix(in srgb, var(--ad-border) 60%, transparent); }
 .markdown a code { color: inherit; }
 .markdown .anchor { position: relative; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.footnotes { margin-top: 2rem; font-size: 0.9em; border-top: 1px solid var(--ad-border); }
 .hash-link { opacity: 0; padding-left: 0.4rem; color: var(--ad-primary); transition: opacity 0.15s; text-decoration: none; user-select: none; }
 .hash-link::before { content: "#"; }
 .anchor:hover .hash-link, .hash-link:focus { opacity: 1; text-decoration: none; }

@@ -55,13 +55,15 @@ export interface SanitizeOptions {
   rewriteUrl?: (url: string, attr: string, tag: string) => string;
   /** Called with the raw tag text of a capitalised (JSX) tag the registry does not handle. */
   onUnknownJsx?: (tag: string) => void;
+  /** Called for a JSX expression attribute (`style={{…}}`) that is dropped (only literals are kept). */
+  onDroppedExpression?: (tag: string, attr: string) => void;
   /** Inline component hook: returns replacement HTML for a tag, or undefined to fall through. */
   inlineComponent?: (name: string, closing: boolean, attrs: Record<string, string | true>) => string | undefined;
 }
 
 const TOKEN_RE =
-  /<!--[\s\S]*?(?:-->|$)|<(\/?)([A-Za-z][\w.:-]*)((?:\s+[^\s"'>/=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|\{[^}]*\}|[^\s"'=<>`]+))?)*)\s*(\/?)>|<|[^<]+/g;
-const ATTR_RE = /([^\s"'>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|(\{[^}]*\})|([^\s"'=<>`]+)))?/g;
+  /<!--[\s\S]*?(?:-->|$)|<(\/?)([A-Za-z][\w.:-]*)((?:\s+[^\s"'>/=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|\{(?:[^{}]|\{[^{}]*\})*\}|[^\s"'=<>`]+))?)*)\s*(\/?)>|<|[^<]+/g;
+const ATTR_RE = /([^\s"'>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|(\{(?:[^{}]|\{[^{}]*\})*\})|([^\s"'=<>`]+)))?/g;
 
 export function parseHtmlAttrs(source: string): Record<string, string | true> {
   const out: Record<string, string | true> = {};
@@ -132,6 +134,10 @@ function renderAttrs(tag: string, attrs: Record<string, string | true>, opts: Sa
   const allowed = TAG_ATTRS[tag] ?? [];
   for (const [rawKey, rawValue] of Object.entries(attrs)) {
     let key = rawKey.toLowerCase();
+    if (typeof rawValue === "string" && rawValue.startsWith("{") && !/^\{\s*(?:"[^"]*"|'[^']*'|\d+(?:\.\d+)?)\s*\}$/.test(rawValue)) {
+      opts.onDroppedExpression?.(tag, rawKey);
+      continue;
+    }
     if (key === "classname") key = "class";
     if (key === "htmlfor") continue;
     const ok = GLOBAL_ATTRS.has(key) || allowed.includes(key) || /^aria-[a-z-]+$/.test(key) || /^data-[a-z0-9-]+$/.test(key);

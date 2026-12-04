@@ -223,6 +223,13 @@ export interface FilesToSnapshotOptions {
   now?: number;
   /** Previous snapshot: unchanged documents keep their timestamps. */
   previous?: Snapshot;
+  /**
+   * Import into another store: Markdown pages keep their front matter YAML as
+   * written (`frontMatterRaw`) when re-serializing would restyle it, category
+   * files their name and text (`sourceFile`, `sourceText`), so a first write
+   * reproduces the source bytes.
+   */
+  keepSourceText?: boolean;
 }
 
 export interface FilesToSnapshotResult {
@@ -309,6 +316,7 @@ export function filesToSnapshot(files: Map<string, ProjectFileContent>, opts: Fi
             createdAt: now,
             updatedAt: now,
             ...(split.error ? { frontMatterError: split.error } : {}),
+            ...(opts.keepSourceText ? rawIfRestyled(text, split) : {}),
           };
           snapshot.docs.set(id, keepTimes("docs", doc, sameMarkdown));
           break;
@@ -323,7 +331,7 @@ export function filesToSnapshot(files: Map<string, ProjectFileContent>, opts: Fi
             if ((CATEGORY_KEYS as readonly string[]).includes(k)) known[k] = v;
             else extra[k] = v;
           }
-          snapshot.categories.set(id, { id, version: loc.version, locale, dir: loc.dir, ...known, ...(Object.keys(extra).length ? { extra } : {}) });
+          snapshot.categories.set(id, { id, version: loc.version, locale, dir: loc.dir, ...known, ...(Object.keys(extra).length ? { extra } : {}), ...(opts.keepSourceText ? { sourceFile: loc.file, sourceText: text } : {}) });
           if (loc.file !== "_category_.json") index.categoryFiles.set(id, loc.file);
           break;
         }
@@ -352,6 +360,7 @@ export function filesToSnapshot(files: Map<string, ProjectFileContent>, opts: Fi
             createdAt: now,
             updatedAt: now,
             ...(split.error ? { frontMatterError: split.error } : {}),
+            ...(opts.keepSourceText ? rawIfRestyled(text, split) : {}),
           };
           const collection = loc.kind === "blog" ? "blog" : "pages";
           snapshot[collection].set(id, keepTimes(collection, doc, sameMarkdown));
@@ -450,6 +459,16 @@ function parseMeta(name: string, text: string, snapshot: Snapshot, warnings: str
 
 // ─── Snapshot → files ───────────────────────────────────────────────────
 
+/**
+ * `{ frontMatterRaw }` (the YAML as written) when a fresh serialization of the
+ * front matter would restyle it (`tags: [a, b]`, quotes, comments): an
+ * imported page written to a new project keeps its source bytes.
+ */
+function rawIfRestyled(text: string, split: ReturnType<typeof splitFrontMatter>): { frontMatterRaw?: string } {
+  if (split.error || split.raw === null || joinFrontMatter(split.frontMatter, split.body) === text) return {};
+  return { frontMatterRaw: split.raw };
+}
+
 function markdownText(path: string, doc: StoredDoc, index: LayoutIndex): string {
   const fm = (doc.frontMatter ?? {}) as Record<string, unknown>;
   const body = typeof doc.body === "string" ? doc.body : "";
@@ -459,6 +478,8 @@ function markdownText(path: string, doc: StoredDoc, index: LayoutIndex): string 
     if (deepEqual(split.frontMatter, fm) && split.body === body) return original;
     return joinFrontMatter(fm, body, { original: split.error ? null : split.raw });
   }
+  // A page imported from another project keeps its YAML as written (flow lists…).
+  if (typeof doc.frontMatterRaw === "string") return joinFrontMatter(fm, body, { original: doc.frontMatterRaw });
   return joinFrontMatter(fm, body);
 }
 
@@ -493,14 +514,14 @@ export function snapshotToFiles(snapshot: Snapshot, index: LayoutIndex = emptyLa
 
   // Categories
   for (const cat of snapshot.categories.values()) {
-    const fileName = index.categoryFiles.get(cat.id) ?? "_category_.json";
+    const fileName = index.categoryFiles.get(cat.id) ?? (typeof cat.sourceFile === "string" && /^_category_\.(json|ya?ml)$/.test(cat.sourceFile) ? cat.sourceFile : "_category_.json");
     const folder = docsFolder(String(cat.version), String(cat.locale), defaultLocale);
     const path = `${folder}/${cat.dir ? `${cat.dir}/` : ""}${fileName}`;
     // Keys in the document's own order (= the original file's order).
     const value: Record<string, unknown> = {};
     for (const k of Object.keys(cat)) if ((CATEGORY_KEYS as readonly string[]).includes(k) && cat[k] !== undefined) value[k] = cat[k];
     Object.assign(value, (cat.extra as Record<string, unknown> | undefined) ?? {});
-    const original = index.texts.get(path);
+    const original = index.texts.get(path) ?? (typeof cat.sourceText === "string" ? cat.sourceText : undefined);
     put(path, fileName.endsWith(".json") ? jsonText(value, original) : yamlText(value, original));
   }
 

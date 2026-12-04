@@ -1,0 +1,11 @@
+{
+  "label": "Getting started",
+  "position": 2,
+  "collapsed": true,
+  "link": {
+    "type": "generated-index",
+    "title": "Get started with Acme Widgets",
+    "description": "Install the toolkit, run the quick start and render your first widget — in about ten minutes.",
+    "slug": "/getting-started"
+  }
+}

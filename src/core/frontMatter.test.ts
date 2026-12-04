@@ -55,7 +55,7 @@ describe("serializeFrontMatter", () => {
     expect(updateMarkdownSource(src, { title: "B" }, "Body")).toBe("---\ntitle: B\n---\nBody");
   });
 
-  it("round-trips every pilot doc byte for byte", () => {
+  it("round-trips every sample doc byte for byte", () => {
     let n = 0;
     for (const [path, content] of readFixtureFiles()) {
       if (!/\.mdx?$/.test(path) || typeof content !== "string") continue;
@@ -64,7 +64,7 @@ describe("serializeFrontMatter", () => {
       expect(joinFrontMatter(s.frontMatter, s.body, { original: s.raw }), path).toBe(content);
       n++;
     }
-    expect(n).toBeGreaterThan(100);
+    expect(n).toBe(54);
   });
 });
 

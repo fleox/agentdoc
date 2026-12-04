@@ -5,7 +5,7 @@
 import { serializeFrontMatter, validateBlogFrontMatter, validateDocFrontMatter } from "../core/frontMatter";
 import { modelRouteSet, resolveDocLink } from "../core/links";
 import { extractLinks, fencedLines, isImageLink, splitHref } from "../core/markdownScan";
-import { scanUnsupportedMdx } from "../core/mdx";
+import { isMdxParsed, scanUnsupportedMdx } from "../core/mdx";
 import type { ProjectModel, ResolvedDoc } from "../core/project";
 import { blogFolder, pagesFolder, relativePath, splitDocPath } from "../core/routes";
 import type { LintIssue, LintSeverity, SiteConfig } from "../core/types";
@@ -103,7 +103,7 @@ function lintDocContent(c: Ctx, model: ProjectModel, doc: ResolvedDoc): void {
     }
   }
 
-  for (const m of scanUnsupportedMdx(body)) add(c, { rule: "unsupported-mdx", severity: "warning", message: m.message, file, line: m.line + offset, docId: doc.storeId });
+  for (const m of scanUnsupportedMdx(body, { expressions: isMdxParsed(file, (c.site.extra?.markdown as { format?: unknown } | undefined)?.format) })) add(c, { rule: "unsupported-mdx", severity: "warning", message: m.message, file, line: m.line + offset, docId: doc.storeId });
 
   const guide = c.site.styleGuide;
   if (guide?.staleAfterDays && guide.staleAfterDays > 0) {
@@ -213,7 +213,7 @@ export function lintProject(ctx: OpsContext, opts: LintOptions = {}): LintReport
       for (const ref of referencedAssetPaths(item.body ?? "", file, site.baseUrl)) {
         if (!c.assetPaths.has(ref.path)) add(c, { rule: "missing-image", severity: "error", message: `File not found: ${ref.path}.`, file, line: ref.line + offset, docId: item.id });
       }
-      for (const m of scanUnsupportedMdx(item.body ?? "")) add(c, { rule: "unsupported-mdx", severity: "warning", message: m.message, file, line: m.line + offset, docId: item.id });
+      for (const m of scanUnsupportedMdx(item.body ?? "", { expressions: isMdxParsed(file, (c.site.extra?.markdown as { format?: unknown } | undefined)?.format) })) add(c, { rule: "unsupported-mdx", severity: "warning", message: m.message, file, line: m.line + offset, docId: item.id });
     }
   };
   if (!opts.version || opts.version === "current" || opts.all) {

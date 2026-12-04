@@ -124,7 +124,7 @@ Pick the checks from the changed paths:
 | `src/features/**`, `src/app/**` | also `npx vitest run src/app/App.test.tsx` (whole-shell smoke test) and `src/i18n/parity.test.ts` when i18n bundles changed |
 | `agent/`, `plugin/skills/`, `changelog.json`, `package.json` | `npm run build`, then `npm run check:skills` and `npx vitest run agent/bundle.test.ts` (nothing to commit: `dist/` is git-ignored) |
 | `plugin/skills/`, `hermes/python/` | `npm run hermes:build`, then `npm run check:hermes` — commit the regenerated `hermes/skills/` (never edit it by hand) |
-| `src/ops/`, `src/core/`, `src/data/docsFs/` | `npx vitest run src/ops src/core src/data` (+ the golden routes test on `fixtures/flexweg-docs`) |
+| `src/ops/`, `src/core/`, `src/data/docsFs/` | `npx vitest run src/ops src/core src/data` (+ the golden tests on `fixtures/docusaurus-sample`) |
 | `src/publish/`, `src/themes/` | `npx vitest run src/publish src/themes`, then `node dist/agent/agentdoc.mjs build --dir website --out /tmp/agentdoc-site` and look at a few pages |
 | `src/ai/tools.ts`, `agent/mcp/` | `npx vitest run src/ai agent/mcp`; update `website/docs/reference/ai-tools.md` |
 | `agent/commands/` | regenerate `website/docs/reference/cli/` (`reference from-cli-help`, see `agent-cli-internals`) |

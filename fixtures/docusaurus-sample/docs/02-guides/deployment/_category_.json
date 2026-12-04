@@ -1,0 +1,8 @@
+{
+  "label": "Deployment",
+  "position": 2,
+  "link": {
+    "type": "generated-index",
+    "description": "Ship your dashboard: containers, clusters, static hosts and the major clouds."
+  }
+}

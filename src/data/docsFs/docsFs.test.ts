@@ -77,7 +77,7 @@ describe("layout", () => {
 });
 
 describe("docs-fs store over a connector", () => {
-  it("loads the pilot, writes nothing back, and an edit changes exactly one file in one batch", async () => {
+  it("loads the sample, writes nothing back, and an edit changes exactly one file in one batch", async () => {
     const fixture = readFixtureFiles();
     const connector = connectorWith(fixture, "site/");
     const original = snapshotOfConnector(connector);
@@ -95,9 +95,11 @@ describe("docs-fs store over a connector", () => {
     const store = createDocsFsStoreFromConnector({ connector, root: "site" });
     await store.ready();
     const docs = store.list("docs");
-    expect(docs.length).toBe(130);
-    expect(store.list("categories").length).toBe(26);
-    expect(store.list("assets").map((a) => a.path)).toEqual(["static/README.txt"]);
+    expect(docs.length).toBe(54);
+    expect(store.list("categories").length).toBe(11);
+    expect(store.list("assets").map((a) => a.path).sort()).toEqual(["docs/01-getting-started/img/first-widget.png", "static/img/dashboard-preview.png", "static/img/favicon.svg", "static/img/logo.svg", "static/img/widget-anatomy.svg"]);
+    // The YAML category file is read too.
+    expect(store.get("categories", "current:en:02-guides")).toMatchObject({ label: "Guides", position: 3, collapsed: true });
     // No-op write: nothing sent.
     await store.write([{ op: "set", collection: "docs", doc: store.get("docs", "current:en:intro.md")! }]);
     expect(batches).toBe(0);
@@ -108,17 +110,17 @@ describe("docs-fs store over a connector", () => {
     expect(batches).toBe(1);
     expect(puts).toEqual(["site/docs/intro.md"]);
     const text = readMemoryText(connector, "site/docs/intro.md")!;
-    expect(text.startsWith("---\nid: intro\ntitle: Welcome to Flexweg documentation\nsidebar_label: Home\nsidebar_position: 1\nslug: /\n---\n")).toBe(true);
+    expect(text.startsWith("---\nid: intro\ntitle: Welcome to Acme Widgets\nsidebar_label: Home\nsidebar_position: 1\nslug: /\nkeywords: [widgets, dashboards, acme]\n---\n")).toBe(true);
     const changed = [...snapshotOfConnector(connector)].filter(([p, t]) => original.get(p) !== t).map(([p]) => p);
     expect(changed).toEqual(["site/docs/intro.md"]);
     // Delete + create in one batch.
     puts = [];
     await store.write([
-      { op: "delete", collection: "docs", id: "current:en:firebase-setup.md" },
+      { op: "delete", collection: "docs", id: "current:en:glossary.md" },
       { op: "set", collection: "docs", doc: { id: "current:en:new.md", version: "current", locale: "en", path: "new.md", format: "md", frontMatter: { title: "New" }, body: "Hi\n", createdAt: 1, updatedAt: 1 } },
     ]);
     expect(batches).toBe(2);
-    expect(connector.files.has("site/docs/firebase-setup.md")).toBe(false);
+    expect(connector.files.has("site/docs/glossary.md")).toBe(false);
     expect(readMemoryText(connector, "site/docs/new.md")).toBe("---\ntitle: New\n---\nHi\n");
     store.close?.();
   });

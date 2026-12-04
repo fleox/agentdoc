@@ -530,8 +530,20 @@ export function configToSite(raw: Record<string, unknown>, base: SiteConfig): Im
         ...(prismThemeName(pr.theme) ? { theme: prismThemeName(pr.theme) } : {}),
         ...(prismThemeName(pr.darkTheme) ? { darkTheme: prismThemeName(pr.darkTheme) } : {}),
       };
-      const rest = Object.keys(pr).filter((k) => !["additionalLanguages", "theme", "darkTheme"].includes(k));
-      if (rest.length) unmodeled.push(...rest.map((k) => `themeConfig.prism.${k}`));
+      if (Array.isArray(pr.magicComments)) {
+        const mc = pr.magicComments.filter((c): c is Record<string, unknown> => isObj(c) && typeof c.className === "string");
+        site.prism.magicComments = mc.map((c) => ({
+          className: c.className as string,
+          ...(typeof c.line === "string" ? { line: c.line } : {}),
+          ...(isObj(c.block) && typeof c.block.start === "string" && typeof c.block.end === "string" ? { block: { start: c.block.start, end: c.block.end } } : {}),
+        }));
+      }
+      // Other prism keys (defaultLanguage…) are kept verbatim for the export.
+      const rest = Object.keys(pr).filter((k) => !["additionalLanguages", "theme", "darkTheme", "magicComments"].includes(k));
+      if (rest.length) {
+        site.prism.extra = Object.fromEntries(rest.map((k) => [k, pr[k]]));
+        unmodeled.push(...rest.map((k) => `themeConfig.prism.${k}`));
+      }
     }
     if (isObj(t.docs)) {
       const sb = isObj(t.docs.sidebar) ? t.docs.sidebar : {};
@@ -645,6 +657,8 @@ export function generateDocusaurusConfig(site: SiteConfig, opts: { versions?: Ve
           theme: site.prism.theme ? { $expression: `prismThemes.${site.prism.theme}` } : undefined,
           darkTheme: site.prism.darkTheme ? { $expression: `prismThemes.${site.prism.darkTheme}` } : undefined,
           additionalLanguages: site.prism.additionalLanguages,
+          magicComments: site.prism.magicComments,
+          ...(site.prism.extra ?? {}),
         })
       : undefined,
     docs: site.sidebar || Object.keys(themeDocsExtra).length ? clean({ sidebar: site.sidebar, ...themeDocsExtra }) : undefined,

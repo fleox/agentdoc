@@ -1,0 +1,1641 @@
+{
+  "docs": {
+    "authoring/admonitions": {
+      "permalink": "/authoring/admonitions",
+      "sidebarPosition": 1,
+      "unlisted": false,
+      "tags": [
+        {
+          "label": "authoring",
+          "permalink": "/tags/authoring"
+        }
+      ],
+      "previous": {
+        "title": "Authoring cheatsheet",
+        "permalink": "/authoring"
+      },
+      "next": {
+        "title": "Code blocks",
+        "permalink": "/authoring/code-blocks"
+      },
+      "headings": [
+        [
+          2,
+          "with-titles"
+        ],
+        [
+          2,
+          "nested"
+        ],
+        [
+          2,
+          "with-code-and-lists"
+        ]
+      ],
+      "toc": [
+        "with-titles",
+        "nested",
+        "with-code-and-lists"
+      ]
+    },
+    "authoring/code-blocks": {
+      "permalink": "/authoring/code-blocks",
+      "sidebarPosition": 2,
+      "unlisted": false,
+      "tags": [],
+      "previous": {
+        "title": "Admonitions",
+        "permalink": "/authoring/admonitions"
+      },
+      "next": {
+        "title": "Tables and lists",
+        "permalink": "/authoring/tables-and-lists"
+      },
+      "headings": [
+        [
+          2,
+          "titles-and-languages"
+        ],
+        [
+          3,
+          "with-a-title"
+        ],
+        [
+          3,
+          "without-a-language"
+        ],
+        [
+          2,
+          "highlighting"
+        ],
+        [
+          3,
+          "line-ranges"
+        ],
+        [
+          3,
+          "magic-comments"
+        ],
+        [
+          3,
+          "line-numbers"
+        ],
+        [
+          2,
+          "long-fences"
+        ],
+        [
+          2,
+          "inline-code"
+        ]
+      ],
+      "toc": [
+        "with-a-title",
+        "without-a-language",
+        "line-ranges",
+        "magic-comments",
+        "line-numbers"
+      ]
+    },
+    "authoring/images": {
+      "permalink": "/authoring/images",
+      "sidebarPosition": 4,
+      "unlisted": false,
+      "tags": [],
+      "previous": {
+        "title": "Tables and lists",
+        "permalink": "/authoring/tables-and-lists"
+      },
+      "next": {
+        "title": "Tabs and details",
+        "permalink": "/authoring/tabs-and-details"
+      },
+      "headings": [
+        [
+          2,
+          "from-the-static-folder"
+        ],
+        [
+          2,
+          "next-to-the-document"
+        ],
+        [
+          2,
+          "with-a-title"
+        ],
+        [
+          2,
+          "as-a-link"
+        ]
+      ],
+      "toc": [
+        "from-the-static-folder",
+        "next-to-the-document",
+        "with-a-title",
+        "as-a-link"
+      ]
+    },
+    "authoring/jsx-components": {
+      "permalink": "/authoring/jsx-components",
+      "sidebarPosition": 7,
+      "unlisted": false,
+      "tags": [],
+      "previous": {
+        "title": "Raw HTML",
+        "permalink": "/authoring/raw-html"
+      },
+      "next": {
+        "title": "Links",
+        "permalink": "/authoring/links"
+      },
+      "headings": [
+        [
+          2,
+          "expressions"
+        ],
+        [
+          2,
+          "block-component"
+        ]
+      ],
+      "toc": [
+        "expressions",
+        "block-component"
+      ]
+    },
+    "authoring/links": {
+      "permalink": "/authoring/links",
+      "sidebarPosition": 8,
+      "unlisted": false,
+      "tags": [],
+      "previous": {
+        "title": "JSX components",
+        "permalink": "/authoring/jsx-components"
+      },
+      "next": {
+        "title": "FAQ",
+        "permalink": "/faq"
+      },
+      "headings": [
+        [
+          2,
+          "relative-file-links"
+        ],
+        [
+          2,
+          "url-links"
+        ],
+        [
+          2,
+          "inline-code-in-links"
+        ],
+        [
+          2,
+          "reference-style-links"
+        ]
+      ],
+      "toc": [
+        "relative-file-links",
+        "url-links",
+        "inline-code-in-links",
+        "reference-style-links"
+      ]
+    },
+    "authoring/raw-html": {
+      "permalink": "/authoring/raw-html",
+      "sidebarPosition": 6,
+      "unlisted": false,
+      "tags": [],
+      "previous": {
+        "title": "Tabs and details",
+        "permalink": "/authoring/tabs-and-details"
+      },
+      "next": {
+        "title": "JSX components",
+        "permalink": "/authoring/jsx-components"
+      },
+      "headings": [
+        [
+          2,
+          "line-breaks"
+        ],
+        [
+          2,
+          "inline-styles"
+        ]
+      ],
+      "toc": [
+        "line-breaks",
+        "inline-styles"
+      ]
+    },
+    "authoring/tables-and-lists": {
+      "permalink": "/authoring/tables-and-lists",
+      "sidebarPosition": 3,
+      "unlisted": false,
+      "tags": [],
+      "previous": {
+        "title": "Code blocks",
+        "permalink": "/authoring/code-blocks"
+      },
+      "next": {
+        "title": "images",
+        "permalink": "/authoring/images"
+      },
+      "headings": [
+        [
+          2,
+          "tables"
+        ],
+        [
+          2,
+          "lists"
+        ],
+        [
+          2,
+          "task-lists"
+        ],
+        [
+          2,
+          "footnotes"
+        ],
+        [
+          2,
+          "quotes"
+        ],
+        [
+          2,
+          "footnote-label"
+        ]
+      ],
+      "toc": [
+        "tables",
+        "lists",
+        "task-lists",
+        "footnotes",
+        "quotes"
+      ]
+    },
+    "authoring/tabs-and-details": {
+      "permalink": "/authoring/tabs-and-details",
+      "sidebarPosition": 5,
+      "unlisted": false,
+      "tags": [],
+      "previous": {
+        "title": "images",
+        "permalink": "/authoring/images"
+      },
+      "next": {
+        "title": "Raw HTML",
+        "permalink": "/authoring/raw-html"
+      },
+      "headings": [
+        [
+          2,
+          "synced-tabs"
+        ],
+        [
+          2,
+          "tabs-with-code"
+        ],
+        [
+          2,
+          "details"
+        ]
+      ],
+      "toc": [
+        "synced-tabs",
+        "tabs-with-code",
+        "details"
+      ]
+    },
+    "community/changelog": {
+      "permalink": "/community/changelog",
+      "sidebarPosition": 2.5,
+      "unlisted": false,
+      "tags": [
+        {
+          "label": "releases",
+          "permalink": "/tags/releases"
+        }
+      ],
+      "previous": {
+        "title": "Contributing",
+        "permalink": "/community/contributing"
+      },
+      "next": {
+        "title": "code-of-conduct",
+        "permalink": "/community/code-of-conduct"
+      },
+      "headings": [
+        [
+          2,
+          "210"
+        ],
+        [
+          2,
+          "200"
+        ],
+        [
+          2,
+          "142"
+        ]
+      ],
+      "toc": [
+        "210",
+        "200",
+        "142"
+      ]
+    },
+    "community/code-of-conduct": {
+      "permalink": "/community/code-of-conduct",
+      "sidebarPosition": 3,
+      "unlisted": false,
+      "tags": [],
+      "previous": {
+        "title": "Changelog",
+        "permalink": "/community/changelog"
+      },
+      "next": {
+        "title": "Getting support",
+        "permalink": "/support"
+      },
+      "headings": [
+        [
+          2,
+          "enforcement"
+        ]
+      ],
+      "toc": [
+        "enforcement"
+      ]
+    },
+    "community/contributing": {
+      "permalink": "/community/contributing",
+      "sidebarPosition": 1,
+      "unlisted": false,
+      "tags": [
+        {
+          "label": "community",
+          "permalink": "/tags/community"
+        },
+        {
+          "label": "contributing",
+          "permalink": "/tags/contributing"
+        }
+      ],
+      "previous": {
+        "title": "useWidget",
+        "permalink": "/reference/api/hooks/use-widget"
+      },
+      "next": {
+        "title": "Changelog",
+        "permalink": "/community/changelog"
+      },
+      "headings": [
+        [
+          2,
+          "reporting-a-bug"
+        ],
+        [
+          2,
+          "proposing-a-change"
+        ]
+      ],
+      "toc": [
+        "reporting-a-bug",
+        "proposing-a-change"
+      ]
+    },
+    "community/release-notes-v2": {
+      "permalink": "/community/release-notes-v2",
+      "sidebarPosition": 6,
+      "unlisted": true,
+      "tags": [],
+      "headings": [],
+      "toc": []
+    },
+    "community/support": {
+      "permalink": "/support",
+      "sidebarPosition": 4,
+      "unlisted": false,
+      "tags": [
+        {
+          "label": "community",
+          "permalink": "/tags/community"
+        }
+      ],
+      "previous": {
+        "title": "code-of-conduct",
+        "permalink": "/community/code-of-conduct"
+      },
+      "next": {
+        "title": "Authoring cheatsheet",
+        "permalink": "/authoring"
+      },
+      "headings": [],
+      "toc": []
+    },
+    "faq": {
+      "permalink": "/faq",
+      "sidebarPosition": 8,
+      "unlisted": false,
+      "tags": [
+        {
+          "label": "faq",
+          "permalink": "/tags/faq"
+        }
+      ],
+      "previous": {
+        "title": "Links",
+        "permalink": "/authoring/links"
+      },
+      "next": {
+        "title": "Glossary",
+        "permalink": "/glossary"
+      },
+      "headings": [
+        [
+          2,
+          "can-i-nest-admonitions"
+        ],
+        [
+          2,
+          "where-are-the-release-notes"
+        ]
+      ],
+      "toc": [
+        "can-i-nest-admonitions",
+        "where-are-the-release-notes"
+      ]
+    },
+    "getting-started/configuration": {
+      "permalink": "/getting-started/configuration",
+      "sidebarPosition": 3,
+      "unlisted": false,
+      "tags": [],
+      "previous": {
+        "title": "Quick start (5 min)",
+        "permalink": "/getting-started/quick-start"
+      },
+      "next": {
+        "title": "Your first widget",
+        "permalink": "/getting-started/first-widget"
+      },
+      "headings": [
+        [
+          2,
+          "minimal"
+        ],
+        [
+          2,
+          "options"
+        ],
+        [
+          3,
+          "layout-options"
+        ],
+        [
+          4,
+          "responsive-breakpoints"
+        ],
+        [
+          3,
+          "data-options"
+        ],
+        [
+          2,
+          "env-vars"
+        ],
+        [
+          2,
+          "options-1"
+        ],
+        [
+          2,
+          "validation"
+        ]
+      ],
+      "toc": [
+        "minimal",
+        "options",
+        "layout-options",
+        "data-options",
+        "env-vars",
+        "options-1",
+        "validation"
+      ]
+    },
+    "getting-started/first-widget": {
+      "permalink": "/getting-started/first-widget",
+      "sidebarPosition": 4,
+      "unlisted": false,
+      "tags": [],
+      "previous": {
+        "title": "Configuration",
+        "permalink": "/getting-started/configuration"
+      },
+      "next": {
+        "title": "Next steps",
+        "permalink": "/getting-started/next-steps"
+      },
+      "headings": [
+        [
+          2,
+          "declare-the-widget"
+        ],
+        [
+          2,
+          "check-the-result"
+        ]
+      ],
+      "toc": [
+        "declare-the-widget",
+        "check-the-result"
+      ]
+    },
+    "getting-started/installation": {
+      "permalink": "/getting-started/installation",
+      "sidebarPosition": 1,
+      "unlisted": false,
+      "tags": [
+        {
+          "label": "setup",
+          "permalink": "/tags/setup"
+        }
+      ],
+      "previous": {
+        "title": "Getting started",
+        "permalink": "/getting-started"
+      },
+      "next": {
+        "title": "Quick start (5 min)",
+        "permalink": "/getting-started/quick-start"
+      },
+      "headings": [
+        [
+          2,
+          "install-the-cli"
+        ],
+        [
+          2,
+          "install-the-runtime"
+        ],
+        [
+          2,
+          "verify-the-installation"
+        ]
+      ],
+      "toc": [
+        "install-the-cli",
+        "install-the-runtime",
+        "verify-the-installation"
+      ]
+    },
+    "getting-started/next-steps": {
+      "permalink": "/getting-started/next-steps",
+      "sidebarPosition": 10,
+      "unlisted": false,
+      "tags": [],
+      "previous": {
+        "title": "Your first widget",
+        "permalink": "/getting-started/first-widget"
+      },
+      "next": {
+        "title": "Widgets overview",
+        "permalink": "/guides/widgets/"
+      },
+      "headings": [
+        [
+          2,
+          "learn-the-concepts"
+        ],
+        [
+          2,
+          "ship-it"
+        ],
+        [
+          2,
+          "build-something-real"
+        ]
+      ],
+      "toc": [
+        "learn-the-concepts",
+        "ship-it",
+        "build-something-real"
+      ]
+    },
+    "getting-started/quick-start": {
+      "permalink": "/getting-started/quick-start",
+      "sidebarPosition": 2,
+      "unlisted": false,
+      "tags": [
+        {
+          "label": "setup",
+          "permalink": "/tags/setup"
+        },
+        {
+          "label": "tutorial",
+          "permalink": "/tags/tutorial"
+        }
+      ],
+      "previous": {
+        "title": "Installation",
+        "permalink": "/getting-started/installation"
+      },
+      "next": {
+        "title": "Configuration",
+        "permalink": "/getting-started/configuration"
+      },
+      "headings": [
+        [
+          2,
+          "1-create-a-project"
+        ],
+        [
+          2,
+          "2-pick-a-template"
+        ],
+        [
+          2,
+          "3-start-the-dev-server"
+        ],
+        [
+          2,
+          "whats-next"
+        ]
+      ],
+      "toc": [
+        "1-create-a-project",
+        "2-pick-a-template",
+        "3-start-the-dev-server",
+        "whats-next"
+      ]
+    },
+    "glossary": {
+      "permalink": "/glossary",
+      "sidebarPosition": 9,
+      "unlisted": false,
+      "tags": [],
+      "previous": {
+        "title": "FAQ",
+        "permalink": "/faq"
+      },
+      "headings": [],
+      "toc": []
+    },
+    "guides/data/caching": {
+      "permalink": "/guides/data/cache-strategies",
+      "sidebarPosition": 3,
+      "unlisted": false,
+      "tags": [],
+      "previous": {
+        "title": "WebSocket sources",
+        "permalink": "/guides/data/websocket-sources"
+      },
+      "next": {
+        "title": "Migrating from version 1",
+        "permalink": "/migration"
+      },
+      "headings": [
+        [
+          2,
+          "in-memory-cache"
+        ],
+        [
+          2,
+          "shared-cache"
+        ]
+      ],
+      "toc": [
+        "in-memory-cache",
+        "shared-cache"
+      ]
+    },
+    "guides/data/rest-sources": {
+      "permalink": "/guides/data/rest-sources",
+      "sidebarPosition": 1,
+      "unlisted": false,
+      "tags": [],
+      "previous": {
+        "title": "Google Cloud",
+        "permalink": "/guides/deployment/cloud/gcp"
+      },
+      "next": {
+        "title": "WebSocket sources",
+        "permalink": "/guides/data/websocket-sources"
+      },
+      "headings": [
+        [
+          2,
+          "selecting-a-field"
+        ],
+        [
+          2,
+          "authentication"
+        ]
+      ],
+      "toc": [
+        "selecting-a-field",
+        "authentication"
+      ]
+    },
+    "guides/data/websocket-sources": {
+      "permalink": "/guides/data/websocket-sources",
+      "sidebarPosition": 2,
+      "unlisted": false,
+      "tags": [],
+      "previous": {
+        "title": "REST sources",
+        "permalink": "/guides/data/rest-sources"
+      },
+      "next": {
+        "title": "Caching strategies",
+        "permalink": "/guides/data/cache-strategies"
+      },
+      "headings": [
+        [
+          2,
+          "reconnection"
+        ]
+      ],
+      "toc": [
+        "reconnection"
+      ]
+    },
+    "guides/deployment/cloud/aws": {
+      "permalink": "/guides/deployment/cloud/aws",
+      "unlisted": false,
+      "tags": [],
+      "previous": {
+        "title": "Static hosts",
+        "permalink": "/guides/deployment/static-hosting"
+      },
+      "next": {
+        "title": "Azure",
+        "permalink": "/guides/deployment/cloud/azure"
+      },
+      "headings": [],
+      "toc": []
+    },
+    "guides/deployment/cloud/azure": {
+      "permalink": "/guides/deployment/cloud/azure",
+      "unlisted": false,
+      "tags": [],
+      "previous": {
+        "title": "Amazon Web Services",
+        "permalink": "/guides/deployment/cloud/aws"
+      },
+      "next": {
+        "title": "Google Cloud",
+        "permalink": "/guides/deployment/cloud/gcp"
+      },
+      "headings": [],
+      "toc": []
+    },
+    "guides/deployment/cloud/gcp": {
+      "permalink": "/guides/deployment/cloud/gcp",
+      "unlisted": false,
+      "tags": [],
+      "previous": {
+        "title": "Azure",
+        "permalink": "/guides/deployment/cloud/azure"
+      },
+      "next": {
+        "title": "REST sources",
+        "permalink": "/guides/data/rest-sources"
+      },
+      "headings": [],
+      "toc": []
+    },
+    "guides/deployment/docker": {
+      "permalink": "/guides/deployment/docker",
+      "sidebarPosition": 1,
+      "unlisted": false,
+      "tags": [
+        {
+          "label": "deployment",
+          "permalink": "/tags/deployment"
+        }
+      ],
+      "previous": {
+        "title": "Deployment",
+        "permalink": "/category/deployment"
+      },
+      "next": {
+        "title": "Kubernetes",
+        "permalink": "/guides/deployment/kubernetes"
+      },
+      "headings": [],
+      "toc": []
+    },
+    "guides/deployment/kubernetes": {
+      "permalink": "/guides/deployment/kubernetes",
+      "sidebarPosition": 2,
+      "unlisted": false,
+      "tags": [],
+      "previous": {
+        "title": "Docker",
+        "permalink": "/guides/deployment/docker"
+      },
+      "next": {
+        "title": "Static hosts",
+        "permalink": "/guides/deployment/static-hosting"
+      },
+      "headings": [],
+      "toc": []
+    },
+    "guides/deployment/static-hosting": {
+      "permalink": "/guides/deployment/static-hosting",
+      "sidebarPosition": 3,
+      "unlisted": false,
+      "tags": [],
+      "previous": {
+        "title": "Kubernetes",
+        "permalink": "/guides/deployment/kubernetes"
+      },
+      "next": {
+        "title": "Amazon Web Services",
+        "permalink": "/guides/deployment/cloud/aws"
+      },
+      "headings": [],
+      "toc": []
+    },
+    "guides/index": {
+      "permalink": "/guides/",
+      "unlisted": false,
+      "tags": [],
+      "previous": {
+        "title": "Next steps",
+        "permalink": "/getting-started/next-steps"
+      },
+      "next": {
+        "title": "Widgets overview",
+        "permalink": "/guides/widgets/"
+      },
+      "headings": [],
+      "toc": []
+    },
+    "guides/migrating-from-v1": {
+      "permalink": "/migration",
+      "sidebarPosition": 4,
+      "unlisted": false,
+      "tags": [
+        {
+          "label": "upgrade",
+          "permalink": "/tags/upgrade"
+        }
+      ],
+      "previous": {
+        "title": "Caching strategies",
+        "permalink": "/guides/data/cache-strategies"
+      },
+      "next": {
+        "title": "Troubleshooting",
+        "permalink": "/guides/troubleshooting"
+      },
+      "headings": [
+        [
+          2,
+          "renamed-options"
+        ],
+        [
+          2,
+          "removed-features"
+        ]
+      ],
+      "toc": [
+        "renamed-options",
+        "removed-features"
+      ]
+    },
+    "guides/troubleshooting": {
+      "permalink": "/guides/troubleshooting",
+      "sidebarPosition": 5,
+      "unlisted": false,
+      "tags": [],
+      "previous": {
+        "title": "Migrating from version 1",
+        "permalink": "/migration"
+      },
+      "next": {
+        "title": "Start here",
+        "permalink": "/tutorials/overview"
+      },
+      "headings": [
+        [
+          2,
+          "the-page-stays-blank"
+        ],
+        [
+          2,
+          "widgets-show-stale-data"
+        ],
+        [
+          2,
+          "checklist-before-opening-an-issue"
+        ]
+      ],
+      "toc": [
+        "the-page-stays-blank",
+        "widgets-show-stale-data",
+        "checklist-before-opening-an-issue"
+      ]
+    },
+    "guides/widgets/creating-widgets": {
+      "permalink": "/guides/widgets/creating-widgets",
+      "sidebarPosition": 1,
+      "unlisted": false,
+      "tags": [
+        {
+          "label": "widgets",
+          "permalink": "/tags/widgets"
+        }
+      ],
+      "previous": {
+        "title": "Widgets overview",
+        "permalink": "/guides/widgets/"
+      },
+      "next": {
+        "title": "Widget lifecycle",
+        "permalink": "/guides/widgets/widget-lifecycle"
+      },
+      "headings": [
+        [
+          2,
+          "counters"
+        ],
+        [
+          2,
+          "charts"
+        ],
+        [
+          2,
+          "tables"
+        ],
+        [
+          2,
+          "lists"
+        ]
+      ],
+      "toc": [
+        "counters",
+        "charts",
+        "tables",
+        "lists"
+      ]
+    },
+    "guides/widgets/styling/README": {
+      "permalink": "/guides/widgets/styling/",
+      "sidebarPosition": 3,
+      "unlisted": false,
+      "tags": [],
+      "previous": {
+        "title": "Widget lifecycle",
+        "permalink": "/guides/widgets/widget-lifecycle"
+      },
+      "next": {
+        "title": "Themes",
+        "permalink": "/guides/widgets/styling/themes"
+      },
+      "headings": [],
+      "toc": []
+    },
+    "guides/widgets/styling/css-variables": {
+      "permalink": "/guides/widgets/styling/css-variables",
+      "sidebarPosition": 2,
+      "unlisted": false,
+      "tags": [],
+      "previous": {
+        "title": "Themes",
+        "permalink": "/guides/widgets/styling/themes"
+      },
+      "next": {
+        "title": "Dark mode",
+        "permalink": "/guides/widgets/styling/dark-mode"
+      },
+      "headings": [
+        [
+          2,
+          "per-widget-overrides"
+        ]
+      ],
+      "toc": []
+    },
+    "guides/widgets/styling/dark-mode": {
+      "permalink": "/guides/widgets/styling/dark-mode",
+      "sidebarPosition": 3,
+      "unlisted": false,
+      "tags": [],
+      "previous": {
+        "title": "CSS variables",
+        "permalink": "/guides/widgets/styling/css-variables"
+      },
+      "next": {
+        "title": "Deployment",
+        "permalink": "/category/deployment"
+      },
+      "headings": [],
+      "toc": []
+    },
+    "guides/widgets/styling/themes": {
+      "permalink": "/guides/widgets/styling/themes",
+      "sidebarPosition": 1,
+      "unlisted": false,
+      "tags": [
+        {
+          "label": "styling",
+          "permalink": "/tags/styling"
+        }
+      ],
+      "previous": {
+        "title": "Styling",
+        "permalink": "/guides/widgets/styling/"
+      },
+      "next": {
+        "title": "CSS variables",
+        "permalink": "/guides/widgets/styling/css-variables"
+      },
+      "headings": [],
+      "toc": []
+    },
+    "guides/widgets/widget-lifecycle": {
+      "permalink": "/guides/widgets/widget-lifecycle",
+      "sidebarPosition": 2,
+      "unlisted": false,
+      "tags": [],
+      "previous": {
+        "title": "Creating widgets",
+        "permalink": "/guides/widgets/creating-widgets"
+      },
+      "next": {
+        "title": "Styling",
+        "permalink": "/guides/widgets/styling/"
+      },
+      "headings": [
+        [
+          2,
+          "idle"
+        ],
+        [
+          2,
+          "loading"
+        ],
+        [
+          2,
+          "ready"
+        ],
+        [
+          2,
+          "failed"
+        ]
+      ],
+      "toc": [
+        "idle",
+        "loading",
+        "ready",
+        "failed"
+      ]
+    },
+    "guides/widgets/widgets": {
+      "permalink": "/guides/widgets/",
+      "unlisted": false,
+      "tags": [],
+      "previous": {
+        "title": "Guides",
+        "permalink": "/guides/"
+      },
+      "next": {
+        "title": "Creating widgets",
+        "permalink": "/guides/widgets/creating-widgets"
+      },
+      "headings": [
+        [
+          2,
+          "the-widget-object"
+        ],
+        [
+          2,
+          "in-this-section"
+        ]
+      ],
+      "toc": [
+        "the-widget-object",
+        "in-this-section"
+      ]
+    },
+    "intro": {
+      "permalink": "/",
+      "sidebarPosition": 1,
+      "unlisted": false,
+      "tags": [],
+      "next": {
+        "title": "Getting started",
+        "permalink": "/getting-started"
+      },
+      "headings": [
+        [
+          2,
+          "who-is-this-for"
+        ],
+        [
+          2,
+          "key-ideas"
+        ],
+        [
+          3,
+          "widgets-are-data"
+        ],
+        [
+          3,
+          "sources-are-pluggable"
+        ],
+        [
+          3,
+          "themes-are-css-variables"
+        ],
+        [
+          2,
+          "getting-help"
+        ]
+      ],
+      "toc": [
+        "who-is-this-for",
+        "key-ideas",
+        "widgets-are-data",
+        "sources-are-pluggable",
+        "themes-are-css-variables",
+        "getting-help"
+      ]
+    },
+    "reference/api/errors": {
+      "permalink": "/reference/api/errors",
+      "sidebarPosition": 3,
+      "unlisted": false,
+      "tags": [],
+      "previous": {
+        "title": "Events",
+        "permalink": "/reference/api/events"
+      },
+      "next": {
+        "title": "Hooks",
+        "permalink": "/reference/api/hooks"
+      },
+      "headings": [
+        [
+          2,
+          "error-codes"
+        ],
+        [
+          2,
+          "handling-errors"
+        ]
+      ],
+      "toc": [
+        "error-codes",
+        "handling-errors"
+      ]
+    },
+    "reference/api/events": {
+      "permalink": "/reference/api/events",
+      "sidebarPosition": 2,
+      "unlisted": false,
+      "tags": [],
+      "previous": {
+        "title": "Widget",
+        "permalink": "/reference/api/widget"
+      },
+      "next": {
+        "title": "Errors",
+        "permalink": "/reference/api/errors"
+      },
+      "headings": [],
+      "toc": []
+    },
+    "reference/api/hooks/use-data-source": {
+      "permalink": "/reference/api/hooks/use-data-source",
+      "unlisted": false,
+      "tags": [
+        {
+          "label": "api",
+          "permalink": "/tags/api"
+        },
+        {
+          "label": "data",
+          "permalink": "/tags/data"
+        }
+      ],
+      "previous": {
+        "title": "Hooks",
+        "permalink": "/reference/api/hooks"
+      },
+      "next": {
+        "title": "useTheme",
+        "permalink": "/reference/api/hooks/use-theme"
+      },
+      "headings": [],
+      "toc": []
+    },
+    "reference/api/hooks/use-theme": {
+      "permalink": "/reference/api/hooks/use-theme",
+      "unlisted": false,
+      "tags": [],
+      "previous": {
+        "title": "useDataSource",
+        "permalink": "/reference/api/hooks/use-data-source"
+      },
+      "next": {
+        "title": "useWidget",
+        "permalink": "/reference/api/hooks/use-widget"
+      },
+      "headings": [],
+      "toc": []
+    },
+    "reference/api/hooks/use-widget": {
+      "permalink": "/reference/api/hooks/use-widget",
+      "unlisted": false,
+      "tags": [],
+      "previous": {
+        "title": "useTheme",
+        "permalink": "/reference/api/hooks/use-theme"
+      },
+      "next": {
+        "title": "Contributing",
+        "permalink": "/community/contributing"
+      },
+      "headings": [],
+      "toc": []
+    },
+    "reference/api/widget": {
+      "permalink": "/reference/api/widget",
+      "sidebarPosition": 1,
+      "unlisted": false,
+      "tags": [],
+      "previous": {
+        "title": "JavaScript API",
+        "permalink": "/reference/api"
+      },
+      "next": {
+        "title": "Events",
+        "permalink": "/reference/api/events"
+      },
+      "headings": [
+        [
+          2,
+          "constructor"
+        ],
+        [
+          2,
+          "methods"
+        ],
+        [
+          3,
+          "render"
+        ],
+        [
+          3,
+          "refresh"
+        ],
+        [
+          3,
+          "destroy"
+        ]
+      ],
+      "toc": [
+        "constructor",
+        "methods",
+        "render",
+        "refresh",
+        "destroy"
+      ]
+    },
+    "reference/cli": {
+      "permalink": "/reference/cli",
+      "sidebarPosition": 1,
+      "unlisted": false,
+      "tags": [],
+      "previous": {
+        "title": "Overview",
+        "permalink": "/reference/overview"
+      },
+      "next": {
+        "title": "Configuration file",
+        "permalink": "/reference/config-file"
+      },
+      "headings": [
+        [
+          2,
+          "acme-new"
+        ],
+        [
+          2,
+          "acme-build"
+        ],
+        [
+          2,
+          "acme-check"
+        ],
+        [
+          2,
+          "acme-doctor"
+        ],
+        [
+          2,
+          "acme-migrate"
+        ]
+      ],
+      "toc": [
+        "acme-new",
+        "acme-build",
+        "acme-check",
+        "acme-doctor",
+        "acme-migrate"
+      ]
+    },
+    "reference/config-file": {
+      "permalink": "/reference/config-file",
+      "sidebarPosition": 2,
+      "unlisted": false,
+      "tags": [],
+      "previous": {
+        "title": "The acme CLI",
+        "permalink": "/reference/cli"
+      },
+      "next": {
+        "title": "JavaScript API",
+        "permalink": "/reference/api"
+      },
+      "headings": [
+        [
+          2,
+          "top-level-keys"
+        ],
+        [
+          3,
+          "grid"
+        ],
+        [
+          4,
+          "gridcolumns"
+        ],
+        [
+          5,
+          "rounding"
+        ],
+        [
+          4,
+          "gridgap"
+        ],
+        [
+          3,
+          "widgets"
+        ],
+        [
+          2,
+          "precedence"
+        ]
+      ],
+      "toc": [
+        "top-level-keys",
+        "grid",
+        "gridcolumns",
+        "rounding",
+        "gridgap",
+        "widgets",
+        "precedence"
+      ]
+    },
+    "reference/overview": {
+      "permalink": "/reference/overview",
+      "unlisted": false,
+      "tags": [],
+      "previous": {
+        "title": "3. Deploy it",
+        "permalink": "/tutorials/deploy-the-dashboard"
+      },
+      "next": {
+        "title": "The acme CLI",
+        "permalink": "/reference/cli"
+      },
+      "headings": [],
+      "toc": []
+    },
+    "tutorials/add-live-data": {
+      "permalink": "/tutorials/add-live-data",
+      "sidebarPosition": 2,
+      "unlisted": false,
+      "tags": [],
+      "previous": {
+        "title": "1. Build the dashboard",
+        "permalink": "/tutorials/build-a-dashboard"
+      },
+      "next": {
+        "title": "3. Deploy it",
+        "permalink": "/tutorials/deploy-the-dashboard"
+      },
+      "headings": [],
+      "toc": []
+    },
+    "tutorials/build-a-dashboard": {
+      "permalink": "/tutorials/build-a-dashboard",
+      "sidebarPosition": 1,
+      "unlisted": false,
+      "tags": [],
+      "previous": {
+        "title": "Start here",
+        "permalink": "/tutorials/overview"
+      },
+      "next": {
+        "title": "2. Add live data",
+        "permalink": "/tutorials/add-live-data"
+      },
+      "headings": [
+        [
+          2,
+          "lay-out-the-grid"
+        ]
+      ],
+      "toc": [
+        "lay-out-the-grid"
+      ]
+    },
+    "tutorials/deploy-the-dashboard": {
+      "permalink": "/tutorials/deploy-the-dashboard",
+      "sidebarPosition": 3,
+      "unlisted": false,
+      "tags": [],
+      "previous": {
+        "title": "2. Add live data",
+        "permalink": "/tutorials/add-live-data"
+      },
+      "headings": [
+        [
+          2,
+          "you-made-it-tada"
+        ]
+      ],
+      "toc": [
+        "you-made-it-tada"
+      ]
+    },
+    "tutorials/overview": {
+      "permalink": "/tutorials/overview",
+      "sidebarPosition": 0,
+      "unlisted": false,
+      "tags": [],
+      "previous": {
+        "title": "Troubleshooting",
+        "permalink": "/guides/troubleshooting"
+      },
+      "next": {
+        "title": "1. Build the dashboard",
+        "permalink": "/tutorials/build-a-dashboard"
+      },
+      "headings": [],
+      "toc": []
+    }
+  },
+  "generatedIndexes": {
+    "/authoring": {
+      "title": "Authoring cheatsheet",
+      "description": "Every Markdown and MDX construct used in these docs, on one page each.",
+      "previous": {
+        "title": "Version 2 release notes",
+        "permalink": "/community/release-notes-v2"
+      },
+      "next": {
+        "title": "Admonitions",
+        "permalink": "/authoring/admonitions"
+      }
+    },
+    "/category/deployment": {
+      "title": "Deployment",
+      "description": "Ship your dashboard: containers, clusters, static hosts and the major clouds.",
+      "previous": {
+        "title": "Dark mode",
+        "permalink": "/guides/widgets/styling/dark-mode"
+      },
+      "next": {
+        "title": "Docker",
+        "permalink": "/guides/deployment/docker"
+      }
+    },
+    "/getting-started": {
+      "title": "Get started with Acme Widgets",
+      "description": "Install the toolkit, run the quick start and render your first widget — in about ten minutes.",
+      "previous": {
+        "title": "Introduction",
+        "permalink": "/"
+      },
+      "next": {
+        "title": "Installation",
+        "permalink": "/getting-started/installation"
+      }
+    },
+    "/reference/api": {
+      "title": "JavaScript API reference",
+      "description": "Classes, events, errors and hooks exported by @acme/widgets.",
+      "previous": {
+        "title": "Configuration file",
+        "permalink": "/reference/config-file"
+      },
+      "next": {
+        "title": "Widget",
+        "permalink": "/reference/api/widget"
+      }
+    },
+    "/reference/api/hooks": {
+      "title": "React hooks",
+      "previous": {
+        "title": "Errors",
+        "permalink": "/reference/api/errors"
+      },
+      "next": {
+        "title": "useDataSource",
+        "permalink": "/reference/api/hooks/use-data-source"
+      }
+    }
+  },
+  "tags": {
+    "/tags/api": {
+      "label": "api",
+      "docIds": [
+        "reference/api/hooks/use-data-source"
+      ]
+    },
+    "/tags/authoring": {
+      "label": "authoring",
+      "docIds": [
+        "authoring/admonitions"
+      ]
+    },
+    "/tags/community": {
+      "label": "community",
+      "docIds": [
+        "community/contributing",
+        "community/support"
+      ]
+    },
+    "/tags/contributing": {
+      "label": "contributing",
+      "docIds": [
+        "community/contributing"
+      ]
+    },
+    "/tags/data": {
+      "label": "data",
+      "docIds": [
+        "reference/api/hooks/use-data-source"
+      ]
+    },
+    "/tags/deployment": {
+      "label": "deployment",
+      "docIds": [
+        "guides/deployment/docker"
+      ]
+    },
+    "/tags/faq": {
+      "label": "faq",
+      "docIds": [
+        "faq"
+      ]
+    },
+    "/tags/releases": {
+      "label": "releases",
+      "docIds": [
+        "community/changelog"
+      ]
+    },
+    "/tags/setup": {
+      "label": "setup",
+      "docIds": [
+        "getting-started/installation",
+        "getting-started/quick-start"
+      ]
+    },
+    "/tags/styling": {
+      "label": "styling",
+      "docIds": [
+        "guides/widgets/styling/themes"
+      ]
+    },
+    "/tags/tutorial": {
+      "label": "tutorial",
+      "docIds": [
+        "getting-started/quick-start"
+      ]
+    },
+    "/tags/upgrade": {
+      "label": "upgrade",
+      "docIds": [
+        "guides/migrating-from-v1"
+      ]
+    },
+    "/tags/widgets": {
+      "label": "widgets",
+      "docIds": [
+        "guides/widgets/creating-widgets"
+      ]
+    }
+  }
+}

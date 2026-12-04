@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { buildProjectModel, type ProjectSource } from "./project";
 import { inboundLinks, resolveDocLink, rewriteDocLinksToPermalinks, rewriteLinksForMove } from "./links";
-import { FLEXWEG_SITE } from "./testing/fixture";
+import { SAMPLE_SITE } from "./testing/fixture";
 
 const page = (path: string, body = "", fm: Record<string, unknown> = {}) => ({ id: `current:en:${path}`, version: "current", locale: "en", path, format: "md" as const, frontMatter: fm, body, createdAt: 0, updatedAt: 0 });
 
 const source: ProjectSource = {
-  site: { ...FLEXWEG_SITE, baseUrl: "/b/", docs: { routeBasePath: "docs" } },
+  site: { ...SAMPLE_SITE, baseUrl: "/b/", docs: { routeBasePath: "docs" } },
   docs: [
     page("intro.md", "# Intro\n\n## Section A\n\nSee [guide](guides/install.md#step-1), [missing](nope.md), [abs](/docs/guides/install) and [rel](guides/install).\n\n![logo](/img/logo.png) ![local](./img/x.png)"),
     page("guides/install.md", "## Step 1\n\nBack to [intro](../intro.md#section-a) or [bad anchor](../intro.md#zzz) or [root](intro.md)."),

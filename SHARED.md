@@ -132,3 +132,9 @@ are rebuilt for docs.
 | `external/vite.extension.ts`, `external/tsconfig.base.json` | same paths | — | AgentDoc runtime externals. |
 | `public/runtime/*.js` | same paths | — | Regenerated / rewritten for `__AGENTDOC_RUNTIME__`. |
 | `src/features/customize/*` | same path | — | Rewritten: Settings → Design (published-site appearance + live preview) and Settings → Extensions; `ExtensionHost` overlay. |
+
+## Third-party data
+
+| AgentDoc file | Origin | Changes in AgentDoc |
+|---|---|---|
+| `src/publish/markdown/emoji.ts` | Shortcode → emoji table of `node-emoji` 2.2.0 (data: `emojilib` 2.4.0, both MIT), the table `remark-emoji` uses when Docusaurus renders `:tada:` (`markdown.emoji`, default true) | Generated once from those packages (`search("")`, every name checked against `get()`), sorted; no code copied. |

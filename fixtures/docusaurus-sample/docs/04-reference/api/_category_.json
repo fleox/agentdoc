@@ -1,0 +1,12 @@
+{
+  "label": "JavaScript API",
+  "position": 3,
+  "collapsed": false,
+  "link": {
+    "type": "generated-index",
+    "title": "JavaScript API reference",
+    "description": "Classes, events, errors and hooks exported by @acme/widgets.",
+    "slug": "/reference/api",
+    "keywords": ["api", "reference"]
+  }
+}

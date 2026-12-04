@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { renderMarkdown } from "./index";
+import { quoteExpressionAttributes, renderMarkdown } from "./index";
 import { parseCodeInfo, applyMagicComments } from "./code";
 import { parseMdx } from "./tree";
 import { sanitizeHtml } from "./sanitize";
@@ -45,6 +45,30 @@ describe("code blocks", () => {
     const r = applyMagicComments("a\n// highlight-next-line\nb\n// highlight-start\nc\nd\n// highlight-end\ne");
     expect(r.code).toBe("a\nb\nc\nd\ne");
     expect([...r.lines]).toEqual([2, 3, 4]);
+  });
+  it("magic comments follow the language's comment syntax (Docusaurus parseLines)", () => {
+    expect(applyMagicComments("# highlight-next-line\nx = 1", "python").code).toBe("x = 1");
+    expect(applyMagicComments("// highlight-next-line\nx = 1", "python").code).toBe("// highlight-next-line\nx = 1");
+    expect(applyMagicComments("{/* highlight-next-line */}\n<A />", "jsx").code).toBe("<A />");
+    expect(applyMagicComments("-- highlight-next-line\nselect 1", "sql").lines).toEqual(new Set([1]));
+  });
+  it("custom magic comments add their class; a {range} meta disables magic comments", async () => {
+    const magicComments = [
+      { className: "theme-code-block-highlighted-line", line: "highlight-next-line", block: { start: "highlight-start", end: "highlight-end" } },
+      { className: "code-block-error-line", line: "this-will-error" },
+    ];
+    const custom = applyMagicComments("a\n// this-will-error\nb", "js", magicComments);
+    expect(custom).toMatchObject({ code: "a\nb", lines: new Set() });
+    expect(custom.lineClasses.get(2)).toEqual(["code-block-error-line"]);
+    const html = (await renderMarkdown("```js\na();\n// this-will-error\nb();\n```", { magicComments })).html;
+    expect(html).toContain("code-block-error-line");
+    expect(html).not.toContain("this-will-error");
+    // Range in the meta: the comments stay in the code, only the range is highlighted.
+    const ranged = (await renderMarkdown("```js {1}\na();\n// highlight-next-line\nb();\n```")).html;
+    expect(ranged).toContain("highlight-next-line");
+    expect(ranged.match(/class="line highlighted"/g)?.length).toBe(1);
+    // No language: never parsed.
+    expect((await renderMarkdown("```\n// highlight-next-line\nb\n```")).html).toContain("highlight-next-line");
   });
   it("renders title, highlighted lines, line numbers and copy button", async () => {
     const r = await renderMarkdown('```js title="hello.js" {2} showLineNumbers\nconst a = 1;\nconst b = 2;\n```');
@@ -136,6 +160,13 @@ describe("MDX", () => {
     expect(r.html).toContain("How to install");
     expect(r.issues).toEqual([]);
   });
+  it("DocCardList category cards: Docusaurus icon and plural count", async () => {
+    const strings = { "theme.docs.DocCard.categoryDescription.plurals": "1 item|{count} items" };
+    const r = await renderMarkdown("<DocCardList />", { strings, docCards: [{ title: "One", href: "/one", kind: "category", count: 1 }, { title: "Three", href: "/three", kind: "category", count: 3 }] });
+    expect(r.html).toContain("<p class=\"doc-card-description\">1 item</p>");
+    expect(r.html).toContain("<p class=\"doc-card-description\">3 items</p>");
+    expect(r.html).toContain('<span class="doc-card-icon" aria-hidden="true">🗃</span>');
+  });
   it("renders unknown JSX inertly and reports it", async () => {
     const r = await renderMarkdown('<Foo bar="1">\n\ninside\n\n</Foo>\n\nInline <Bar /> here');
     expect(r.html).toContain("&lt;Foo bar=&quot;1&quot;&gt;");
@@ -176,5 +207,48 @@ describe("sanitizer", () => {
   it("parseMdx keeps line numbers", () => {
     const { nodes } = parseMdx("a\n\n<Tabs>\n<TabItem value=\"x\">\n\nb\n\n</TabItem>\n</Tabs>");
     expect(nodes[1]).toMatchObject({ type: "component", name: "Tabs", line: 3 });
+  });
+});
+
+describe("footnotes", () => {
+  it("renders references and the notes section like remark-gfm", async () => {
+    const r = await renderMarkdown("Text[^n] and again[^n], plus[^2].\n\n## After\n\n[^n]: The **note**.\n[^2]: Second.\n[^x]: Unused.");
+    expect(r.html).toContain('<sup><a href="#user-content-fn-n" id="user-content-fnref-n" data-footnote-ref="true" aria-describedby="footnote-label">1</a></sup>');
+    expect(r.html).toContain('id="user-content-fnref-n-2"');
+    expect(r.html).toContain('<sup><a href="#user-content-fn-2" id="user-content-fnref-2" data-footnote-ref="true" aria-describedby="footnote-label">2</a></sup>');
+    expect(r.html).toContain('<h2 class="anchor sr-only" id="footnote-label">Footnotes');
+    expect(r.html).toContain('<li id="user-content-fn-n">\n<p>The <strong>note</strong>. <a href="#user-content-fnref-n" data-footnote-backref="" aria-label="Back to reference 1" class="data-footnote-backref">↩</a>');
+    expect(r.html).not.toContain("Unused");
+    expect(r.html).not.toContain("[^");
+    // The notes heading is not in the TOC.
+    expect(r.toc.map((t) => t.id)).toEqual(["after"]);
+  });
+  it("leaves undefined references as text", async () => {
+    expect((await renderMarkdown("No[^none] note.")).html).toContain("No[^none] note.");
+  });
+});
+
+describe("emoji shortcodes (remark-emoji)", () => {
+  it("replaces known shortcodes outside code, keeps heading ids from the shortcode text", async () => {
+    const r = await renderMarkdown("## Done :tada:\n\nShip it :rocket: :+1: — `:tada:` stays, :not_an_emoji: too, 10:30:45.");
+    expect(r.html).toContain("Ship it 🚀 👍");
+    expect(r.html).toContain("<code>:tada:</code>");
+    expect(r.html).toContain(":not_an_emoji:");
+    expect(r.html).toContain("10:30:45");
+    expect(r.toc).toEqual([{ id: "done-tada", text: "Done 🎉", level: 2 }]);
+    expect(r.html).toContain('<h2 id="done-tada" class="anchor">Done 🎉');
+  });
+  it("can be turned off (markdown.emoji: false)", async () => {
+    expect((await renderMarkdown("Party :tada:", { emoji: false })).html).toContain("Party :tada:");
+  });
+});
+
+describe("JSX expression attributes on HTML elements", () => {
+  it("keeps the element, drops the attribute and reports it; code is untouched", async () => {
+    const r = await renderMarkdown("Text <span style={{color: 'red'}}>Accent</span> and `<b x={{y}}>`.");
+    expect(r.html).toBe("<p>Text <span>Accent</span> and <code>&lt;b x={{y}}&gt;</code>.</p>\n");
+    expect(r.issues).toEqual([{ rule: "unsupported-mdx", message: "JSX expression attribute dropped: <span style={…}>" }]);
+    expect(quoteExpressionAttributes('<p title={"t"} data-x={{a: "b"}}>')).toBe(`<p title="{'t'}" data-x="{{a: 'b'}}">`);
+    expect(sanitizeHtml('<p title={"t"}>x</p>')).toBe('<p title="t">x</p>');
   });
 });

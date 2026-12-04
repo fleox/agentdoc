@@ -2,6 +2,7 @@
 // rendered to static HTML. Interactive bits (tabs, copy buttons) are
 // wired by the theme's tiny client script through data attributes.
 
+import { plural } from "../../themes/strings";
 import { escapeAttr, escapeHtml } from "../html";
 import { attrBool, attrString, parseLiteral, type JsxValue } from "../markdown/jsx";
 import type { DocCard, MdxComponentNode, MdxNode } from "../markdown/types";
@@ -177,11 +178,12 @@ export function renderDocCards(cards: DocCard[], strings: Record<string, string>
   if (cards.length === 0) return "";
   const items = cards
     .map((card) => {
-      const icon = card.kind === "category" ? "🗃️" : card.kind === "link" ? "🔗" : "📄️";
+      // Docusaurus DocCard fallback icons (the category one has no variation selector).
+      const icon = card.kind === "category" ? "🗃" : card.kind === "link" ? "🔗" : "📄️";
       const desc =
         card.description ??
         (card.kind === "category" && card.count !== undefined
-          ? (strings["theme.docs.DocCard.categoryDescription.plurals"] ?? "{count} items").replace("{count}", String(card.count))
+          ? plural(strings["theme.docs.DocCard.categoryDescription.plurals"] ?? "1 item|{count} items", card.count)
           : undefined);
       return (
         `<article class="doc-card doc-card--${card.kind}"><a class="doc-card-link" href="${escapeAttr(card.href)}">` +

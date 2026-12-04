@@ -18,31 +18,43 @@ function countWrites(store: DataStore): { n: number; messages: string[] } {
   return counter;
 }
 
-describe("docs ops on the pilot", () => {
-  it("imports the pilot and reproduces the Docusaurus routes", async () => {
-    const t = await setupTestDocs({ fixture: "flexweg" });
-    expect(t.importReport).toMatchObject({ docs: 130, categories: 26, assets: 1, blog: 0 });
+describe("docs ops on the Docusaurus sample", () => {
+  it("imports the sample and reproduces the Docusaurus routes", async () => {
+    const t = await setupTestDocs({ fixture: "sample" });
+    expect(t.importReport).toMatchObject({ docs: 54, categories: 11, assets: 5, blog: 0 });
     expect(t.importReport!.unmodeledConfig).toEqual(expect.arrayContaining(["organizationName", "projectName", "markdown", "themes", "presets.classic.theme"]));
     const model = getProject(t.ctx);
-    const actual = model.routes.filter((r) => r.kind !== "notFound").map((r) => r.path).sort();
+    const actual = model.routes.filter((r) => r.kind !== "notFound" && !r.noIndex).map((r) => r.path).sort();
     expect(actual).toEqual(sitemapPaths().filter((p) => p !== "/search").sort());
+    // The unlisted doc is built (noIndex, out of the sitemap); the draft is not.
+    expect(model.routes.filter((r) => r.noIndex && r.kind !== "notFound").map((r) => r.path)).toEqual(["/community/release-notes-v2"]);
+    expect(model.routes.some((r) => r.path === "/community/roadmap")).toBe(false);
     expect(model.warnings).toEqual([]);
   });
 
   it("resolves references in every form", async () => {
-    const t = await setupTestDocs({ fixture: "flexweg" });
-    const byId = resolveDocRef(t.ctx, "flexweg-cms/cms-intro");
-    expect(byId.path).toBe("flexweg-cms/intro.md");
-    expect(resolveDocRef(t.ctx, "docs/flexweg-cms/intro.md").id).toBe(byId.id);
-    expect(resolveDocRef(t.ctx, "flexweg-cms/intro.md").id).toBe(byId.id);
-    expect(resolveDocRef(t.ctx, "/flexweg-cms").id).toBe(byId.id);
-    expect(resolveDocRef(t.ctx, "https://documentation.flexweg.com/flexweg-cms/").id).toBe(byId.id);
+    const t = await setupTestDocs({ fixture: "sample" });
+    // Front matter id + number prefixes: 03-tutorials/00-start-here.md is "tutorials/overview".
+    const byId = resolveDocRef(t.ctx, "tutorials/overview");
+    expect(byId.path).toBe("03-tutorials/00-start-here.md");
+    expect(resolveDocRef(t.ctx, "docs/03-tutorials/00-start-here.md").id).toBe(byId.id);
+    expect(resolveDocRef(t.ctx, "03-tutorials/00-start-here.md").id).toBe(byId.id);
+    expect(resolveDocRef(t.ctx, "/tutorials/overview").id).toBe(byId.id);
+    expect(resolveDocRef(t.ctx, "https://docs.acme-widgets.example/tutorials/overview/").id).toBe(byId.id);
     expect(resolveDocRef(t.ctx, byId.id).id).toBe(byId.id);
+    // Category index docs: permalink with a trailing slash, found with or without it.
+    const guides = resolveDocRef(t.ctx, "/guides/");
+    expect(guides.path).toBe("02-guides/index.md");
+    expect(resolveDocRef(t.ctx, "/guides").id).toBe(guides.id);
+    expect(resolveDocRef(t.ctx, "guides/widgets/styling/README").path).toBe("02-guides/widgets/styling/README.md");
+    // Absolute and relative front matter slugs.
+    expect(resolveDocRef(t.ctx, "/migration").path).toBe("02-guides/migrating-from-v1.md");
+    expect(resolveDocRef(t.ctx, "/guides/data/cache-strategies").path).toBe("02-guides/data/caching.md");
     expect(() => resolveDocRef(t.ctx, "nope")).toThrow(OpsError);
-    const d = getDoc(t.ctx, "core-concepts/architecture");
+    const d = getDoc(t.ctx, "getting-started/installation");
     expect(d.inboundLinks.length).toBeGreaterThan(0);
-    expect(listDocs(t.ctx, { dir: "api-reference" }).length).toBe(11);
-    expect(searchDocs(t.ctx, "stripe")[0].permalink).toBe("/advanced-usage/stripe-payments");
+    expect(listDocs(t.ctx, { dir: "04-reference" }).length).toBe(9);
+    expect(searchDocs(t.ctx, "websocket")[0].permalink).toBe("/guides/data/websocket-sources");
   });
 });
 

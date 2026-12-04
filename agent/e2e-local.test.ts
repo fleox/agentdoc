@@ -12,7 +12,7 @@ import { engineStatus, writeMiniProject } from "./testing/engine";
 const engine = await engineStatus();
 const content = engine.store;
 const publish = engine.build && engine.seed;
-const FIXTURE = resolve(__dirname, "..", "fixtures", "flexweg-docs");
+const FIXTURE = resolve(__dirname, "..", "fixtures", "docusaurus-sample");
 
 beforeAll(() => {
   process.env.AGENTDOC_HOME = mkdtempSync(join(tmpdir(), "agentdoc-e2e-home-"));
@@ -121,12 +121,12 @@ describe.skipIf(!content)("local project, end to end", () => {
     expect((await ok(["docs", "list", "--project", back])).total).toBe((await ok(["docs", "list", ...p])).total);
   });
 
-  it.skipIf(!engine.importExport)("imports the pilot Docusaurus site with its evaluated config", async () => {
-    const into = join(root, "flexweg");
+  it.skipIf(!engine.importExport)("imports the sample Docusaurus site with its evaluated config", async () => {
+    const into = join(root, "sample");
     const report = await ok(["import", "docusaurus", FIXTURE, "--into", into]);
     expect(report.evaluated).toEqual({ config: true, sidebars: true });
     expect(report.docs).toBeGreaterThan(10);
-    expect((await ok(["config", "get", "title", "--dir", into])).value).toBe("Flexweg Documentation");
+    expect((await ok(["config", "get", "title", "--dir", into])).value).toBe("Acme Widgets Docs");
   });
 });
 

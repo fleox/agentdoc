@@ -1,0 +1,60 @@
+---
+title: Quick start
+sidebar_label: Quick start (5 min)
+tags: [setup, tutorial]
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+Five minutes from an empty folder to a dashboard with one live widget.
+
+## 1. Create a project
+
+```bash
+acme new my-dashboard
+cd my-dashboard
+```
+
+## 2. Pick a template
+
+<Tabs groupId="template">
+  <TabItem value="blank" label="Blank" default>
+    Starts with an empty grid. Best when you already know what to display.
+  </TabItem>
+  <TabItem value="metrics" label="Metrics">
+    Ships four counters wired to a fake data source.
+  </TabItem>
+</Tabs>
+
+## 3. Start the dev server
+
+<Tabs groupId="package-manager">
+  <TabItem value="npm" label="npm" default>
+
+```bash
+npm run dev
+```
+
+  </TabItem>
+  <TabItem value="yarn" label="Yarn">
+
+```bash
+yarn dev
+```
+
+  </TabItem>
+</Tabs>
+
+Open `http://localhost:4400` and edit `widgets.config.json`: the page reloads on save.
+
+:::note
+
+The dev server never caches data sources, so every reload hits your API. Use the [caching guide](../02-guides/data/caching.md) before load testing.
+
+:::
+
+## What's next?
+
+- [Configure the project](./03-configuration.md)
+- [Build your first widget](./4.first-widget.md)

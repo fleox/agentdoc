@@ -30,15 +30,15 @@ export interface TestDocs {
   importReport?: ImportReport;
 }
 
-let flexwegCache: ProjectFiles | null = null;
+let sampleCache: ProjectFiles | null = null;
 
-/** fixtures/flexweg-docs as ProjectFiles (Node only — tests). */
-export async function readFlexwegFixture(): Promise<ProjectFiles> {
-  if (flexwegCache) return flexwegCache;
+/** fixtures/docusaurus-sample as ProjectFiles (Node only — tests). */
+export async function readSampleFixture(): Promise<ProjectFiles> {
+  if (sampleCache) return sampleCache;
   const fs = await import("node:fs");
   const path = await import("node:path");
   const url = await import("node:url");
-  const root = path.resolve(path.dirname(url.fileURLToPath(import.meta.url)), "../../fixtures/flexweg-docs");
+  const root = path.resolve(path.dirname(url.fileURLToPath(import.meta.url)), "../../fixtures/docusaurus-sample");
   const files: ProjectFiles = new Map();
   const walk = (dir: string) => {
     for (const name of fs.readdirSync(dir).sort()) {
@@ -51,11 +51,11 @@ export async function readFlexwegFixture(): Promise<ProjectFiles> {
     }
   };
   walk(root);
-  flexwegCache = files;
+  sampleCache = files;
   return files;
 }
 
-export async function setupTestDocs(opts: { fixture?: "starter" | "flexweg" | "empty"; now?: number } = {}): Promise<TestDocs> {
+export async function setupTestDocs(opts: { fixture?: "starter" | "sample" | "empty"; now?: number } = {}): Promise<TestDocs> {
   const store = createMemoryStore();
   await store.ready();
   const plugins = createPluginRegistry((hook, err) => {
@@ -65,7 +65,7 @@ export async function setupTestDocs(opts: { fixture?: "starter" | "flexweg" | "e
   const now = () => clock.now;
   const ctx = createOpsContext(store, null, { now, plugins });
   let importReport: ImportReport | undefined;
-  if (opts.fixture === "flexweg") importReport = await importDocusaurus(ctx, await readFlexwegFixture());
+  if (opts.fixture === "sample") importReport = await importDocusaurus(ctx, await readSampleFixture());
   else if (opts.fixture === "starter") await seedProject(ctx, { template: "starter", title: "Test Docs" });
   else if (opts.fixture === "empty") await seedProject(ctx, { template: "empty", title: "Test Docs" });
   await store.write(Object.values(TEST_USERS).map((u) => ({ op: "set" as const, collection: "users" as const, doc: { ...u } })));

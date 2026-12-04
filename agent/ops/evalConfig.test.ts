@@ -2,18 +2,21 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { evaluateConfigModule, evaluateDocusaurus, regexStripTypes, rewriteImports, withoutExperimentalWarning } from "./evalConfig";
 
-const FIXTURE = join(__dirname, "..", "..", "fixtures", "flexweg-docs");
+const FIXTURE = join(__dirname, "..", "..", "fixtures", "docusaurus-sample");
 
 describe("evaluating Docusaurus config modules", () => {
-  it("evaluates the pilot's docusaurus.config.ts without its dependencies", async () => {
+  it("evaluates the sample's docusaurus.config.ts without its dependencies", async () => {
     const source = readFileSync(join(FIXTURE, "docusaurus.config.ts"), "utf8");
     const { value } = await evaluateConfigModule(source, "docusaurus.config.ts");
     const config = value as Record<string, any>;
-    expect(config.title).toBe("Flexweg Documentation");
-    expect(config.url).toBe("https://documentation.flexweg.com");
+    expect(config.title).toBe("Acme Widgets Docs");
+    expect(config.url).toBe("https://docs.acme-widgets.example");
     expect(config.presets[0][1].docs.routeBasePath).toBe("/");
     expect(config.themes[0][0]).toBe("@easyops-cn/docusaurus-search-local");
-    expect(config.themeConfig.navbar.title).toBe("Flexweg");
+    expect(config.themeConfig.navbar.title).toBe("Acme Widgets");
+    // Evaluated for real: the template literal, the magic comments.
+    expect(config.themeConfig.footer.copyright).toBe(`Copyright © ${new Date().getFullYear()} Acme Widgets (fictional).`);
+    expect(config.themeConfig.prism.magicComments[1]).toEqual({ className: "code-block-error-line", line: "this-will-error" });
   });
 
   it("evaluates sidebars (TS, CJS, JSON) and async config functions", async () => {

@@ -58,7 +58,7 @@ Read `CLAUDE.md` first (architecture, hard rules, contracts). This file lists wh
 - `npx vitest run agent scripts src/ai` — CLI contract, AI tool catalog, MCP protocol, config evaluation, reference generators, bundle (when `dist/agent` exists), and the end-to-end suites (`agent/e2e-*.test.ts`, the CLI in-process, no network):
   - `e2e-local` — init → docs → lint → move → versions / translations → reference → export / import;
   - `e2e-publish` — publish to a folder (plan, re-publish skips everything, an edit uploads only its files, stale files deleted), to a fake S3 bucket and to fake GitHub Pages (exactly ONE commit per publish), a project in a fake GitHub repo (one commit per docs write, with its human message);
-  - `e2e-roundtrip` — `fixtures/flexweg-docs` import → export → re-import is byte-identical (one documented loss: `presets.classic.theme.customCss`);
+  - `e2e-roundtrip` — `fixtures/docusaurus-sample` import → export → re-import is byte-identical (one documented loss: `presets.classic.theme.customCss`);
   - `e2e-i18n` — version + locale + `translate` / `locales save` loop → `/fr/` and `/next/` routes, hreflang, dropdowns;
   - `e2e-mcp` — an MCP session on a real project (in-process, and over the bundle's real stdio when built);
   - `e2e-install` — install on local folders + deploy-admin → doctor all green;

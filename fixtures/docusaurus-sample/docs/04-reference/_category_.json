@@ -1,0 +1,13 @@
+{
+  "label": "Reference",
+  "position": 5,
+  "collapsed": true,
+  "className": "reference-category",
+  "customProps": {
+    "badge": "stable"
+  },
+  "link": {
+    "type": "doc",
+    "id": "reference/overview"
+  }
+}

@@ -10,6 +10,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import type { ReactElement } from "react";
 import type { GeneratedIndexPage, ProjectModel, ProjectSource, ResolvedDoc, RouteInfo } from "../core/project";
+import { toResolvedItems } from "../core/sidebar";
 import { resolveDocLink } from "../core/links";
 import { applyTrailingSlash, joinUrl, localeBasePath, normalizeBaseUrl, stripBaseUrl, trimSlashes } from "../core/routes";
 import type { FooterLinkColumn, NavbarItem, ResolvedSidebarItem, SiteConfig } from "../core/types";
@@ -381,6 +382,9 @@ function renderBody(ctx: RenderContext, from: LinkSource, body: string, docCards
   return renderMarkdown(body, {
     strings: ctx.strings,
     docCards,
+    ...(site.prism?.magicComments?.length ? { magicComments: site.prism.magicComments } : {}),
+    // Docusaurus `markdown.emoji` (default true) — an unmodeled config key.
+    emoji: (site.extra?.markdown as { emoji?: unknown } | undefined)?.emoji !== false,
     resolveLink: (href) => {
       const r = resolveDocLink(model, from, href, { assetExists });
       if (r.kind === "doc") return { href: r.broken ? href : publicPermalink(site, r.href), broken: r.broken };
@@ -488,9 +492,11 @@ function sidebarForTheme(site: SiteConfig, items: ResolvedSidebarItem[]): Resolv
   });
 }
 
-function sidebarView(model: ProjectModel, sidebarId: string | undefined, active: string): SidebarView | null {
+function sidebarView(model: ProjectModel, sidebarId: string | undefined, active: string, unlistedDocId?: string): SidebarView | null {
   if (!sidebarId) return null;
-  const items = model.sidebars[sidebarId];
+  // An unlisted doc's page shows its own (active) item, as in Docusaurus.
+  const internal = unlistedDocId ? model.internalSidebars?.[sidebarId] : undefined;
+  const items = internal ? toResolvedItems(internal, { activeDocId: unlistedDocId }) : model.sidebars[sidebarId];
   if (!items?.length) return null;
   return { items: sidebarForTheme(model.site, items), activeHref: publicPath(model.site, active) };
 }
@@ -547,7 +553,7 @@ async function renderDoc(ctx: RenderContext, route: RouteInfo): Promise<string> 
   const fm = (doc.frontMatter ?? page?.frontMatter ?? {}) as Record<string, unknown>;
   const md = await renderBody(ctx, doc, body, docCardsFor(model, doc));
   reportIssues(ctx, doc.filePath, md.issues);
-  const sidebar = sidebarView(model, doc.sidebarId, doc.permalink);
+  const sidebar = sidebarView(model, doc.sidebarId, doc.permalink, doc.unlisted ? doc.docId : undefined);
   const showLastTime = site.docs?.showLastUpdateTime === true;
   const showLastAuthor = site.docs?.showLastUpdateAuthor === true;
   const lastUpdate =

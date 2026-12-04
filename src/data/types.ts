@@ -113,6 +113,11 @@ export interface DataStore {
   // Binary storage of the backend (images, attachments) — see
   // src/data/files/. Absent when the backend can't hold files.
   readonly files?: FileStore;
+
+  // File-backed stores (docs-fs): the text of every project file as last
+  // read / written, and the name of non-JSON category files — so an export
+  // reproduces the project files byte for byte. Absent elsewhere.
+  readonly layoutIndex?: () => { texts: Map<string, string>; categoryFiles: Map<string, string>; defaultLocale: string } | undefined;
 }
 
 // Bytes of uploaded files, per backend (src/data/files/): ids are

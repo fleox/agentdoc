@@ -54,7 +54,7 @@ src/
 agent/             `agentdoc` CLI (Node ≥ 20, bundled to dist/agent/agentdoc.mjs), mcp/ (stdio MCP server), testing/ fakes
 plugin/skills/     Claude Code skills (agentdoc-install, agentdoc-manage, agentdoc-write, agentdoc-admin, agentdoc-extensions)
 hermes/            generated Python-agent skills
-fixtures/flexweg-docs/  Frozen copy of the pilot Docusaurus site (../documentation, images omitted) — golden tests
+fixtures/docusaurus-sample/  Neutral Docusaurus 3.10 sample site (fictional "Acme Widgets") + its real-build goldens — see fixtures/README.md
 website/           AgentDoc's own documentation (an AgentDoc project, dogfooding)
 ```
 
@@ -98,11 +98,14 @@ keys, never rewrite a file whose parsed content did not change.
 - **Permalink**: `baseUrl` + locale segment (non-default locales: `<code>/`) + `routeBasePath` + version segment (current = `next/`
   when other versions exist and current is not `lastVersion`; last version = none; others `<name>/`) + slug. Default slug =
   stripped dir + last segment; `index.md`, `README.md` and a file named like its folder map to the folder URL. Front matter `slug`:
-  absolute (`/x`) is relative to the routeBasePath, relative is relative to the dir. No trailing slash unless `trailingSlash`.
+  absolute (`/x`) is relative to the routeBasePath, relative is relative to the dir. A category index doc keeps the folder slug's
+  trailing slash (`/guides/`, as Docusaurus' `normalizeUrl`); `trailingSlash: false` removes it, `true` adds one everywhere.
 - **Files**: route `/a/b` → `a/b/index.html` (static hosts serve it for `/a/b/`) **and** `a/b.html` is not emitted; `trailingSlash:
   false` adds `a/b.html`. 404 → `404.html`.
-- Golden test: the routes of `fixtures/flexweg-docs` = the URLs of `../documentation/build/sitemap.xml` (copied to
-  `fixtures/flexweg-docs.sitemap.xml`).
+- Golden tests: `fixtures/docusaurus-sample/` built by the real Docusaurus 3.10 → `fixtures/docusaurus-sample.{sitemap.xml,sidebar.json,
+  docs.json,pages.json}` (routes, sidebar, titles / descriptions, pagination / tags / heading ids / TOC). AgentDoc's model and
+  build must match them (`src/core/project.test.ts`, `src/publish/build.test.ts`); regenerate with
+  `scripts/extract-docusaurus-golden.mjs` (fixtures/README.md).
 
 ## Ops contract (`src/ops/`)
 
@@ -128,7 +131,7 @@ Every op takes `OpsContext` first (`src/ops/context.ts`: `{ store, user: DocUser
 | `seed.ts` | `seedProject(ctx, { template: "empty" | "starter" })` |
 | `stats.ts` | `getStats(ctx)` |
 
-`src/ops/index.ts` re-exports everything. Test helper `src/ops/testing.ts`: `setupTestDocs({ fixture?: "starter" | "flexweg" })`
+`src/ops/index.ts` re-exports everything. Test helper `src/ops/testing.ts`: `setupTestDocs({ fixture?: "starter" | "sample" | "empty" })`
 → `{ store, ctx, as(role), clock }`.
 
 ## Publish contract (`src/publish/`, `src/themes/`)

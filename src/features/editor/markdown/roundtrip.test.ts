@@ -62,7 +62,7 @@ describe("visual editor round-trip", () => {
   });
 
   it("nests inline code with bold, italic and links", () => {
-    for (const s of ["**Use `npm ci`** now", "*as `cafe.html`.*", "See [`flexweg-blocks`](/x) here", "**[Guide](/g)** — read it"]) {
+    for (const s of ["**Use `npm ci`** now", "*as `cafe.html`.*", "See [`acme-widgets`](/x) here", "**[Guide](/g)** — read it"]) {
       expect(roundTrip(s, ext())).toBe(s);
     }
     expect(semanticallyEqual("[**x**](/y)", "**[x](/y)**")).toBe(true);

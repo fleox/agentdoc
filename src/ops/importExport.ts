@@ -149,7 +149,7 @@ export async function importDocusaurus(ctx: OpsContext, files: ProjectFiles, opt
   layout.set(CONFIG_FILE, JSON.stringify(cfg, null, 2) + "\n");
 
   const now = ctx.now();
-  const { snapshot, warnings: layoutWarnings } = filesToSnapshot(layout, { now });
+  const { snapshot, warnings: layoutWarnings } = filesToSnapshot(layout, { now, keepSourceText: true });
   warnings.push(...layoutWarnings);
   // Docs of locales not declared in the config are still imported, with a warning.
   for (const d of snapshot.docs.values()) {
@@ -256,7 +256,8 @@ function packageJson(site: SiteConfig): string {
 export async function exportDocusaurus(ctx: OpsContext, opts: { format?: "agentdoc" | "docusaurus" } = {}): Promise<ProjectFiles> {
   assertCan(ctx, "docs.read");
   const snapshot = storeSnapshot(ctx);
-  const { files } = snapshotToFiles(snapshot);
+  // A file-backed store knows its files as written: unchanged ones are exported as is.
+  const { files } = snapshotToFiles(snapshot, ctx.store.layoutIndex?.());
   const out: ProjectFiles = new Map();
   const format = opts.format ?? "agentdoc";
   if (format === "agentdoc") {

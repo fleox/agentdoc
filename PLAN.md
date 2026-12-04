@@ -14,8 +14,9 @@ Ce plan s'appuie sur l'analyse de :
   `renderToStaticMarkup` dans le navigateur), thèmes, Markdown (`core/markdown.ts`), backend *Markdown-in-git* avec
   front matter sans perte (`docstore/gitStore.ts`, `markdownLayout.ts`, `frontmatter.ts`), éditeur Tiptap + blocs,
   connecteurs de publication, nettoyage des chemins obsolètes, saut d'upload par hash.
-- **Docusaurus 3** (la référence fonctionnelle) et **`../documentation`** (site Flexweg réel sous Docusaurus 3.10 :
-  157 fichiers, sidebar autogénérée, `_category_.json`, recherche locale, Prism). Ce site sert de **pilote de migration**.
+- **Docusaurus 3** (la référence fonctionnelle) et **un site Docusaurus réel de test** (sous Docusaurus 3.10 : sidebar
+  autogénérée, `_category_.json`, recherche locale, Prism). Ce site sert de **pilote de migration** ; les tests d'or
+  utilisent l'échantillon neutre `fixtures/docusaurus-sample/`, construit par le vrai Docusaurus 3.10.
 
 ---
 
@@ -153,21 +154,21 @@ Chaque phase se termine par `npm run typecheck && npm test && npm run build` au 
 1. `git init`, licence (même que agentcrm : PolyForm Noncommercial ?), `package.json`, Vite / TS strict / Tailwind / Vitest, `--legacy-peer-deps`.
 2. Copier `src/shared/`, `lib/runtimeConfig.ts`, `data/{core,types,memory,local,registry}.ts`, `ops/context.ts`, `core/pluginRegistry.ts`, `ai/tools.ts` (vide), squelette `agent/` + `vite.agent.config.ts`, scripts, CI ; écrire `SHARED.md`.
 3. Rédiger `CLAUDE.md` + `AGENTS.md` d'AgentDoc (règles dures reprises d'agentcrm, contrats ci-dessus).
-4. Fixture de test : copie figée de `../documentation/docs` + `docusaurus.config.ts` + `sidebars.ts` dans `fixtures/flexweg-docs/`.
+4. Fixture de test : un site Docusaurus d'exemple neutre (`docs/`, `docusaurus.config.ts`, `sidebars.ts`) dans `fixtures/docusaurus-sample/`, et les références extraites de son build Docusaurus réel (voir `fixtures/README.md`).
 
 **Critère de sortie** : `agentdoc help --json` fonctionne, l'admin vide démarre, CI verte.
 
 ### Phase 1 — Cœur doc : contenu, sidebar, rendu (≈ 2 semaines)
 1. `core/frontMatter.ts` (parse tolérant, écriture YAML sans perte, validation du schéma Docusaurus).
 2. Backend `data/docsFs/` : layout Docusaurus ⇄ snapshot sur n'importe quel connecteur (git, dossier local, mémoire) ; une écriture = un commit.
-3. `core/sidebar.ts` : autogénéré (préfixes numériques `01-`, `sidebar_position`, `_category_.json`), sidebars manuelles, `generated-index`. **Test d'or** : la sidebar du pilote est identique à celle de Docusaurus (comparer avec le `build/` existant).
+3. `core/sidebar.ts` : autogénéré (préfixes numériques `01-`, `sidebar_position`, `_category_.json`), sidebars manuelles, `generated-index`. **Test d'or** : la sidebar de l'échantillon est identique à celle de Docusaurus (références extraites de son build réel).
 4. `core/markdown/` : marked + DOMPurify + admonitions + meta des blocs de code + ancres de titres Docusaurus (`{#custom-id}`) + réécriture des liens `.md`.
 5. `publish/` + thème `default` : pages doc, index de catégories, 404, navbar, footer, TOC, fil d'Ariane, prev/next, mode sombre, coloration au build. Hash skip + nettoyage des chemins obsolètes.
 6. Ops : `docs list|get|create|update|delete|move|reorder`, `categories`, `sidebars`, `siteConfig`, `publish`, `lint` (liens cassés au minimum).
 7. CLI : `install`, `site *`, `credentials *`, `doctor`, `serve`, `docs *`, `publish [--yes]`, `lint`, `import docusaurus <dir>`, `export docusaurus <dir>`.
-8. **Pilote** : `agentdoc import docusaurus ../documentation` → `publish` sur un dossier local → comparaison visuelle et des URLs avec le build Docusaurus (même ensemble de routes, zéro lien cassé de plus).
+8. **Pilote** : `agentdoc import docusaurus <site Docusaurus réel de test>` → `publish` sur un dossier local → comparaison visuelle et des URLs avec le build Docusaurus (même ensemble de routes, zéro lien cassé de plus).
 
-**Critère de sortie** : le site Flexweg est republié par AgentDoc, sans Docusaurus, avec les mêmes URLs.
+**Critère de sortie** : le site Docusaurus réel de test est republié par AgentDoc, sans Docusaurus, avec les mêmes URLs.
 
 ### Phase 2 — Agent-native et qualité de site (≈ 1,5 semaine)
 1. Catalogue `ai/tools.ts` complet + serveur MCP (`agentdoc mcp --site <alias>`, ressources `agentdoc://sidebar`, `agentdoc://config`) + `tools list|call`.
@@ -197,7 +198,7 @@ Chaque phase se termine par `npm run typecheck && npm test && npm run build` au 
 4. Doc d'AgentDoc publiée par AgentDoc ; README avec démos (comme agentdoc).
 
 ### Phase 6 — Release
-`npm version`, publication npm, marketplace Claude Code (`.claude-plugin/marketplace.json`), migration réelle de `documentation.flexweg.com`, puis des docs d'agentcrm et d'AgentCMS.
+`npm version`, publication npm, marketplace Claude Code (`.claude-plugin/marketplace.json`), migration réelle d'un site Docusaurus en production, puis des docs d'agentcrm et d'AgentCMS.
 
 ---
 
@@ -227,4 +228,4 @@ Après la phase 0 (contrats figés dans `CLAUDE.md`), quatre agents peuvent avan
 1. Nom définitif et scope npm (`@fleox-agent-doc/agentdoc` ?) ; licence identique à agentdoc ?
 2. Backend par défaut : confirmer **markdown-git** (proposé) vs journal chiffré façon agentdoc.
 3. Niveau de MDX visé : sous-ensemble sûr (proposé) ou compilation MDX complète (plus lourd, moins sûr) ?
-4. Le pilote `../documentation` peut-il être migré pour de vrai en fin de phase 1, ou reste-t-il une fixture ?
+4. Le site Docusaurus réel de test peut-il être migré pour de vrai en fin de phase 1, ou reste-t-il un pilote ?

@@ -225,8 +225,21 @@ export function versionBasePath(c: VersionUrlContext): string {
   return joinUrl(c.site.baseUrl, localePathSegment(c.locale, c.site), normalizeRouteBasePath(c.site.docs?.routeBasePath), versionPathSegment(c.version, c.site, c.versions));
 }
 
+/**
+ * Permalink of a doc (Docusaurus `normalizeUrl([versionPath, slug])`): the
+ * trailing slash of a slug is kept — a category index doc ("guides/index.md",
+ * "README.md", "widgets/widgets.md") gets the folder slug "/guides/", and so
+ * does a front matter `slug: /a/`. The `trailingSlash` site option is applied
+ * to the public form only (`applyTrailingSlash`).
+ */
 export function docPermalink(c: VersionUrlContext, slug: string): string {
-  return joinUrl(versionBasePath(c), slug);
+  return joinDocUrl(versionBasePath(c), slug);
+}
+
+/** joinUrl(base, slug) keeping the trailing slash of a non-root slug. */
+export function joinDocUrl(base: string, slug: string): string {
+  const joined = joinUrl(base, slug);
+  return slug.length > 1 && slug.endsWith("/") && joined !== "/" ? `${joined}/` : joined;
 }
 
 /** Site root of a locale ("/" or "/fr"), baseUrl included. */
@@ -333,10 +346,15 @@ export function routeToFilePaths(route: string, opts: { trailingSlash?: boolean;
   return [primary, primary.slice(0, -"/index.html".length) + ".html"];
 }
 
-/** Public URL form of a route: adds the trailing slash when `trailingSlash` is true. */
+/**
+ * Public URL form of a route (Docusaurus `applyTrailingSlash`): adds the
+ * trailing slash when `trailingSlash` is true, removes it when false (a
+ * category index permalink "/guides/"), keeps the route as is when undefined.
+ */
 export function applyTrailingSlash(route: string, trailingSlash: boolean | undefined): string {
-  if (trailingSlash !== true || route.endsWith("/") || /\.[a-z0-9]+$/i.test(route)) return route;
-  return route + "/";
+  if (trailingSlash === undefined || /\.[a-z0-9]+$/i.test(route)) return route;
+  if (trailingSlash === false) return route.length > 1 ? route.replace(/\/+$/, "") || "/" : route;
+  return route.endsWith("/") ? route : route + "/";
 }
 
 // ─── Store ids ───────────────────────────────────────────────────────────

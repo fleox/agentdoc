@@ -393,17 +393,22 @@ export function resolveSidebars(config: SidebarsDoc["sidebars"] | null | undefin
   return { sidebars, internal, warnings };
 }
 
-/** Theme-facing items: unlisted docs removed, internal fields dropped. */
-export function toResolvedItems(items: InternalSidebarItem[]): ResolvedSidebarItem[] {
+/**
+ * Theme-facing items (Docusaurus isVisibleSidebarItem): unlisted docs are
+ * removed — except `activeDocId`, an unlisted page shows itself — and so is
+ * a category left with no link and no visible item.
+ */
+export function toResolvedItems(items: InternalSidebarItem[], opts: { activeDocId?: string } = {}): ResolvedSidebarItem[] {
   const out: ResolvedSidebarItem[] = [];
   for (const it of items) {
     if (it.type === "doc") {
-      if (it.unlisted) continue;
+      if (it.unlisted && it.docId !== opts.activeDocId) continue;
       out.push({ type: "doc", docId: it.docId, label: it.label, href: it.href, ...(it.className ? { className: it.className } : {}), ...(it.customProps ? { customProps: it.customProps } : {}) });
     } else if (it.type === "link") out.push({ type: "link", label: it.label, href: it.href, ...(it.className ? { className: it.className } : {}) });
     else if (it.type === "html") out.push({ type: "html", value: it.value, ...(it.className ? { className: it.className } : {}), ...(it.defaultStyle !== undefined ? { defaultStyle: it.defaultStyle } : {}) });
     else {
-      const items = toResolvedItems(it.items);
+      const items = toResolvedItems(it.items, opts);
+      if (!it.href && !items.length) continue;
       out.push({ type: "category", label: it.label, ...(it.href ? { href: it.href } : {}), collapsible: it.collapsible, collapsed: it.collapsed, ...(it.className ? { className: it.className } : {}), items });
     }
   }
@@ -414,13 +419,18 @@ export function toResolvedItems(items: InternalSidebarItem[]): ResolvedSidebarIt
 
 export type NavItem = { kind: "doc"; docId: string; label?: string; explicitLabel?: boolean } | { kind: "generatedIndex"; permalink: string; label: string; title: string };
 
-/** Flattened pagination order of a sidebar: category links (before their children) and docs; refs and unlisted docs skipped. */
-export function sidebarNavigation(items: InternalSidebarItem[]): NavItem[] {
+/**
+ * Flattened pagination order of a sidebar: category links (before their
+ * children) and docs; refs skipped, unlisted docs too unless `includeUnlisted`
+ * (Docusaurus filters them from doc pagination only: a generated index page
+ * still links to an unlisted neighbour).
+ */
+export function sidebarNavigation(items: InternalSidebarItem[], opts: { includeUnlisted?: boolean } = {}): NavItem[] {
   const out: NavItem[] = [];
   const walk = (list: InternalSidebarItem[]) => {
     for (const it of list) {
       if (it.type === "doc") {
-        if (!it.ref && !it.unlisted) out.push({ kind: "doc", docId: it.docId, label: it.label, ...(it.explicitLabel ? { explicitLabel: true } : {}) });
+        if (!it.ref && (!it.unlisted || opts.includeUnlisted)) out.push({ kind: "doc", docId: it.docId, label: it.label, ...(it.explicitLabel ? { explicitLabel: true } : {}) });
       } else if (it.type === "category") {
         if (it.link?.kind === "doc") out.push({ kind: "doc", docId: it.link.docId });
         else if (it.link?.kind === "generatedIndex") out.push({ kind: "generatedIndex", permalink: it.link.permalink, label: it.label, title: it.link.title });

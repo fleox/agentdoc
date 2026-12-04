@@ -110,11 +110,18 @@ describe("lint", () => {
     expect(r.issues.map((i) => [i.rule, i.file, i.line])).toEqual(expect.arrayContaining([["front-matter", "docs/fm.md", 3], ["front-matter", "docs/fm.md", 2], ["duplicate-route", "docs/dup.md", undefined]]));
   });
 
-  it("pilot lint has no broken links Docusaurus would not report", async () => {
-    const t = await setupTestDocs({ fixture: "flexweg" });
+  it("sample lint has no broken links Docusaurus would not report", async () => {
+    const t = await setupTestDocs({ fixture: "sample" });
     const r = lintProject(t.ctx, { rules: ["broken-link", "duplicate-route", "front-matter", "orphan-page"] });
     expect(r.issues.filter((i) => i.rule !== "broken-link")).toEqual([]);
-    // Images are omitted from the fixture; links are all valid in the real build.
+    // Docusaurus builds the sample with onBrokenLinks / onBrokenMarkdownLinks: "throw".
     expect(r.issues.filter((i) => i.rule === "broken-link").map((i) => i.message)).toEqual([]);
+    // Everything else lint finds is what AgentDoc's safe MDX does not evaluate.
+    const all = lintProject(t.ctx);
+    expect(all.issues.map((i) => `${i.rule} ${i.file}:${i.line}`).sort()).toEqual([
+      "unsupported-mdx docs/06-authoring/jsx-components.mdx:22",
+      "unsupported-mdx docs/06-authoring/jsx-components.mdx:6",
+      "unsupported-mdx docs/06-authoring/raw-html.md:19",
+    ]);
   });
 });

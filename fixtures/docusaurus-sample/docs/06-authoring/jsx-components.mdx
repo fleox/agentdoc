@@ -1,0 +1,32 @@
+---
+sidebar_position: 7
+title: JSX components
+---
+
+export const Highlight = ({children, color}) => (
+  <span
+    style={{
+      backgroundColor: color,
+      borderRadius: '2px',
+      color: '#fff',
+      padding: '0.2rem',
+    }}>
+    {children}
+  </span>
+);
+
+MDX lets a page define and use its own components: <Highlight color="#2e6bd6">Acme blue</Highlight> is one.
+
+## Expressions
+
+The answer is {6 * 7}.
+
+{/* An MDX comment, invisible in the output. */}
+
+## Block component
+
+<Highlight color="#0b7aa8">
+
+A **block** of Markdown inside a component.
+
+</Highlight>

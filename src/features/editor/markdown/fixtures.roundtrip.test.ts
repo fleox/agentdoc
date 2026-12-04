@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// Visual-editor round-trip over the real pilot docs (fixtures/flexweg-docs):
+// Visual-editor round-trip over the Docusaurus sample docs (fixtures/docusaurus-sample):
 // every document either opens in the WYSIWYG and comes back with the same
 // meaning (and stays stable on a second pass), or is detected as lossy and
 // opens in source mode. Opening + saving without edits never rewrites the
@@ -11,7 +11,7 @@ import { splitFrontMatter } from "../../../core/frontMatter";
 import { editorExtensions } from "../extensions";
 import { checkRoundTrip, roundTrip, semanticallyEqual } from "./roundtrip";
 
-const ROOT = join(__dirname, "../../../../fixtures/flexweg-docs/docs");
+const ROOT = join(__dirname, "../../../../fixtures/docusaurus-sample/docs");
 
 function walk(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -23,13 +23,14 @@ function walk(dir: string): string[] {
 const files = walk(ROOT).sort();
 const ext = () => editorExtensions({ headless: true });
 
-describe("visual editor round-trip on the flexweg docs", { timeout: 30_000 }, () => {
+describe("visual editor round-trip on the Docusaurus sample docs", { timeout: 30_000 }, () => {
   it("finds the fixture", () => {
-    expect(files.length).toBe(130);
+    expect(files.length).toBe(54);
   });
 
-  // Documents exercising admonitions, titled code blocks, tables, images, links.
-  const showcase = ["api-reference/storage.md", "api-reference/authentication.md", "api-reference/forms.md", "firebase-setup.md", "mcp/overview.md", "use-cases/docusaurus-site.md"];
+  // Documents exercising admonitions (titles, nesting), code meta and magic comments,
+  // tables, images, relative links, Tabs, details, DocCardList, mermaid.
+  const showcase = ["06-authoring/admonitions.md", "06-authoring/code-blocks.md", "06-authoring/images.md", "06-authoring/links.md", "06-authoring/tabs-and-details.mdx", "01-getting-started/01-installation.md", "02-guides/index.md", "02-guides/widgets/widget-lifecycle.md", "faq.md"];
   for (const rel of showcase) {
     it(`round-trips ${rel}`, () => {
       const body = splitFrontMatter(readFileSync(join(ROOT, rel), "utf8")).body;
@@ -53,5 +54,7 @@ describe("visual editor round-trip on the flexweg docs", { timeout: 30_000 }, ()
     }
     // Keep the visual editor usable on real content.
     expect(lossy.length, `lossy: ${lossy.join(", ")}`).toBeLessThan(files.length * 0.2);
+    // Inline HTML / JSX the editor would alter opens in source mode.
+    expect(lossy).toEqual(expect.arrayContaining(["06-authoring/raw-html.md", "06-authoring/jsx-components.mdx"]));
   });
 });

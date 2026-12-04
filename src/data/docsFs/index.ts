@@ -325,6 +325,7 @@ export function createDocsFsStoreFromConnector(opts: DocsFsStoreOptions): DataSt
     },
   };
   Object.defineProperty(store, "files", { value: files, enumerable: false, configurable: true });
+  Object.defineProperty(store, "layoutIndex", { value: () => state?.index, enumerable: false, configurable: true });
   return store;
 }
 

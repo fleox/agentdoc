@@ -9,6 +9,7 @@ import {
   docStoreId,
   docPermalink,
   isDocFile,
+  joinDocUrl,
   pageSlug,
   parseDocStoreId,
   parseNumberPrefix,
@@ -86,6 +87,16 @@ describe("permalinks", () => {
     expect(docPermalink({ site: site({ docs: { routeBasePath: "docs", lastVersion: "current" } }), versions, version: { name: "current" }, locale: "en" }, "/x")).toBe("/docs/x");
   });
 
+  it("keeps the trailing slash of category index slugs (Docusaurus normalizeUrl)", () => {
+    const c = { site: site(), versions: [], version: { name: "current" }, locale: "en" };
+    expect(docPermalink(c, docSlug("guides/index.md"))).toBe("/docs/guides/");
+    expect(docPermalink(c, docSlug("02-guides/widgets/widgets.md"))).toBe("/docs/guides/widgets/");
+    expect(docPermalink(c, docSlug("guides/a.md", { slug: "/custom/" }))).toBe("/docs/custom/");
+    expect(docPermalink(c, docSlug("index.md"))).toBe("/docs");
+    expect(docPermalink({ ...c, site: site({ docs: { routeBasePath: "/" } }) }, docSlug("index.md"))).toBe("/");
+    expect(joinDocUrl("/", "/guides/")).toBe("/guides/");
+  });
+
   it("tags", () => {
     expect(normalizeTag("Getting Started", "/docs/tags")).toEqual({ label: "Getting Started", permalink: "/docs/tags/getting-started" });
     expect(normalizeTag({ label: "API", permalink: "/api" }, "/docs/tags")).toEqual({ label: "API", permalink: "/docs/tags/api" });
@@ -101,6 +112,12 @@ describe("files and store ids", () => {
     expect(routeToFilePath("/base/a", { baseUrl: "/base/" })).toBe("a/index.html");
     expect(routeToFilePath("/404")).toBe("404.html");
     expect(applyTrailingSlash("/a", true)).toBe("/a/");
+    expect(applyTrailingSlash("/a/", true)).toBe("/a/");
+    expect(applyTrailingSlash("/a/", false)).toBe("/a");
+    expect(applyTrailingSlash("/a/", undefined)).toBe("/a/");
+    expect(applyTrailingSlash("/", false)).toBe("/");
+    expect(applyTrailingSlash("/a/feed.xml", true)).toBe("/a/feed.xml");
+    expect(routeToFilePath("/guides/")).toBe("guides/index.html");
     expect(canonicalPath("/a/b/?x#y")).toBe("/a/b");
   });
 

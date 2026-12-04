@@ -1,0 +1,51 @@
+---
+sidebar_position: 5
+title: Tabs and details
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+Tabs with the same `groupId` stay in sync across the page.
+
+## Synced tabs
+
+<Tabs groupId="os">
+  <TabItem value="mac" label="macOS">Use Homebrew.</TabItem>
+  <TabItem value="linux" label="Linux">Use your package manager.</TabItem>
+  <TabItem value="win" label="Windows">Use winget.</TabItem>
+</Tabs>
+
+<Tabs groupId="os">
+  <TabItem value="mac" label="macOS">`brew install acme`</TabItem>
+  <TabItem value="linux" label="Linux">`apt install acme`</TabItem>
+  <TabItem value="win" label="Windows">`winget install acme`</TabItem>
+</Tabs>
+
+## Tabs with code
+
+<Tabs>
+  <TabItem value="js" label="JavaScript">
+
+```js
+mount('#app');
+```
+
+  </TabItem>
+  <TabItem value="ts" label="TypeScript">
+
+```ts
+mount('#app' as string);
+```
+
+  </TabItem>
+</Tabs>
+
+## Details
+
+<details>
+  <summary>Click to expand</summary>
+
+Hidden content with **Markdown**.
+
+</details>

@@ -48,6 +48,52 @@ export function fencedLines(lines: string[]): boolean[] {
   return out;
 }
 
+// ─── Footnotes (GFM) ─────────────────────────────────────────────────────
+
+const FOOTNOTE_DEF_RE = /^ {0,3}\[\^([^\]\s]+)\]:[ \t]?(.*)$/;
+
+/**
+ * GFM footnote definitions ("[^label]: text", continuation lines indented)
+ * outside code fences, keyed by lowercased label (GFM labels are
+ * case-insensitive), the text joined on one line.
+ */
+export function footnoteDefinitions(body: string): Map<string, string> {
+  const lines = body.split("\n");
+  const fenced = fencedLines(lines);
+  const defs = new Map<string, string>();
+  for (let i = 0; i < lines.length; i++) {
+    if (fenced[i]) continue;
+    const m = FOOTNOTE_DEF_RE.exec(lines[i]);
+    if (!m) continue;
+    const parts = [m[2].trim()];
+    while (i + 1 < lines.length && !fenced[i + 1] && /^(?: {2,}|\t)\S/.test(lines[i + 1])) parts.push(lines[++i].trim());
+    const label = m[1].toLowerCase();
+    if (!defs.has(label)) defs.set(label, parts.filter(Boolean).join(" "));
+  }
+  return defs;
+}
+
+/** Labels of the defined footnotes the body references, lowercased, in order of first reference (= their numbers). */
+export function footnoteReferences(body: string): string[] {
+  const defs = footnoteDefinitions(body);
+  if (!defs.size) return [];
+  const order: string[] = [];
+  for (const line of maskCode(body).split("\n")) {
+    if (FOOTNOTE_DEF_RE.test(line)) continue;
+    for (const m of line.matchAll(/\[\^([^\]\s]+)\]/g)) {
+      const label = m[1].toLowerCase();
+      if (defs.has(label) && !order.includes(label)) order.push(label);
+    }
+  }
+  return order;
+}
+
+/** Anchors a footnoted page gets (Docusaurus / remark-gfm): the sr-only "Footnotes" heading and each note. */
+export function footnoteAnchors(body: string): string[] {
+  const refs = footnoteReferences(body);
+  return refs.length ? ["footnote-label", ...refs.map((l) => `user-content-fn-${l}`)] : [];
+}
+
 /**
  * The body with fenced code blocks, inline code spans and HTML comments
  * replaced by spaces (newlines kept) — same length, so offsets and lines
@@ -230,7 +276,7 @@ export interface MarkdownLink {
 }
 
 const INLINE_LINK_RE = /(!?)\[((?:\[[^\]\n]*\]|\\.|[^[\]\\])*?)\]\(\s*(<[^>\n]*>|[^\s()]*(?:\([^\s()]*\)[^\s()]*)*)(?:\s+(?:"[^"]*"|'[^']*'|\([^)]*\)))?\s*\)/g;
-const DEFINITION_RE = /^ {0,3}\[([^\]\n]+)\]:[ \t]*(<[^>\n]*>|\S+)/gm;
+const DEFINITION_RE = /^ {0,3}\[(?!\^)([^\]\n]+)\]:[ \t]*(<[^>\n]*>|\S+)/gm;
 const HTML_ATTR_RE = /<(a|img|source|video|audio)\b[^>]*?\s(href|src)\s*=\s*(["'])([^"']*)\3/gi;
 const REQUIRE_RE = /require\(\s*(["'])([^"']+)\1\s*\)/g;
 

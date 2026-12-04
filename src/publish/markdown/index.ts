@@ -6,6 +6,8 @@
 //     code                     shiki + meta (title, {1,3-5}, showLineNumbers, magic comments), mermaid
 //     links / images           rewritten by the caller (doc links → permalinks, assets → site paths)
 //     raw HTML                 whitelist sanitizer; inline components (Highlight), unknown JSX escaped
+//     footnotes                GFM [^label] references + a closing section (remark-gfm markup)
+//     emoji                    ":tada:" shortcodes (remark-emoji, Docusaurus `markdown.emoji`)
 //   component registry         Tabs, TabItem, Details, Admonition, DocCardList, CodeBlock, Mermaid…
 //
 // `renderMarkdown` is async only to load the shiki grammars the page
@@ -17,7 +19,9 @@ import { getMdxComponent, type MdxRenderApi } from "../components/registry";
 import { renderAdmonition } from "../components/builtins";
 import { ensureLanguages } from "../highlight";
 import { decodeEntities, escapeAttr, escapeHtml, isSafeUrl } from "../html";
-import { collectFenceLanguages, parseCodeInfo, renderCodeBlock, renderMermaid } from "./code";
+import { footnoteDefinitions, maskCode } from "../../core/markdownScan";
+import { EMOJI_SHORTCODES } from "./emoji";
+import { collectFenceLanguages, parseCodeInfo, renderCodeBlock, renderMermaid, type MagicComment } from "./code";
 import { sanitizeHtml } from "./sanitize";
 import { createSlugger } from "./slugger";
 import { parseMdx } from "./tree";
@@ -44,6 +48,10 @@ export interface RenderMarkdownOptions {
   strings?: MarkdownStrings;
   /** Open external links in a new tab (Docusaurus default: true). */
   externalLinksNewTab?: boolean;
+  /** `themeConfig.prism.magicComments` (default: the highlight comments). */
+  magicComments?: MagicComment[];
+  /** Emoji shortcodes ":tada:" → 🎉 (Docusaurus `markdown.emoji`, default true). */
+  emoji?: boolean;
 }
 
 export interface MarkdownResult {
@@ -66,6 +74,31 @@ export async function renderMarkdown(source: string, opts: RenderMarkdownOptions
 export { collectFenceLanguages };
 
 const isExternal = (href: string) => /^(https?:)?\/\//i.test(href);
+
+const EXPRESSION_ATTR_RE = /(<[a-z][\w-]*\b[^<>]*?\s)([\w:-]+)=(\{(?:[^{}]|\{[^{}]*\})*\})/g;
+
+/**
+ * `<span style={{color: 'red'}}>` (JSX in MDX) is not an HTML tag for
+ * marked, which would print it as text: the expression attribute is quoted
+ * (`style="{color: 'red'}"`) so the tag reaches the sanitizer, which keeps
+ * the element, drops the attribute and reports it. Code is left untouched.
+ */
+export function quoteExpressionAttributes(text: string): string {
+  if (!text.includes("={")) return text;
+  let out = text;
+  for (let pass = 0; pass < 8; pass++) {
+    const masked = maskCode(out);
+    const hits = [...masked.matchAll(EXPRESSION_ATTR_RE)];
+    if (!hits.length) break;
+    for (const m of hits.reverse()) {
+      const at = (m.index ?? 0) + m[1].length;
+      const len = m[2].length + 1 + m[3].length;
+      const expr = out.slice(at + m[2].length + 1, at + len);
+      out = out.slice(0, at) + `${m[2]}="${expr.replace(/"/g, "'").replace(/\n/g, " ")}"` + out.slice(at + len);
+    }
+  }
+  return out;
+}
 
 function resolution(value: LinkResolution | string): LinkResolution {
   return typeof value === "string" ? { href: value } : value;
@@ -106,6 +139,7 @@ export function renderMarkdownSync(source: string, opts: RenderMarkdownOptions =
     sanitizeHtml(html, {
       rewriteUrl: (url, attr, tag) => (attr === "href" && tag === "a" ? (resolveLink(url) ?? "") : (resolveAsset(url) ?? "")),
       onUnknownJsx: (tag) => issues.push({ rule: "unsupported-mdx", message: `Unsupported JSX rendered as text: ${tag.slice(0, 80)}` }),
+      onDroppedExpression: (tag, attr) => issues.push({ rule: "unsupported-mdx", message: `JSX expression attribute dropped: <${tag} ${attr}={…}>` }),
       inlineComponent: (name, closing, attrs) => {
         const def = getMdxComponent(name);
         return def?.inline ? def.inline(closing, attrs) : undefined;
@@ -113,10 +147,35 @@ export function renderMarkdownSync(source: string, opts: RenderMarkdownOptions =
     });
 
   const marked = new Marked({ gfm: true, breaks: false });
+  // Emoji shortcodes, as remark-emoji (which runs after Docusaurus' heading
+  // ids: an id keeps the shortcode text, "done-tada").
+  let shortcodesAsText = false;
+  if (opts.emoji !== false) {
+    marked.use({
+      extensions: [
+        {
+          name: "emojiShortcode",
+          level: "inline",
+          start: (src: string) => {
+            const i = src.indexOf(":");
+            return i < 0 ? undefined : i;
+          },
+          tokenizer(src: string) {
+            const m = /^:(\+1|-1|[\w-]+):/.exec(src);
+            return m && Object.prototype.hasOwnProperty.call(EMOJI_SHORTCODES, m[1]) ? { type: "emojiShortcode", raw: m[0], emoji: EMOJI_SHORTCODES[m[1]] } : undefined;
+          },
+          renderer: (token: Tokens.Generic) => (shortcodesAsText ? token.raw : (token.emoji as string)),
+        },
+      ],
+    });
+  }
   marked.use({
     renderer: {
       heading(this: Renderer, token: Tokens.Heading) {
         let inner = this.parser.parseInline(token.tokens);
+        shortcodesAsText = true;
+        const idText = decodeEntities(this.parser.parseInline(token.tokens, this.parser.textRenderer));
+        shortcodesAsText = false;
         let text = decodeEntities(this.parser.parseInline(token.tokens, this.parser.textRenderer));
         const custom = /\s*\{#([^}\s]+)\}\s*$/;
         let id: string;
@@ -127,7 +186,7 @@ export function renderMarkdownSync(source: string, opts: RenderMarkdownOptions =
           inner = inner.replace(/\s*\{#[^}\s]+\}\s*$/, "");
           text = text.replace(custom, "");
         } else {
-          id = slugger.slug(text.trim());
+          id = slugger.slug(idText.trim());
         }
         text = text.trim();
         const d = token.depth;
@@ -145,7 +204,7 @@ export function renderMarkdownSync(source: string, opts: RenderMarkdownOptions =
           hasMermaid = true;
           return renderMermaid(token.text);
         }
-        return renderCodeBlock(token.text, token.lang, strings);
+        return renderCodeBlock(token.text, token.lang, strings, opts.magicComments);
       },
       link(this: Renderer, token: Tokens.Link) {
         const inner = this.parser.parseInline(token.tokens);
@@ -167,8 +226,61 @@ export function renderMarkdownSync(source: string, opts: RenderMarkdownOptions =
     },
   });
 
-  const md = (text: string) => marked.parse(text, { async: false }) as string;
-  const mdInline = (text: string) => marked.parseInline(text, { async: false }) as string;
+  // GFM footnotes, as Docusaurus (remark-gfm) renders them: definitions may sit
+  // in any Markdown run, references are numbered in order of first use, the
+  // notes close the page in a <section data-footnotes>.
+  const footnotes = footnoteDefinitions(source);
+  const footnoteOrder: string[] = [];
+  const footnoteRefCount = new Map<string, number>();
+  if (footnotes.size) {
+    marked.use({
+      extensions: [
+        {
+          name: "footnoteDefinition",
+          level: "block",
+          start: (src: string) => /^ {0,3}\[\^[^\]\s]+\]:/m.exec(src)?.index,
+          tokenizer(src: string) {
+            const m = /^ {0,3}\[\^([^\]\s]+)\]:[^\n]*(?:\n(?: {2,}|\t)\S[^\n]*)*(?:\n+|$)/.exec(src);
+            return m ? { type: "footnoteDefinition", raw: m[0] } : undefined;
+          },
+          renderer: () => "",
+        },
+        {
+          name: "footnoteRef",
+          level: "inline",
+          start: (src: string) => {
+            const i = src.indexOf("[^");
+            return i < 0 ? undefined : i;
+          },
+          tokenizer(src: string) {
+            const m = /^\[\^([^\]\s]+)\]/.exec(src);
+            return m && footnotes.has(m[1].toLowerCase()) ? { type: "footnoteRef", raw: m[0], label: m[1].toLowerCase() } : undefined;
+          },
+          renderer(token: Tokens.Generic) {
+            const label = token.label as string;
+            if (!footnoteOrder.includes(label)) footnoteOrder.push(label);
+            const n = footnoteOrder.indexOf(label) + 1;
+            const count = (footnoteRefCount.get(label) ?? 0) + 1;
+            footnoteRefCount.set(label, count);
+            const id = escapeAttr(label);
+            return `<sup><a href="#user-content-fn-${id}" id="user-content-fnref-${id}${count > 1 ? `-${count}` : ""}" data-footnote-ref="true" aria-describedby="footnote-label">${n}</a></sup>`;
+          },
+        },
+      ],
+    });
+  }
+  const footnoteSection = (): string => {
+    if (!footnoteOrder.length) return "";
+    const items = footnoteOrder.map((label, i) => {
+      const id = escapeAttr(label);
+      const backrefs = Array.from({ length: footnoteRefCount.get(label) ?? 1 }, (_, k) => `<a href="#user-content-fnref-${id}${k ? `-${k + 1}` : ""}" data-footnote-backref="" aria-label="Back to reference ${i + 1}${k ? `-${k + 1}` : ""}" class="data-footnote-backref">↩${k ? `<sup>${k + 1}</sup>` : ""}</a>`).join(" ");
+      return `<li id="user-content-fn-${id}">\n<p>${marked.parseInline(footnotes.get(label) ?? "", { async: false }) as string} ${backrefs}</p>\n</li>`;
+    });
+    return `<section data-footnotes="true" class="footnotes"><h2 class="anchor sr-only" id="footnote-label">Footnotes<a href="#footnote-label" class="hash-link" aria-label="Direct link to Footnotes" title="Direct link to Footnotes">&#8203;</a></h2>\n<ol>\n${items.join("\n")}\n</ol>\n</section>\n`;
+  };
+
+  const md = (text: string) => marked.parse(quoteExpressionAttributes(text), { async: false }) as string;
+  const mdInline = (text: string) => marked.parseInline(quoteExpressionAttributes(text), { async: false }) as string;
 
   const api: MdxRenderApi = {
     renderChildren: (nodes) => renderNodes(nodes),
@@ -179,7 +291,7 @@ export function renderMarkdownSync(source: string, opts: RenderMarkdownOptions =
         hasMermaid = true;
         return renderMermaid(code);
       }
-      return renderCodeBlock(code, info, strings);
+      return renderCodeBlock(code, info, strings, opts.magicComments);
     },
     report: (issue) => issues.push(issue),
     uniqueId: (prefix) => `${prefix}-${++idCounter}`,
@@ -228,6 +340,7 @@ export function renderMarkdownSync(source: string, opts: RenderMarkdownOptions =
   } else {
     html = renderNodes(parsed.nodes);
   }
+  html += footnoteSection();
 
   const first = parsed.nodes[0];
   const contentTitle = first?.type === "markdown" && /^\s*#\s/.test(first.text) ? h1s[0] : undefined;

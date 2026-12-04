@@ -15,7 +15,7 @@ sidebar_position: 3
 | `url` | string | Production origin without trailing slash: `https://docs.acme.com`. |
 | `baseUrl` | string | Base path with leading and trailing slash: `/` or `/repo/`. |
 | `favicon`, `image` | string | Paths under `static/`: favicon and social card. |
-| `trailingSlash` | boolean | Like Docusaurus: `true` adds a slash to URLs, `false` also emits `page.html`. |
+| `trailingSlash` | boolean | Like Docusaurus: `true` adds a slash to URLs, `false` removes it (a category index doc is served at `/guides/` by default) and also emits `page.html`. |
 | `noIndex` | boolean | Ask search engines not to index the site. |
 | `onBrokenLinks` | `ignore` \| `log` \| `warn` \| `throw` | How the build reacts to broken links. |
 

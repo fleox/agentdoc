@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { contentTitle, countWords, createExcerpt, extractHeadings, extractLinks, markdownToPlainText, rewriteLinks } from "./markdownScan";
+import { contentTitle, countWords, createExcerpt, extractHeadings, extractLinks, footnoteAnchors, footnoteDefinitions, footnoteReferences, markdownToPlainText, rewriteLinks } from "./markdownScan";
 import { createSlugger, slugifyHeading } from "./slugger";
 import { sha256Hex } from "./sha256";
-import { SAFE_MDX_COMPONENTS, scanUnsupportedMdx } from "./mdx";
+import { isMdxParsed, SAFE_MDX_COMPONENTS, scanUnsupportedMdx } from "./mdx";
 
 describe("slugger (github-slugger compatible)", () => {
   it("slugifies", () => {
@@ -88,5 +88,47 @@ describe("plain text, hashes, MDX", () => {
       ["component", 6, "Foo"],
     ]);
     expect(SAFE_MDX_COMPONENTS).toContain("Mermaid");
+  });
+});
+
+describe("footnotes (GFM)", () => {
+  const body = ["Text[^b] and more[^A].", "", "```", "[^c]: in code", "```", "", "[^a]: First note", "  continued.", "[^b]: Second note.", "[^unused]: Never referenced."].join("\n");
+  it("collects definitions and references in order of first use", () => {
+    expect(footnoteDefinitions(body)).toEqual(new Map([["a", "First note continued."], ["b", "Second note."], ["unused", "Never referenced."]]));
+    expect(footnoteReferences(body)).toEqual(["b", "a"]);
+    expect(footnoteAnchors(body)).toEqual(["footnote-label", "user-content-fn-b", "user-content-fn-a"]);
+    expect(footnoteAnchors("No notes[^x] here.")).toEqual([]);
+  });
+  it("a footnote definition is not a link reference definition", () => {
+    expect(extractLinks("[^1]: Rendered at the bottom.\n\n[ref]: ./a.md").map((l) => l.href)).toEqual(["./a.md"]);
+  });
+});
+
+describe("MDX expressions (not evaluated)", () => {
+  const body = [
+    "export const C = ({x}) => (",
+    "  <span style={{color: x}}>{x}</span>",
+    ");",
+    "",
+    "## Title {#custom}",
+    "",
+    "The answer is {6 * 7}. `{not} code` {/* comment */}",
+    "",
+    '<span style={{color: "red"}}>red</span> <b title={"ok"}>b</b>',
+    "",
+    "<CodeBlock>{`const a = 1;`}</CodeBlock>",
+  ].join("\n");
+  it("reports {expressions} and HTML expression attributes, outside code, comments, heading ids and ESM", () => {
+    expect(scanUnsupportedMdx(body).filter((i) => i.kind === "expression").map((i) => [i.line, i.message])).toEqual([
+      [7, "MDX expression {6 * 7} is not evaluated; it is rendered as text."],
+      [9, "<span style={…}>: JSX expression attributes are not evaluated; the attribute is dropped."],
+    ]);
+    expect(scanUnsupportedMdx(body, { expressions: false }).some((i) => i.kind === "expression")).toBe(false);
+  });
+  it("knows which files Docusaurus parses as MDX", () => {
+    expect(isMdxParsed("docs/a.md", undefined)).toBe(true);
+    expect(isMdxParsed("docs/a.md", "detect")).toBe(false);
+    expect(isMdxParsed("docs/a.mdx", "detect")).toBe(true);
+    expect(isMdxParsed("docs/a.mdx", "md")).toBe(true);
   });
 });

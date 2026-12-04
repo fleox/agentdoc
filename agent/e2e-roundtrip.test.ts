@@ -4,12 +4,12 @@ import { join, resolve } from "node:path";
 import { okCli as ok, readTree } from "./testing/cli";
 import { engineStatus } from "./testing/engine";
 
-// Docusaurus round trip on the pilot site: import fixtures/flexweg-docs →
+// Docusaurus round trip on the sample site: import fixtures/docusaurus-sample →
 // export docusaurus → import the export again. The two AgentDoc projects
 // must hold the same docs (files byte for byte), sidebars and config.
 
 const engine = await engineStatus();
-const FIXTURE = resolve(__dirname, "..", "fixtures", "flexweg-docs");
+const FIXTURE = resolve(__dirname, "..", "fixtures", "docusaurus-sample");
 
 beforeAll(() => {
   process.env.AGENTDOC_HOME = mkdtempSync(join(tmpdir(), "agentdoc-e2e-rt-home-"));
@@ -23,9 +23,9 @@ describe.skipIf(!engine.importExport)("Docusaurus import → export → import",
     const second = join(root, "second");
 
     const a = await ok(["import", "docusaurus", FIXTURE, "--into", first]);
-    expect(a.docs).toBe(130);
+    expect(a.docs).toBe(54);
     const ex = await ok(["export", "docusaurus", exported, "--dir", first]);
-    expect(ex.files).toBeGreaterThan(130);
+    expect(ex.files).toBeGreaterThan(54);
     const b = await ok(["import", "docusaurus", exported, "--into", second]);
     expect(b).toMatchObject({ docs: a.docs, categories: a.categories, blog: a.blog, pages: a.pages, versions: a.versions, locales: a.locales });
 

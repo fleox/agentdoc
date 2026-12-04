@@ -1,0 +1,9 @@
+{
+  "label": "Hooks",
+  "position": 4,
+  "link": {
+    "type": "generated-index",
+    "title": "React hooks",
+    "slug": "/reference/api/hooks"
+  }
+}

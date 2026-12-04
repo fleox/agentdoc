@@ -1,0 +1,11 @@
+{
+  "label": "Authoring cheatsheet",
+  "position": 7,
+  "collapsed": true,
+  "link": {
+    "type": "generated-index",
+    "title": "Authoring cheatsheet",
+    "description": "Every Markdown and MDX construct used in these docs, on one page each.",
+    "slug": "/authoring"
+  }
+}

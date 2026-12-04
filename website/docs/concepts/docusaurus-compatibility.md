@@ -19,7 +19,8 @@ AgentDoc reads and writes the Docusaurus 3 project layout and reproduces its URL
 | Blog (posts, authors, tags, truncate, RSS / Atom) | Supported |
 | Markdown pages in `src/pages/` | Supported |
 | `static/` | Supported |
-| Admonitions, code block titles and line highlighting, heading ids | Supported |
+| Admonitions, code block titles and line highlighting (incl. magic comments and `prism.magicComments`), heading ids | Supported |
+| GFM footnotes, emoji shortcodes (`:tada:`, `markdown.emoji`) | Supported |
 | Search | Built in (static index, no service) |
 | Sitemap, robots.txt, redirects | Built in |
 | `llms.txt`, `llms-full.txt`, raw `.md` of every page | Built in (AgentDoc extra) |
@@ -38,7 +39,7 @@ AgentDoc never executes code found in content. In `.md` and `.mdx` files it rend
 
 Mermaid diagrams are drawn in the reader's browser. On pages that have one, the published site loads mermaid 11.4.1 from jsDelivr (`cdn.jsdelivr.net`), pinned to that exact file and checked with Subresource Integrity: if the CDN served anything else, the browser refuses it and the diagram stays as its source text. Pages without a diagram load nothing from a CDN.
 
-`import` lines are not needed for these components. Anything else — other JSX components, expressions, `export` statements — is shown as text and listed by `agentdoc lint` under the rule `unsupported-mdx`, with the file and line.
+`import` lines are not needed for these components. Anything else — other JSX components, `{expressions}`, `export` statements — is shown as text and listed by `agentdoc lint` under the rule `unsupported-mdx`, with the file and line. On an HTML element, a JSX expression attribute such as `style={{color: 'red'}}` is dropped (the element and its text are kept) and reported the same way.
 
 ## Leaving AgentDoc
 

@@ -144,6 +144,8 @@ export function isLanguageLoaded(lang: string): boolean {
 export interface HighlightOptions {
   /** 1-based line numbers to highlight. */
   highlightLines?: Set<number>;
+  /** Extra class names per 1-based line (custom magic comments). */
+  lineClasses?: Map<number, string[]>;
 }
 
 /**
@@ -154,6 +156,8 @@ export interface HighlightOptions {
 export function highlightCode(code: string, lang: string | undefined, opts: HighlightOptions = {}): { html: string; highlighted: boolean } {
   const l = normalizeLanguage(lang);
   const marks = opts.highlightLines ?? new Set<number>();
+  const extra = opts.lineClasses ?? new Map<number, string[]>();
+  const safeClass = (c: string) => c.replace(/[^\w-]/g, "");
   if (l && highlighter && highlighter.getLoadedLanguages().includes(l)) {
     try {
       const transformer: ShikiTransformer = {
@@ -163,6 +167,7 @@ export function highlightCode(code: string, lang: string | undefined, opts: High
         },
         line(node, line) {
           if (marks.has(line)) this.addClassToHast(node, "highlighted");
+          for (const c of extra.get(line) ?? []) if (safeClass(c)) this.addClassToHast(node, safeClass(c));
         },
       };
       const html = highlighter.codeToHtml(code, {
@@ -178,7 +183,7 @@ export function highlightCode(code: string, lang: string | undefined, opts: High
   }
   const lines = code.split("\n");
   const body = lines
-    .map((line, i) => `<span class="line${marks.has(i + 1) ? " highlighted" : ""}">${escapeHtml(line)}</span>`)
+    .map((line, i) => `<span class="line${marks.has(i + 1) ? " highlighted" : ""}${(extra.get(i + 1) ?? []).map((c) => (safeClass(c) ? ` ${safeClass(c)}` : "")).join("")}">${escapeHtml(line)}</span>`)
     .join("\n");
   return { html: `<pre class="shiki plain" tabindex="0"><code>${body}</code></pre>`, highlighted: false };
 }

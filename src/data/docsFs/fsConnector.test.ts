@@ -19,16 +19,18 @@ describe("docs-fs over a local folder (CLI)", () => {
   it("loads a Docusaurus folder and writes back one file", async () => {
     dir = mkdtempSync(join(tmpdir(), "agentdoc-fs-"));
     cpSync(FIXTURE_ROOT, dir, { recursive: true });
-    const before = readFileSync(join(dir, "docs/core-concepts/architecture.md"), "utf8");
+    const before = readFileSync(join(dir, "docs/faq.md"), "utf8");
     const store = createDocsFsStoreFromConnector({ connector: createFsConnector({ path: dir }), pollMode: "none" });
     await store.ready();
     const ctx = createOpsContext(store, null);
     // No agentdoc.config.json: defaults (routeBasePath "docs").
-    expect(getProject(ctx).docs.length).toBe(130);
-    await updateDoc(ctx, "core-concepts/architecture", { frontMatter: { sidebar_label: "Architecture" } });
-    const after = readFileSync(join(dir, "docs/core-concepts/architecture.md"), "utf8");
+    expect(getProject(ctx).docs.length).toBe(54);
+    await updateDoc(ctx, "faq", { frontMatter: { sidebar_label: "Questions" } });
+    const after = readFileSync(join(dir, "docs/faq.md"), "utf8");
     expect(after).not.toBe(before);
-    expect(after.split("\n").filter((l, i) => l !== before.split("\n")[i])).toEqual(["sidebar_label: Architecture"]);
+    expect(after.split("\n").filter((l, i) => l !== before.split("\n")[i])).toEqual(["sidebar_label: Questions"]);
+    // The rest of the YAML is kept as written (flow list included).
+    expect(after).toContain("\ntags: [faq]\n");
     store.close?.();
   });
 });
@@ -98,12 +100,12 @@ describe("Node folder connector: scoped walks and cheap polling", () => {
     const store = createDocsFsStoreFromConnector({ connector: createFsConnector({ path: dir }), pollIntervalMs: 60_000 });
     await store.ready();
     const { writeFileSync, utimesSync } = await import("node:fs");
-    const file = join(dir, "docs/core-concepts/architecture.md");
+    const file = join(dir, "docs/02-guides/deployment/cloud/gcp.md");
     writeFileSync(file, readFileSync(file, "utf8").replace(/^title: .*$/m, "title: Edited by hand"));
     const later = new Date(Date.now() + 5000);
     utimesSync(file, later, later);
     await store.refresh();
-    const doc = store.get("docs", "current:en:core-concepts/architecture.md") as { frontMatter?: { title?: string } } | undefined;
+    const doc = store.get("docs", "current:en:02-guides/deployment/cloud/gcp.md") as { frontMatter?: { title?: string } } | undefined;
     expect(doc?.frontMatter?.title).toBe("Edited by hand");
     store.close?.();
   });

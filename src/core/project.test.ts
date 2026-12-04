@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { buildProjectModel, type ProjectSource } from "./project";
 import type { ResolvedSidebarItem } from "./types";
-import { FIXTURE_ROOT, flexwegSource, sitemapPaths } from "./testing/fixture";
+import { FIXTURE_ROOT, sampleSource, sitemapPaths } from "./testing/fixture";
 
 interface DocusaurusItem {
   type: string;
@@ -12,6 +12,7 @@ interface DocusaurusItem {
   docId?: string;
   collapsed?: boolean;
   collapsible?: boolean;
+  unlisted?: boolean;
   items?: DocusaurusItem[];
 }
 
@@ -25,16 +26,19 @@ function simplify(items: ResolvedSidebarItem[]): unknown[] {
   );
 }
 
+// Unlisted links stay in the Docusaurus sidebar data (`unlisted: true`) and
+// the theme hides them (isVisibleSidebarItem) on every page but their own:
+// AgentDoc resolves the sidebar as displayed.
 function simplifyDocusaurus(items: DocusaurusItem[]): unknown[] {
-  return items.map((it) =>
+  return items.filter((it) => !(it.type === "link" && it.unlisted)).map((it) =>
     it.type === "category"
       ? { type: "category", label: it.label, href: it.href, collapsed: it.collapsed, collapsible: it.collapsible, items: simplifyDocusaurus(it.items ?? []) }
       : { type: "link", label: it.label, href: it.href, docId: it.docId },
   );
 }
 
-describe("buildProjectModel — pilot golden tests", () => {
-  const model = buildProjectModel(flexwegSource(), { version: "current", locale: "en" });
+describe("buildProjectModel — golden tests on the Docusaurus sample", () => {
+  const model = buildProjectModel(sampleSource(), { version: "current", locale: "en" });
 
   it("produces exactly the sitemap routes", () => {
     const expected = sitemapPaths().filter((p) => p !== "/search").sort();
@@ -44,13 +48,15 @@ describe("buildProjectModel — pilot golden tests", () => {
   });
 
   it("resolves the sidebar exactly like Docusaurus", () => {
-    const expected = JSON.parse(readFileSync(resolve(FIXTURE_ROOT, "../flexweg-docs.sidebar.json"), "utf8")) as Record<string, DocusaurusItem[]>;
+    const expected = JSON.parse(readFileSync(resolve(FIXTURE_ROOT, "../docusaurus-sample.sidebar.json"), "utf8")) as Record<string, DocusaurusItem[]>;
     expect(simplify(model.sidebars.docsSidebar)).toEqual(simplifyDocusaurus(expected.docsSidebar));
   });
 
   it("titles, ids, descriptions and sidebar membership match the Docusaurus metadata", () => {
-    const meta = JSON.parse(readFileSync(resolve(FIXTURE_ROOT, "../flexweg-docs.docs.json"), "utf8")) as Record<string, { id: string; title: string; description: string; sidebar?: string }>;
-    expect(model.docs.map((d) => d.docId).sort()).toEqual(Object.keys(meta).sort());
+    const meta = JSON.parse(readFileSync(resolve(FIXTURE_ROOT, "../docusaurus-sample.docs.json"), "utf8")) as Record<string, { id: string; title: string; description: string; sidebar?: string }>;
+    // Drafts stay in the model (the admin edits them) but a production build has none.
+    expect(model.docs.filter((d) => d.draft).map((d) => d.docId)).toEqual(["community/roadmap"]);
+    expect(model.docs.filter((d) => !d.draft).map((d) => d.docId).sort()).toEqual(Object.keys(meta).sort());
     let descriptionMatches = 0;
     for (const [id, m] of Object.entries(meta)) {
       const doc = model.docsById.get(id)!;
@@ -61,34 +67,67 @@ describe("buildProjectModel — pilot golden tests", () => {
     expect(descriptionMatches).toBe(Object.keys(meta).length);
   });
 
-  it("pagination and breadcrumbs match the built pages", () => {
+  it("permalinks, pagination, tags, headings and TOC match the built pages", () => {
+    type Nav = { title: string; permalink: string };
+    const pages = JSON.parse(readFileSync(resolve(FIXTURE_ROOT, "../docusaurus-sample.pages.json"), "utf8")) as {
+      docs: Record<string, { permalink: string; sidebarPosition?: number; unlisted: boolean; tags: { label: string; permalink: string }[]; previous?: Nav; next?: Nav; headings: [number, string][]; toc: string[] }>;
+      generatedIndexes: Record<string, { title: string; description?: string; previous?: Nav; next?: Nav }>;
+      tags: Record<string, { label: string; docIds: string[] }>;
+    };
+    expect(Object.keys(pages.docs).length).toBe(53);
+    for (const [id, p] of Object.entries(pages.docs)) {
+      const doc = model.docsById.get(id)!;
+      expect(doc.permalink, id).toBe(p.permalink);
+      expect(doc.sidebarPosition, id).toBe(p.sidebarPosition);
+      expect(doc.unlisted, id).toBe(p.unlisted);
+      expect(doc.tags, id).toEqual(p.tags);
+      expect(doc.prev, `${id} previous`).toEqual(p.previous);
+      expect(doc.next, `${id} next`).toEqual(p.next);
+      // Every rendered heading (h2–h6) has the same anchor id…
+      const headingIds = p.headings.map(([, hid]) => hid);
+      expect((doc.anchors ?? []).filter((a) => headingIds.includes(a)), `${id} anchors`).toEqual(headingIds);
+      // …and the TOC lists the same entries (none when hidden).
+      if (doc.frontMatter?.hide_table_of_contents !== true) expect(doc.toc.map((t) => t.id), `${id} toc`).toEqual(p.toc);
+      for (const t of doc.toc) expect(t.level, `${id} ${t.id}`).toBe(p.headings.find(([, hid]) => hid === t.id)?.[0]);
+    }
+    expect(model.generatedIndexes.map((g) => g.permalink).sort()).toEqual(Object.keys(pages.generatedIndexes).sort());
+    for (const [permalink, g] of Object.entries(pages.generatedIndexes)) {
+      const gi = model.generatedIndexes.find((x) => x.permalink === permalink)!;
+      expect({ title: gi.title, description: gi.description, previous: gi.prev, next: gi.next }, permalink).toEqual({ title: g.title, description: g.description, previous: g.previous, next: g.next });
+    }
+    const tags = Object.fromEntries((model.tags ?? []).map((t) => [t.permalink, { label: t.label, docIds: [...t.docIds].sort() }]));
+    expect(tags).toEqual(Object.fromEntries(Object.entries(pages.tags).map(([k, t]) => [k, { label: t.label, docIds: [...t.docIds].sort() }])));
+  });
+
+  it("breadcrumbs follow the sidebar", () => {
     const at = (p: string) => model.docs.find((d) => d.permalink === p)!;
-    expect(at("/core-concepts/architecture").prev).toEqual({ title: "Core concepts", permalink: "/core-concepts" });
-    expect(at("/core-concepts/architecture").next).toEqual({ title: "Publish your first page", permalink: "/core-concepts/first-page" });
-    expect(at("/").prev).toBeUndefined();
-    expect(at("/").next).toEqual({ title: "Core concepts", permalink: "/core-concepts" });
-    expect(at("/flexweg-cms").prev).toEqual({ title: "Firebase setup", permalink: "/firebase-setup" });
-    expect(at("/flexweg-cms").next).toEqual({ title: "Get started", permalink: "/flexweg-cms/get-started" });
-    expect(at("/firebase-setup").prev).toEqual({ title: "Notion with Firebase", permalink: "/use-cases/notion-with-firebase" });
-    expect(at("/firebase-setup").next).toEqual({ title: "Welcome", permalink: "/flexweg-cms" });
-    expect(at("/flexweg-cms/extend/plugins/built-in/core-seo").prev?.permalink).toBe("/flexweg-cms/extend/plugins/enabling-and-configuring");
-    expect(at("/flexweg-cms/extend/plugins/uninstalling").next).toEqual({ title: "Develop", permalink: "/flexweg-cms/develop" });
-    expect(at("/flexweg-cms/extend/plugins/must-use/overview").breadcrumbs).toEqual([
-      { label: "Flexweg CMS", href: "/flexweg-cms" },
-      { label: "Themes & plugins", href: "/flexweg-cms/extend" },
-      { label: "Plugins", href: "/flexweg-cms/extend/plugins" },
-      { label: "Must-use plugins", href: "/flexweg-cms/extend/plugins/must-use" },
-      { label: "Overview" },
+    expect(at("/guides/widgets/styling/themes").breadcrumbs).toEqual([
+      { label: "Guides", href: "/guides/" },
+      { label: "Working with widgets", href: "/guides/widgets/" },
+      { label: "Styling", href: "/guides/widgets/styling/" },
+      { label: "Themes" },
     ]);
-    expect(at("/flexweg-cms").breadcrumbs).toEqual([{ label: "Flexweg CMS", href: "/flexweg-cms" }]);
-    const gi = model.generatedIndexes.find((g) => g.permalink === "/core-concepts")!;
-    expect(gi.prev).toEqual({ title: "Introduction", permalink: "/" });
-    expect(gi.next).toEqual({ title: "Site architecture", permalink: "/core-concepts/architecture" });
-    expect(gi.breadcrumbs).toEqual([{ label: "Core concepts", href: "/core-concepts" }]);
-    const ref = model.generatedIndexes.find((g) => g.permalink === "/flexweg-cms/develop/reference")!;
-    expect(ref.prev).toEqual({ title: "Runtime API reference", permalink: "/flexweg-cms/develop/api-reference/runtime-api-quick" });
-    expect(ref.next).toEqual({ title: "Firestore data model", permalink: "/flexweg-cms/develop/reference/firestore-data-model" });
-    expect(model.generatedIndexes.find((g) => g.permalink === "/use-cases")!.title).toBe("Use cases & tutorials");
+    expect(at("/guides/widgets/").breadcrumbs).toEqual([{ label: "Guides", href: "/guides/" }, { label: "Working with widgets", href: "/guides/widgets/" }]);
+    expect(at("/guides/deployment/cloud/aws").breadcrumbs).toEqual([
+      { label: "Guides", href: "/guides/" },
+      { label: "Deployment", href: "/category/deployment" },
+      { label: "cloud" },
+      { label: "Amazon Web Services" },
+    ]);
+    expect(at("/reference/api/hooks/use-widget").breadcrumbs).toEqual([
+      { label: "Reference", href: "/reference/overview" },
+      { label: "JavaScript API", href: "/reference/api" },
+      { label: "Hooks", href: "/reference/api/hooks" },
+      { label: "useWidget" },
+    ]);
+    expect(at("/").breadcrumbs).toEqual([{ label: "Introduction" }]);
+    const gi = model.generatedIndexes.find((g) => g.permalink === "/reference/api/hooks")!;
+    expect(gi.breadcrumbs).toEqual([
+      { label: "Reference", href: "/reference/overview" },
+      { label: "JavaScript API", href: "/reference/api" },
+      { label: "Hooks", href: "/reference/api/hooks" },
+    ]);
+    expect(model.generatedIndexes.find((g) => g.permalink === "/getting-started")!.title).toBe("Get started with Acme Widgets");
   });
 
   it("extracts the TOC with github-slugger ids and the configured levels", () => {
@@ -103,7 +142,7 @@ describe("buildProjectModel — pilot golden tests", () => {
 });
 
 function miniSource(over: Partial<ProjectSource> = {}): ProjectSource {
-  const base = flexwegSource();
+  const base = sampleSource();
   return { ...base, docs: [], categories: [], sidebars: [], ...over };
 }
 
@@ -114,7 +153,7 @@ function doc(path: string, fm: Record<string, unknown> = {}, body = "", extra: R
 describe("buildProjectModel — rules", () => {
   it("handles versions, locales, routeBasePath and translation fallback", () => {
     const src = miniSource({
-      site: { ...flexwegSource().site, baseUrl: "/base/", docs: { routeBasePath: "docs" }, i18n: { defaultLocale: "en", locales: ["en", "fr"] } },
+      site: { ...sampleSource().site, baseUrl: "/base/", docs: { routeBasePath: "docs" }, i18n: { defaultLocale: "en", locales: ["en", "fr"] } },
       docs: [
         doc("intro.md", { title: "Intro" }, "Hello"),
         doc("guide/01-start.md", {}, "# Start here\n\n## Step one"),
@@ -164,7 +203,7 @@ describe("buildProjectModel — rules", () => {
   it("builds blog, pages and redirect routes", () => {
     const m = buildProjectModel(
       miniSource({
-        site: { ...flexwegSource().site, blog: { enabled: true, routeBasePath: "blog", postsPerPage: 1 } },
+        site: { ...sampleSource().site, blog: { enabled: true, routeBasePath: "blog", postsPerPage: 1 } },
         blog: [
           { id: "en:2024-01-02-hello.md", locale: "en", path: "2024-01-02-hello.md", format: "md", frontMatter: { title: "Hello", tags: ["news"], authors: ["ada"] }, body: "Hi\n<!-- truncate -->\nMore", createdAt: 0, updatedAt: 0 },
           { id: "en:second/index.md", locale: "en", path: "second/index.md", format: "md", frontMatter: { date: "2024-03-01", slug: "/custom" }, body: "# Second", createdAt: 0, updatedAt: 0 },

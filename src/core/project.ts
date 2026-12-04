@@ -22,12 +22,13 @@ import type {
   VersionDef,
 } from "./types";
 import { CURRENT_VERSION } from "./types";
-import { contentTitle, createExcerpt, extractHeadings } from "./markdownScan";
+import { contentTitle, createExcerpt, extractHeadings, footnoteAnchors } from "./markdownScan";
 import {
   blogPathInfo,
   docFilePath,
   docIdentity,
   docSlug,
+  joinDocUrl,
   joinUrl,
   lastVersionName,
   localeBasePath,
@@ -277,7 +278,7 @@ export function tocOf(body: string, fm: Record<string, unknown>, site: SiteConfi
   const max = typeof fm.toc_max_heading_level === "number" ? fm.toc_max_heading_level : (site.tableOfContents?.maxHeadingLevel ?? DEFAULT_TOC.maxHeadingLevel);
   return {
     toc: headings.filter((h) => h.level >= Math.max(2, min) && h.level <= max).map((h) => ({ id: h.id, text: h.text, level: h.level })),
-    anchors: headings.map((h) => h.id),
+    anchors: [...headings.map((h) => h.id), ...footnoteAnchors(body)],
   };
 }
 
@@ -341,7 +342,7 @@ export function buildProjectModel(source: ProjectSource, opts: BuildProjectModel
     const srcFm = (src.frontMatter ?? {}) as DocFrontMatter;
     const ident = docIdentity(src.path, srcFm, { numberPrefixParser: parsePrefixes });
     const slug = docSlug(src.path, srcFm, { numberPrefixParser: parsePrefixes });
-    const permalink = joinUrl(versionBase, slug);
+    const permalink = joinDocUrl(versionBase, slug);
     const cTitle = contentTitle(page.body ?? "");
     const title = frontMatterTitleOf(fm) ?? cTitle ?? ident.baseId;
     const { toc, anchors } = tocOf(page.body ?? "", fm, site);
@@ -430,8 +431,15 @@ export function buildProjectModel(source: ProjectSource, opts: BuildProjectModel
   for (const [sid, items] of Object.entries(resolved.internal)) {
     for (const id of sidebarDocIds(items)) membership.set(id, sid);
   }
+  // Docusaurus: doc pagination skips unlisted docs (and categories linking to
+  // one); generated index pagination does not.
   const navs = new Map<string, NavItem[]>();
-  for (const [sid, items] of Object.entries(resolved.internal)) navs.set(sid, sidebarNavigation(items));
+  const indexNavs = new Map<string, NavItem[]>();
+  for (const [sid, items] of Object.entries(resolved.internal)) {
+    const all = sidebarNavigation(items, { includeUnlisted: true });
+    indexNavs.set(sid, all);
+    navs.set(sid, all.filter((n) => !(n.kind === "doc" && docsById.get(n.docId)?.unlisted)));
+  }
 
   for (const doc of docs) {
     const fm = doc.frontMatter ?? {};
@@ -469,7 +477,7 @@ export function buildProjectModel(source: ProjectSource, opts: BuildProjectModel
   const generatedIndexes: GeneratedIndexPage[] = [];
   const seenIndex = new Set<string>();
   for (const [sid, items] of Object.entries(resolved.internal)) {
-    const nav = navs.get(sid)!;
+    const nav = indexNavs.get(sid)!;
     for (const cat of generatedIndexCategories(items)) {
       if (cat.link?.kind !== "generatedIndex" || seenIndex.has(cat.link.permalink)) continue;
       seenIndex.add(cat.link.permalink);
