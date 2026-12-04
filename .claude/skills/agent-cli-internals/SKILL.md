@@ -11,7 +11,7 @@ Read [CLAUDE.md](../../../CLAUDE.md) ("CLI & MCP", "Contracts for parallel agent
 
 The admin (`src/features/`), the CLI (`agent/commands/`), the MCP server (`agent/mcp/server.ts`) and the in-admin assistant all call `src/ops/` over the `DataStore` API. A business rule in a command is a bug: move it to an op, test it there (`setupTestDocs()` from `src/ops/testing.ts`), call it from every door.
 
-- **AI tools** are declared once in `src/ai/tools.ts` (`AI_TOOLS`); extensions add theirs with `registerAiTool`. Every door lists `listAiTools()`. Handlers call ops only and return compact JSON (`summarizeDoc`, `docDetails`). `publish_site` needs a target: the front door installs `setPublishTargetResolver` (the CLI session does it in `tools call` and `mcp`).
+- **AI tools** are declared once in `src/ai/tools.ts` (`AI_TOOLS`); extensions add theirs with `registerAiTool` (lives in the dependency-free `src/ai/registry.ts` with the `AiTool` / `JsonSchema` types, re-exported by `tools.ts`, so the extension runtime does not pull the catalog). Every door lists `listAiTools()`. Handlers call ops only and return compact JSON (`summarizeDoc`, `docDetails`). `publish_site` needs a target: the front door installs `setPublishTargetResolver` (the CLI session does it in `tools call` and `mcp`).
 - A new tool needs a precise description, a JSON schema (inputs are validated by `callTool` / `checkToolInput` before the handler) and `mutating` set right. Add it to `EXPECTED` in `src/ai/tools.test.ts` and to `website/docs/reference/ai-tools.md`.
 
 ## CLI architecture

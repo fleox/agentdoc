@@ -79,8 +79,8 @@ export async function runDoctor(alias: string | undefined, dir: string | undefin
         const lint = o.lintProject(session.ctx, { all: true, minSeverity: "warning" });
         add(
           lint.stats.errors
-            ? { id: "lint", status: "fail", message: `Lint: ${lint.stats.errors} error(s), ${lint.stats.warnings} warning(s).`, fix: "`agentdoc lint` lists each issue with a fix; publishing is refused until errors are fixed." }
-            : { id: "lint", status: lint.stats.warnings ? "warn" : "ok", message: `Lint: no errors, ${lint.stats.warnings} warning(s).`, ...(lint.stats.warnings ? { fix: "`agentdoc lint --min-severity warning`." } : {}) },
+            ? { id: "lint", status: "fail", message: `${lint.stats.errors} error(s), ${lint.stats.warnings} warning(s).`, fix: "`agentdoc lint` lists each issue with a fix; publishing is refused until errors are fixed." }
+            : { id: "lint", status: lint.stats.warnings ? "warn" : "ok", message: `no errors, ${lint.stats.warnings} warning(s).`, ...(lint.stats.warnings ? { fix: "`agentdoc lint --min-severity warning`." } : {}) },
         );
       } catch (err) {
         const e = toCliError(err);

@@ -4,11 +4,14 @@ import { useTranslation } from "react-i18next";
 import { Save } from "lucide-react";
 import { Button, FieldRow, Input, SectionCard } from "../../components/ui";
 import { toast } from "../../shared/lib/toast";
-import { DEFAULT_MODEL, loadSettings, saveSettings } from "./runtime";
+import { DEFAULT_MODEL, loadSettings, saveSettings } from "./settings";
 
 export function AssistantSettingsSection() {
   const { t } = useTranslation("assistant");
   const [s, setS] = useState(loadSettings);
+  // Save is enabled once the form differs from what is saved (like General / Docs).
+  const [saved, setSaved] = useState(() => JSON.stringify(loadSettings()));
+  const dirty = JSON.stringify({ ...s, apiKey: s.apiKey.trim() }) !== saved;
   return (
     <SectionCard
       title={t("settings.title")}
@@ -18,8 +21,10 @@ export function AssistantSettingsSection() {
           size="sm"
           variant="primary"
           icon={<Save />}
+          disabled={!dirty}
           onClick={() => {
             saveSettings(s);
+            setSaved(JSON.stringify(loadSettings()));
             toast.success(t("settings.saved"));
           }}
         >

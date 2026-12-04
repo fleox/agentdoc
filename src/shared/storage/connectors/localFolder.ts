@@ -1,5 +1,5 @@
 import i18n from "../../../i18n";
-import { toast } from "../../lib/toast";
+import { reportStorageError } from "../http";
 import {
   createLocalFsTransport,
   ensureFolderPermission,
@@ -39,7 +39,7 @@ export function createLocalFolderConnector(settings: LocalFolderSettings): Stora
     const handle = await loadFolderHandle(settings.handleKey || LOCAL_PUBLISH_HANDLE_KEY);
     if (!handle || !(await ensureFolderPermission(handle, false))) {
       const message = i18n.t("storage.errors.folderAccess");
-      toast.error(message);
+      reportStorageError(message);
       throw new StorageError(message, 403);
     }
     transport = createLocalFsTransport(handle);

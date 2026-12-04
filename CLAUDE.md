@@ -175,7 +175,12 @@ Ported from AgentCRM's runtime (see `SHARED.md`); full author guide in `plugin/s
   admin load the same enabled extensions, so both builds are identical. Publish filters are typed in `src/core/pluginRegistry.ts`
   (`DOC_FILTERS`: `markdown.source`, `page.head`, `page.bodyEnd`, `page.html`, `publish.extraFiles`).
 - **Safety**: installing an extension runs code → admin only, explicit "I trust the author" in the UI, plan + `--yes` in the CLI,
-  never an AI tool. Safe mode: `?safe=1` in the admin, `AGENTDOC_SAFE=1` in the CLI.
+  never an AI tool. Safe mode: `?safe=1` (or Shift held while the admin boots) in the admin, `AGENTDOC_SAFE=1` in the CLI.
+- **Admin main chunk stays lean**: the shell never imports statically the AI catalog (`src/ai/tools.ts`), the engine index / publisher
+  (`src/ops/index.ts`, `src/ops/publish.ts`, `src/publish/build.ts`), the themes (`src/themes/index.ts`), the extension runtime /
+  registry / package (JSZip). Light mirrors exist for the shell: `src/ai/registry.ts` (AI tool types + `registerAiTool`),
+  `src/themes/catalog.ts` (theme list + appearance defaults), `src/extensions/safeMode.ts`; ExtensionHost loads the runtime as a lazy
+  chunk (`features/customize/extensionHostRuntime.ts`). `src/app/mainChunk.test.ts` walks the static import graph from `main.tsx`.
 - **Appearance of the published site** (`src/appearance/`, `src/ops/appearance.ts`, doc `config/appearance`): accent (OKLCH scale),
   neutral, radius, fonts, shiki code theme pair, logo / dark logo / favicon (published under `theme-assets/brand/`), custom CSS,
   presets. Only explicit values are stored (no appearance = byte-identical build). Themes consume it through

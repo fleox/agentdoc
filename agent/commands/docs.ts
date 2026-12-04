@@ -78,7 +78,10 @@ export const docsCommand: Command = {
           const { summarizeDoc } = await tools();
           const docs = listDocs(ctx, { ...ro, ...(listDir ? { dir: listDir } : {}), ...(strOpt(options, "query") ? { query: strOpt(options, "query") } : {}), ...(boolOpt(options, "no-drafts") ? { includeDrafts: false } : {}) });
           return { total: docs.length, docs: docs.map(summarizeDoc) };
-        }, (r) => table(r.docs as Record<string, unknown>[], ["ref", "title", "permalink", "sidebarPosition"]));
+        }, (r) => {
+          const rows = (r.docs as Record<string, unknown>[]).map((d) => ({ ...d, title: d.draft === true ? `${String(d.title ?? "")} (draft)` : d.title, position: d.sidebarPosition }));
+          return `${table(rows, ["ref", "title", "permalink", "position"], { right: ["position"] })}\n${r.total} doc(s).`;
+        });
       case "get": {
         const ref = positional(positionals, 1, "doc ref", "docs get <ref>");
         return withSession(io, sessionOpts, {}, async ({ ctx }) => {

@@ -12,7 +12,13 @@
 //   style.css       optional — CSS published with the site
 //   client.js       optional — vanilla JS published with the site
 
-import JSZip from "jszip";
+import type JSZip from "jszip";
+
+// JSZip (~100 kB) is loaded on demand: validatePackage / fingerprint /
+// rewriteRuntimeImports are used at admin boot and must not pull it in.
+async function loadJsZip(): Promise<typeof JSZip> {
+  return (await import("jszip")).default;
+}
 import { EXTENSION_API_VERSION, EXTENSION_LIMITS, EXTENSION_MIN_API_VERSION, isCompatibleApiVersion, RUNTIME_SPECIFIERS } from "./api";
 import { EXTENSION_KINDS, type ExtensionFiles, type ExtensionManifest, type ExtensionPackage } from "./types";
 
@@ -159,7 +165,7 @@ export async function readExtensionZip(data: ZipInput): Promise<ExtensionPackage
   if (size > EXTENSION_LIMITS.zip) throw new ExtensionPackageError("tooLarge", `The ZIP is larger than ${EXTENSION_LIMITS.zip / 1024 / 1024} MB.`);
   let zip: JSZip;
   try {
-    zip = await JSZip.loadAsync(data);
+    zip = await (await loadJsZip()).loadAsync(data);
   } catch (err) {
     throw new ExtensionPackageError("invalidZip", `Not a valid ZIP file (${(err as Error).message}).`);
   }
@@ -189,7 +195,7 @@ export async function readExtensionZip(data: ZipInput): Promise<ExtensionPackage
 // Builds the ZIP of a package (manifest.json + bundle.js [+ style.css] [+ client.js]).
 export async function packExtension(pkg: ExtensionPackage): Promise<Uint8Array> {
   const valid = validatePackage(pkg);
-  const zip = new JSZip();
+  const zip = new (await loadJsZip())();
   zip.file("manifest.json", JSON.stringify(valid.manifest, null, 2) + "\n");
   zip.file("bundle.js", valid.files["bundle.js"]);
   if (valid.files["style.css"]) zip.file("style.css", valid.files["style.css"]);

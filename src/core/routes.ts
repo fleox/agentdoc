@@ -239,14 +239,52 @@ export function tagsBasePath(c: VersionUrlContext): string {
   return joinUrl(versionBasePath(c), "tags");
 }
 
-/** lodash kebabCase (what Docusaurus uses for inline tags). */
+/**
+ * lodash kebabCase (what Docusaurus uses for inline tags). A label with no
+ * word at all ("++", ":") gets a stable file-safe slug (Docusaurus would
+ * put such a tag on the tags index route itself).
+ */
 export function tagSlug(label: string): string {
-  return kebabCase(label) || encodeURIComponent(label.toLowerCase());
+  return kebabCase(label) || `tag-${shortHash(label)}`;
+}
+
+function shortHash(s: string): string {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193);
+  return (h >>> 0).toString(16).padStart(8, "0");
+}
+
+// Characters that can't be in a file / folder name on Windows or common
+// static hosts (+ `%` / `#`, which break the URL → file mapping), and
+// Windows device names.
+const UNSAFE_FILE_CHARS = /[<>:"\\|?*#%\u0000-\u001f\u007f]/;
+const WINDOWS_RESERVED = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\..*)?$/i;
+
+/**
+ * An explicit tag permalink made safe as a folder path. Docusaurus uses it
+ * verbatim (`normalizeUrl([tagsBase, permalink])`): we do too whenever it
+ * is file-safe — the common case, so URLs stay identical. A segment with a
+ * character a file name can't hold (`:` `?` `*` `"` `<` `>` `|` `\`, `#`,
+ * `%`, control characters), a trailing dot / space or a Windows device
+ * name is slugified with the inline-tag rule (kebabCase); `.` / `..`
+ * segments are dropped (they would leave the tags folder).
+ */
+export function safeTagPermalink(permalink: string): string {
+  return trimSlashes(permalink)
+    .split("/")
+    .filter((seg) => seg !== "" && seg !== "." && seg !== "..")
+    .map((seg) => {
+      if (!UNSAFE_FILE_CHARS.test(seg) && !/[. ]$/.test(seg) && !WINDOWS_RESERVED.test(seg)) return seg;
+      const slug = tagSlug(seg);
+      return WINDOWS_RESERVED.test(slug) ? `${slug}-tag` : slug;
+    })
+    .join("/");
 }
 
 export function normalizeTag(tag: string | { label: string; permalink?: string }, tagsBase: string): { label: string; permalink: string } {
-  if (typeof tag === "string") return { label: tag, permalink: joinUrl(tagsBase, tagSlug(tag)) };
-  return { label: tag.label, permalink: joinUrl(tagsBase, tag.permalink ? trimSlashes(tag.permalink) : tagSlug(tag.label)) };
+  if (typeof tag === "string") return { label: tag, permalink: joinUrl(tagsBase, safeTagPermalink(tagSlug(tag))) };
+  const explicit = tag.permalink ? safeTagPermalink(tag.permalink) : "";
+  return { label: tag.label, permalink: joinUrl(tagsBase, explicit || tagSlug(tag.label)) };
 }
 
 /** Removes the site baseUrl from a site path ("/base/a/b" → "/a/b"); null when outside. */

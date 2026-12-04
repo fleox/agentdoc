@@ -11,6 +11,7 @@ import { paths } from "../../app/paths";
 import { addLocale, listLocales, removeLocale, translationStatus } from "../../ops/locales";
 import type { TranslationStatusEntry } from "../../ops/contract";
 import { cn } from "../../shared/lib/utils";
+import { suggestedLocales } from "./localeSuggestions";
 
 const STATUS_CLASS = {
   missing: "bg-surface-100 text-surface-500 dark:bg-surface-800",
@@ -152,25 +153,12 @@ export function TranslationsPage() {
           </>
         )}
       </div>
-      {adding && <AddLocaleDialog onClose={() => setAdding(false)} />}
+      {adding && <AddLocaleDialog existing={(locales.data ?? []).map((l) => l.code).concat(def)} onClose={() => setAdding(false)} />}
     </div>
   );
 }
 
-const COMMON = [
-  ["fr", "Français"],
-  ["de", "Deutsch"],
-  ["es", "Español"],
-  ["it", "Italiano"],
-  ["pt-BR", "Português (Brasil)"],
-  ["ja", "日本語"],
-  ["zh-Hans", "简体中文"],
-  ["ko", "한국어"],
-  ["ar", "العربية"],
-  ["en", "English"],
-];
-
-function AddLocaleDialog({ onClose }: { onClose(): void }) {
+function AddLocaleDialog({ existing, onClose }: { existing: string[]; onClose(): void }) {
   const { t } = useTranslation("translations");
   const ctx = useOps();
   const [code, setCode] = useState("");
@@ -200,7 +188,7 @@ function AddLocaleDialog({ onClose }: { onClose(): void }) {
     >
       <form data-form-type="other" className="space-y-3" onSubmit={(e) => e.preventDefault()}>
         <div className="flex flex-wrap gap-1">
-          {COMMON.map(([c, l]) => (
+          {suggestedLocales(existing).map(([c, l]) => (
             <button
               key={c}
               type="button"

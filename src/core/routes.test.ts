@@ -125,6 +125,43 @@ describe("files and store ids", () => {
   });
 });
 
+describe("tag permalinks are file-safe", () => {
+  it("keeps file-safe explicit permalinks verbatim (Docusaurus normalizeUrl)", () => {
+    expect(normalizeTag({ label: "API", permalink: "/Api_v2/sub" }, "/t").permalink).toBe("/t/Api_v2/sub");
+    expect(normalizeTag({ label: "x", permalink: "a--b" }, "/t").permalink).toBe("/t/a--b");
+  });
+  it.each([
+    ["c:plus", "c-plus"],
+    ["/ns:tag/", "ns-tag"],
+    ['what?*"<>|', "what"],
+    ["a\\b", "a-b"],
+    ["50%", "50"],
+    ["c#", "c"],
+    ["trailing.", "trailing"],
+    ["../../etc", "etc"],
+    ["group/sub:x", "group/sub-x"],
+    ["CON", "con-tag"],
+    ["lpt1.txt", "lpt-1-txt"],
+  ])("slugifies %s", (permalink, out) => {
+    expect(normalizeTag({ label: "L", permalink }, "/t").permalink).toBe(`/t/${out}`);
+  });
+  it("falls back to the label, then to a stable slug, never to the tags index", () => {
+    expect(normalizeTag({ label: "My Tag", permalink: "/../." }, "/t").permalink).toBe("/t/my-tag");
+    expect(normalizeTag({ label: "My Tag", permalink: "::" }, "/t").permalink).toMatch(/^\/t\/tag-[0-9a-f]{8}$/);
+    const odd = normalizeTag("++", "/t").permalink;
+    expect(odd).toMatch(/^\/t\/tag-[0-9a-f]{8}$/);
+    expect(normalizeTag("++", "/t").permalink).toBe(odd);
+    expect(normalizeTag(":", "/t").permalink).not.toBe(odd);
+    expect(normalizeTag("Con", "/t").permalink).toBe("/t/con-tag");
+  });
+  it("produces file paths without characters unsafe on Windows", () => {
+    for (const permalink of ["a:b", "x?y", "q*r", "<h>", "p|q", "dir/na:me", "50%off", "C#"]) {
+      const route = normalizeTag({ label: "L", permalink }, "/docs/tags").permalink;
+      for (const file of routeToFilePaths(route)) expect(file).not.toMatch(/[<>:"\\|?*#%]/);
+    }
+  });
+});
+
 describe("tag slugs (lodash kebabCase)", () => {
   it.each([
     ["Getting Started", "getting-started"],

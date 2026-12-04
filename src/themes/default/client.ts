@@ -7,7 +7,14 @@
 /** Inline <head> script: applies the color mode, hidden sidebar and dismissed announcement before first paint. */
 export const HEAD_SCRIPT = `(function(){try{var d=document.documentElement,ls=window.localStorage;var s=d.getAttribute('data-color-switch')==='off'?null:ls.getItem('theme');var m=s||d.getAttribute('data-default-mode')||'light';if(!s&&d.getAttribute('data-respect-prefers')==='true'&&window.matchMedia)m=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';d.setAttribute('data-theme',m);if(ls.getItem('agentdoc.sidebar.hidden')==='true')d.setAttribute('data-sidebar-hidden','true');var a=ls.getItem('agentdoc.announcement.dismiss');if(a){var st=document.createElement('style');st.textContent='.announcement-bar[data-announcement-id="'+a.replace(/[^\\w-]/g,'')+'"]{display:none}';document.head.appendChild(st)}}catch(e){}})();`;
 
-export const MERMAID_URL = "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs";
+// Mermaid is loaded from jsDelivr, pinned, with Subresource Integrity. The
+// self-contained classic build (mermaid.min.js, sets globalThis.mermaid) is
+// used on purpose: the ESM build imports dozens of chunks through import(),
+// which SRI cannot cover. MERMAID_INTEGRITY = sha384 of that exact file
+// (checked identical to dist/mermaid.min.js of the npm tarball); bump both
+// together.
+export const MERMAID_URL = "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js";
+export const MERMAID_INTEGRITY = "sha384-rbtjAdnIQE/aQJGEgXrVUlMibdfTSa4PQju4HDhN3sR2PmaKFzhEafuePsl9H/9I";
 
 export const CLIENT_JS = String.raw`(function () {
   "use strict";
@@ -183,15 +190,30 @@ export const CLIENT_JS = String.raw`(function () {
     $all(".markdown .anchor").forEach(function (h) { if (byId[h.id]) io.observe(h); });
   }
 
-  // Mermaid (only on pages with diagrams), from a pinned CDN build.
+  // Mermaid (only on pages with diagrams), from a pinned CDN build checked
+  // with Subresource Integrity (a tampered file is refused by the browser).
   var MERMAID_SRC = "${MERMAID_URL}";
+  var MERMAID_SRI = "${MERMAID_INTEGRITY}";
+  function loadMermaid() {
+    return new Promise(function (resolve, reject) {
+      if (window.mermaid) return resolve(window.mermaid);
+      var s = d.createElement("script");
+      s.src = MERMAID_SRC;
+      s.integrity = MERMAID_SRI;
+      s.crossOrigin = "anonymous";
+      s.referrerPolicy = "no-referrer";
+      s.onload = function () { window.mermaid ? resolve(window.mermaid) : reject(new Error("mermaid")); };
+      s.onerror = reject;
+      d.head.appendChild(s);
+    });
+  }
   var mermaidLoading = null;
   function renderMermaid(rerender) {
     var nodes = $all("pre.mermaid");
     if (!nodes.length) return;
     if (rerender) nodes.forEach(function (n) { if (n.getAttribute("data-source")) { n.textContent = n.getAttribute("data-source"); n.removeAttribute("data-processed"); } });
     else nodes.forEach(function (n) { n.setAttribute("data-source", n.textContent); });
-    mermaidLoading = mermaidLoading || import(MERMAID_SRC).then(function (m) { return m.default; });
+    mermaidLoading = mermaidLoading || loadMermaid();
     mermaidLoading.then(function (mermaid) {
       mermaid.initialize({ startOnLoad: false, theme: root.getAttribute("data-theme") === "dark" ? "dark" : "default", securityLevel: "strict" });
       return mermaid.run({ nodes: nodes });

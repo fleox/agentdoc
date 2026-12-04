@@ -6,6 +6,34 @@ import { StorageError, type StorageAction } from "./types";
 // OR network/CORS) is surfaced via the global toast system in addition
 // to throwing — so calling code can still react locally (inline error
 // states, retry buttons) while the user gets an immediate visible alert.
+//
+// Probes (testStorageConnection: setup wizard, Settings "Test connection")
+// show their own inline result: they run inside withQuietStorageErrors(),
+// which keeps the errors thrown but drops the toasts (otherwise a failed
+// test showed one "check the storage credentials in Settings" toast per
+// request next to the inline error).
+
+let quietDepth = 0;
+
+/** Runs `fn` without storage error toasts (errors are still thrown). */
+export async function withQuietStorageErrors<T>(fn: () => Promise<T>): Promise<T> {
+  quietDepth++;
+  try {
+    return await fn();
+  } finally {
+    quietDepth--;
+  }
+}
+
+/** True inside withQuietStorageErrors(). */
+export function storageErrorsQuiet(): boolean {
+  return quietDepth > 0;
+}
+
+/** The toast of a storage failure, unless a probe is running. */
+export function reportStorageError(message: string): void {
+  if (!quietDepth) toast.error(message);
+}
 
 export function actionLabel(action: StorageAction): string {
   return i18n.t(`storage.actions.${action}`);
@@ -71,7 +99,7 @@ export async function performRequest(
   } catch (err) {
     // AbortError is an explicit user-initiated cancel — never toast it.
     if ((err as { name?: string })?.name === "AbortError") throw err;
-    toast.error(i18n.t("storage.errors.network", { action: actionLabel(action) }));
+    reportStorageError(i18n.t("storage.errors.network", { action: actionLabel(action) }));
     throw err;
   }
   if (res.ok) return res;
@@ -80,7 +108,7 @@ export async function performRequest(
   // suppress it. Skip the toast there.
   const isSilenced = (action === "delete" || action === "deleteFolder") && res.status === 404;
   const message = buildErrorMessage(action, res.status, body);
-  if (!isSilenced) toast.error(message);
+  if (!isSilenced) reportStorageError(message);
   throw new StorageError(message, res.status, body);
 }
 
@@ -91,6 +119,6 @@ export function unsupported(action: StorageAction, connectorId: string): Storage
     action: actionLabel(action),
     connector: connectorId,
   });
-  toast.error(message);
+  reportStorageError(message);
   return new StorageError(message, 501);
 }

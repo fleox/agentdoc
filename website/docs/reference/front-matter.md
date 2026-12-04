@@ -18,7 +18,7 @@ Front matter is the YAML block at the top of a Markdown file. AgentDoc uses the 
 | `sidebar_class_name`, `sidebar_custom_props` | Passed to the sidebar item. |
 | `displayed_sidebar` | Sidebar shown with this page (`null` for none). |
 | `slug` | Custom URL: `/x` relative to the docs base, `x` relative to the folder. |
-| `tags`, `keywords` | Tags (with a tag page) and meta keywords. |
+| `tags`, `keywords` | Tags (with a tag page) and meta keywords. A tag is a label (`- Getting Started` → `/tags/getting-started`, as in Docusaurus) or `{ label, permalink }`; a permalink is used as written unless it holds characters a file name can't (`:` `?` `*` `"` `<` `>` `\|` `#` `%`, backslash), in which case that part is slugified like a label (`c:plus` → `c-plus`). |
 | `image` | Social card of the page. |
 | `hide_title`, `hide_table_of_contents` | Hide the H1 / the table of contents. |
 | `toc_min_heading_level`, `toc_max_heading_level` | Levels in the table of contents. |

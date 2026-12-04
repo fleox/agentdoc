@@ -4,6 +4,10 @@ import "./index.css";
 import { App } from "./app/App";
 import { registerFeatures } from "./app/featureRegistry";
 import { FEATURES } from "./features";
+import { trackSafeModeKey } from "./extensions/safeMode";
+
+// Holding Shift while the admin boots = safe mode (no extension is loaded).
+trackSafeModeKey();
 
 registerFeatures(FEATURES);
 

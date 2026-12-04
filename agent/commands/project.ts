@@ -5,7 +5,7 @@ import { installBrowserEnv } from "../browserEnv";
 import { CliError, printResult } from "../output";
 import { isProjectDir, openSession, PROJECT_CONFIG_FILE, withSession, type DocSession } from "../ops/session";
 import type { Command } from "./types";
-import { boolOpt, confirmOrPlan, listOpt, LOCALE_OPTION, numOpt, positional, PROJECT_OPTIONS, refOpts, SITE_OPTION, strOpt, usage, VERSION_OPTION, YES_OPTION } from "./util";
+import { boolOpt, confirmOrPlan, formatLintIssues, listOpt, LOCALE_OPTION, numOpt, positional, PROJECT_OPTIONS, refOpts, shellArg, SITE_OPTION, strOpt, usage, VERSION_OPTION, YES_OPTION } from "./util";
 
 // Project-level commands: init, import / export Docusaurus, build, publish,
 // lint, reference generation. Everything goes through src/ops.
@@ -159,7 +159,17 @@ export const buildCommand: Command = {
       if (boolOpt(options, "clean")) (await import("node:fs")).rmSync(out, { recursive: true, force: true });
       const files = writeProjectFiles(out, build.files);
       return { out, files, routes: build.routes.length, warnings: build.warnings, ms: Date.now() - started };
-    }, (r) => [`Built ${r.routes} route(s), ${r.files} file(s) into ${r.out} in ${r.ms} ms.`, ...r.warnings.map((w) => `warning: ${w}`), "Preview with live reload: agentdoc serve --no-admin"].join("\n"));
+    }, (r) => {
+      // `serve` takes the project folder as --project (its --dir is the admin folder).
+      const site = strOpt(options, "site");
+      const dir = strOpt(options, "dir");
+      const where = site ? ` --site ${shellArg(site)}` : dir ? ` --project ${shellArg(dir)}` : "";
+      return [
+        `Built ${r.routes} route(s), ${r.files} file(s) into ${r.out} in ${(r.ms / 1000).toFixed(1)} s.`,
+        ...r.warnings.map((w) => `warning: ${w}`),
+        `Preview with live reload: agentdoc serve --no-admin${where}`,
+      ].join("\n");
+    });
   },
 };
 
@@ -185,7 +195,7 @@ export const lintCommand: Command = {
       return { ok: errors === 0, ...report };
     }, (r) =>
       [
-        ...r.issues.map((i) => `${i.severity.padEnd(7)} ${i.rule.padEnd(20)} ${i.file ?? ""}${i.line ? `:${i.line}` : ""}  ${i.message}${i.fix ? `\n        fix: ${i.fix.description}` : ""}`),
+        ...formatLintIssues(r.issues),
         `${r.stats.docs} doc(s): ${r.stats.errors} error(s), ${r.stats.warnings} warning(s), ${r.stats.infos} info(s).`,
       ].join("\n"),
     );
@@ -209,7 +219,8 @@ export const publishCommand: Command = {
     let failed = false;
     const code = await withSession(io, options, { write: true }, async (session) => {
       const { sessionPublishTarget } = await import("../ops/session");
-      const target = await sessionPublishTarget(session, strOpt(options, "out"));
+      const out = strOpt(options, "out");
+      const target = await sessionPublishTarget(session, out);
       if (!target) {
         throw new CliError("no-hosting", `${session.label} has no hosting to publish to.`, "Publish into a folder with --out <dir> (then copy it to any static host), or register the site with a hosting (`agentdoc install --plan …`).", 2);
       }
@@ -221,7 +232,9 @@ export const publishCommand: Command = {
         const plan = { target: target.id, siteUrl: report.siteUrl ?? target.siteUrl ?? null, upload: report.plan.upload.length, uploadSample: report.plan.upload.slice(0, 40), unchanged: report.plan.skip, delete: report.plan.delete, lintErrors: lint.stats.errors, lintIssues: lint.issues.slice(0, 20), warnings: report.warnings };
         confirmOrPlan(io, options, plan, () =>
           [
-            `Publish ${session.label} to ${target.id}${plan.siteUrl ? ` (${plan.siteUrl})` : ""}: ${plan.upload} file(s) to upload, ${plan.unchanged} unchanged, ${plan.delete.length} to delete.`,
+            `Publish ${session.label} to ${out ? `the folder ${resolve(out)}` : target.id}${plan.siteUrl ? ` (${plan.siteUrl})` : ""}: ${plan.upload} file(s) to upload, ${plan.unchanged} unchanged, ${plan.delete.length} to delete.`,
+            ...(plan.delete.length ? [`  delete: ${plan.delete.slice(0, 10).join(", ")}${plan.delete.length > 10 ? `, … (+${plan.delete.length - 10})` : ""}`] : []),
+            ...report.warnings.map((w) => `warning: ${w}`),
             ...(lint.stats.errors ? [`Lint: ${lint.stats.errors} error(s) — fix them first (\`agentdoc lint\`) or pass --allow-lint-errors.`] : ["Lint: no errors."]),
           ].join("\n"),
         );

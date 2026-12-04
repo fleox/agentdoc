@@ -24,27 +24,12 @@ import { getStats } from "../ops/stats";
 import { createVersion, listVersions } from "../ops/versions";
 import { CUSTOMIZE_TOOLS } from "./customizeTools";
 
-export type JsonSchema = {
-  type?: string | string[];
-  description?: string;
-  properties?: Record<string, JsonSchema>;
-  required?: string[];
-  items?: JsonSchema;
-  enum?: readonly unknown[];
-  additionalProperties?: boolean | JsonSchema;
-  default?: unknown;
-  minimum?: number;
-  maximum?: number;
-};
+import { findExtensionAiTool, listExtensionAiTools, reserveBuiltinToolNames, type AiTool, type JsonSchema } from "./registry";
 
-export interface AiTool<I = Record<string, unknown>> {
-  name: string;
-  description: string;
-  inputSchema: JsonSchema & { type: "object" };
-  // Writes data or files (the assistant asks for confirmation, MCP annotates it).
-  mutating: boolean;
-  handler(ctx: OpsContext, input: I): Promise<unknown> | unknown;
-}
+// Types and the extension-tool registry live in ./registry (dependency-free,
+// so the extension runtime does not pull this catalog); re-exported here.
+export type { AiTool, JsonSchema } from "./registry";
+export { registerAiTool, subscribeAiTools } from "./registry";
 
 // ─── Publish target (set by the front door) ─────────────────────────────
 
@@ -722,36 +707,17 @@ export const AI_TOOLS: AiTool[] = [
 
 // ─── Registry ───────────────────────────────────────────────────────────
 
-const TOOL_NAME_RE = /^[a-z][a-z0-9_]{0,63}$/;
-const extraTools = new Map<string, AiTool>();
-const toolListeners = new Set<() => void>();
+reserveBuiltinToolNames(AI_TOOLS.map((t) => t.name));
 
-// Extension modules add tools (unregister with the returned function).
-// They are mutating unless they say otherwise.
-export function registerAiTool(tool: AiTool): () => void {
-  if (!tool || typeof tool.name !== "string" || !TOOL_NAME_RE.test(tool.name)) throw new Error(`Invalid AI tool name "${String(tool?.name)}" (snake_case, ≤ 64 chars).`);
-  if (typeof tool.handler !== "function") throw new Error(`AI tool "${tool.name}" needs a handler.`);
-  if (!tool.inputSchema || tool.inputSchema.type !== "object") throw new Error(`AI tool "${tool.name}" needs an object inputSchema.`);
-  if (AI_TOOLS.some((t) => t.name === tool.name) || extraTools.has(tool.name)) throw new Error(`AI tool "${tool.name}" already exists.`);
-  extraTools.set(tool.name, { ...tool, mutating: tool.mutating !== false });
-  for (const l of [...toolListeners]) l();
-  return () => {
-    if (extraTools.delete(tool.name)) for (const l of [...toolListeners]) l();
-  };
-}
-
-// Built-in tools followed by the tools of loaded extension modules.
+// Built-in tools followed by the tools of loaded extension modules
+// (src/ai/registry.ts).
 export function listAiTools(): AiTool[] {
-  return extraTools.size ? [...AI_TOOLS, ...extraTools.values()] : AI_TOOLS;
-}
-
-export function subscribeAiTools(listener: () => void): () => void {
-  toolListeners.add(listener);
-  return () => toolListeners.delete(listener);
+  const extra = listExtensionAiTools();
+  return extra.length ? [...AI_TOOLS, ...extra] : AI_TOOLS;
 }
 
 export function findTool(name: string): AiTool | undefined {
-  return AI_TOOLS.find((t) => t.name === name) ?? extraTools.get(name);
+  return AI_TOOLS.find((t) => t.name === name) ?? findExtensionAiTool(name);
 }
 
 function jsonTypeOf(value: unknown): string {

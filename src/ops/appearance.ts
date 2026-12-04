@@ -20,7 +20,8 @@ import {
   type SiteAppearance,
 } from "../appearance";
 import type { StoredDoc } from "../data/types";
-import { getTheme } from "../themes";
+// Not ../themes: that is the renderer (templates, CSS), kept out of the admin main chunk.
+import { themeAppearance } from "../themes/catalog";
 import { assertCan, emit, OpsError, type OpsContext } from "./context";
 import { getSiteConfig } from "./site";
 
@@ -45,7 +46,7 @@ function themeOf(ctx: OpsContext) {
   } catch {
     id = undefined;
   }
-  return getTheme(id);
+  return themeAppearance(id);
 }
 
 /** The effective appearance + the explicit values. */

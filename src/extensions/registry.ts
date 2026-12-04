@@ -6,7 +6,7 @@
 //                tools, MDX components, publish hooks, site CSS / JS
 // Everything is undone by deactivate() (disable, uninstall, upgrade).
 
-import { registerAiTool } from "../ai/tools";
+import { registerAiTool } from "../ai/registry";
 import "../publish/components/builtins";
 import { plugins } from "../core/pluginRegistry";
 import { getMdxComponent, registerMdxComponent, unregisterMdxComponent } from "../publish/components/registry";

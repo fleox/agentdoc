@@ -103,11 +103,43 @@ async function main() {
       await page.getByRole("button", { name: "Visual" }).click();
     });
 
+    await step("soft line breaks survive a visual edit", page, async () => {
+      await page.getByRole("button", { name: "Source" }).click();
+      const source = page.getByLabel("Markdown source");
+      await source.fill(`${await source.inputValue()}\n\nA paragraph wrapped\nby hand.\n`);
+      await page.getByRole("button", { name: "Visual" }).click();
+      const para = page.locator(".ProseMirror p").filter({ hasText: "by hand." });
+      await para.click();
+      await page.keyboard.press("End");
+      await page.keyboard.type(" Edited.");
+      await page.getByRole("button", { name: "Source" }).click();
+      const after = await page.getByLabel("Markdown source").inputValue();
+      assert.ok(after.includes("A paragraph wrapped\nby hand. Edited."), `the soft line break is kept:\n${after.slice(-120)}`);
+      await page.keyboard.press("ControlOrMeta+s");
+      await assertText(page, "[aria-live=polite]", /all changes saved/i);
+      await page.getByRole("button", { name: "Visual" }).click();
+    });
+
     await step("live preview", page, async () => {
       await page.getByRole("button", { name: /^Preview/ }).click();
       const frame = page.frameLocator("iframe[title=Preview]");
       await frame.getByText(EDIT, { exact: false }).first().waitFor({ timeout: 30_000 });
       await page.getByRole("button", { name: /^Preview/ }).click();
+    });
+
+    await step("settings: Save waits for a change, lazy sections load", page, async () => {
+      for (const section of ["general", "docs", "hosting", "assistant"]) {
+        await page.goto(`${server.url}#/settings/${section}`);
+        const save = page.getByRole("button", { name: "Save", exact: true }).first();
+        await save.waitFor();
+        assert.equal(await save.isDisabled(), true, `Settings → ${section}: Save is disabled until something changes`);
+      }
+      await page.locator('input[type="number"]').fill("2048"); // max tokens
+      assert.equal(await page.getByRole("button", { name: "Save", exact: true }).isDisabled(), false, "Settings → Assistant: Save is enabled after a change");
+      await page.goto(`${server.url}#/settings/extensions`);
+      await page.getByText("Drop an extension ZIP here", { exact: false }).waitFor({ timeout: 30_000 });
+      await page.goto(`${server.url}#/settings/design`);
+      await page.frameLocator("iframe").first().locator("body").waitFor({ timeout: 30_000 });
     });
 
     await step("publish dry run", page, async () => {

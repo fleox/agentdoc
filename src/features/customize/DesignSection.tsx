@@ -7,14 +7,9 @@ import { useTranslation } from "react-i18next";
 import { ImageUp, RotateCcw, Save, Trash2 } from "lucide-react";
 import { runOp, useDocsData, useOpsQuery } from "../../app/DocsDataContext";
 import { Button, confirmDialog, FieldRow, Input, Note, SectionCard, Select, Textarea } from "../../components/ui";
-import { APPEARANCE_KEYS, CODE_THEMES, FONTS, NEUTRALS, PRESETS, RADII, validateImageDataUrl, explicitAppearance, googleFontsHref, type SiteAppearance } from "../../appearance";
-import { effectiveTheme } from "../../extensions/publish";
+import { APPEARANCE_KEYS, CODE_THEMES, FONTS, NEUTRALS, PRESETS, RADII, validateImageDataUrl, type SiteAppearance } from "../../appearance";
 import { getAppearance, resetAppearance, setAppearance } from "../../ops/appearance";
 import { listDocs } from "../../ops/docs";
-import { renderPreview } from "../../ops/publish";
-import { getSiteConfig } from "../../ops/site";
-import { inlineThemeAssets } from "../../publish/preview";
-import { getTheme } from "../../themes";
 import { cn } from "../../shared/lib/utils";
 
 type Draft = Partial<SiteAppearance>;
@@ -80,15 +75,8 @@ function usePreview(draft: Draft, path: string | undefined, mode: "light" | "dar
     let cancelled = false;
     const timer = setTimeout(async () => {
       try {
-        const res = await renderPreview(ctx, { path, inlineAssets: false });
-        const base = getTheme(getSiteConfig(ctx).theme?.id);
-        const appearance = { ...explicitAppearance(base.appearanceDefaults), ...draft };
-        const theme = effectiveTheme(base, appearance);
-        let page = inlineThemeAssets(res.html, theme);
-        const font = googleFontsHref([appearance.font, appearance.headingFont]);
-        if (font && !page.includes(font)) page = page.replace("</head>", `<link rel="stylesheet" href="${font}"/></head>`);
-        // Color mode of the preview + links stay inside the frame.
-        page = page.replace(/<html([^>]*?)data-theme="[^"]*"/, `<html$1data-theme="${mode}"`).replace("</head>", '<base target="_blank"/><style>html{scroll-behavior:auto}</style></head>');
+        const { renderDesignPreview } = await import("./designPreview");
+        const page = await renderDesignPreview(ctx, path, draft, mode);
         if (!cancelled) setHtml(page);
       } catch (err) {
         if (!cancelled) setHtml(`<p style="font:14px system-ui;padding:1rem;color:#b91c1c">${String((err as Error).message ?? err).replace(/</g, "&lt;")}</p>`);

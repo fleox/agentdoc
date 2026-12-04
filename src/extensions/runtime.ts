@@ -26,7 +26,7 @@ import * as ReactI18next from "react-i18next";
 import { renderToStaticMarkup } from "react-dom/server";
 import * as opsModule from "../ops";
 import { plugins, type DocFilterHandler, type DocFilterName } from "../core/pluginRegistry";
-import { registerAiTool as registerTool, type AiTool } from "../ai/tools";
+import { registerAiTool as registerTool, type AiTool } from "../ai/registry";
 import { getMdxComponent, listMdxComponents, registerMdxComponent as registerComponent, unregisterMdxComponent } from "../publish/components/registry";
 import { renderAdmonition, renderDocCards } from "../publish/components/builtins";
 import { attrBool, attrString, parseLiteral } from "../publish/markdown/jsx";

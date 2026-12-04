@@ -36,6 +36,8 @@ AgentDoc never executes code found in content. In `.md` and `.mdx` files it rend
 - the components `Tabs` / `TabItem` (with `groupId`), `details` / `Details`, `Admonition`, `DocCardList`, `CodeBlock`, `Highlight`;
 - mermaid diagrams in ```` ```mermaid ```` fences.
 
+Mermaid diagrams are drawn in the reader's browser. On pages that have one, the published site loads mermaid 11.4.1 from jsDelivr (`cdn.jsdelivr.net`), pinned to that exact file and checked with Subresource Integrity: if the CDN served anything else, the browser refuses it and the diagram stays as its source text. Pages without a diagram load nothing from a CDN.
+
 `import` lines are not needed for these components. Anything else — other JSX components, expressions, `export` statements — is shown as text and listed by `agentdoc lint` under the rule `unsupported-mdx`, with the file and line.
 
 ## Leaving AgentDoc

@@ -80,8 +80,14 @@ export const statusCommand: Command = {
     };
     printResult(io, data, () =>
       [
-        `agentdoc ${info.version}${updateAvailable ? ` — ${latest} available` : latest ? " (latest)" : ""}`,
-        ...statuses.map((s) => `  ${s.alias.padEnd(20)} admin ${s.adminVersion ?? "-"}  ${s.state}${s.error ? ` (${s.error})` : ""}`),
+        `agentdoc ${info.version}${updateAvailable ? ` — ${latest} available` : latest ? " (latest)" : " (could not check npm for a newer release)"}`,
+        ...(statuses.length
+          ? statuses.map((s) => `  ${s.alias.padEnd(20)} admin ${s.adminVersion ?? "-"}  ${s.state}${s.error ? ` (${s.error})` : ""}`)
+          : [
+              alias
+                ? ""
+                : "No registered docs site. Commands work on the project folder you are in (or --dir <folder>); `agentdoc install --plan` registers a site with its hosted admin.",
+            ].filter(Boolean)),
         ...(data.advice.length ? ["", ...data.advice.map((a) => `- ${a}`)] : []),
       ].join("\n"),
     );

@@ -1,5 +1,6 @@
 import { createRemoteGitTransport } from "../git";
 import { resolveGitPagesToken, type GitPagesSettings } from "./connectors/gitPages";
+import { withQuietStorageErrors } from "./http";
 import { defaultConnectorId, getStorageConfig, instantiateStorageConnector } from "./registry";
 import { StorageError } from "./types";
 
@@ -7,7 +8,8 @@ import { StorageError } from "./types";
 // Proves the credentials work with as few side effects as possible:
 // git targets only check repo permissions (a probe commit would trigger
 // a Pages build), file targets write + read + list + delete a tiny probe
-// file. Copied from cms-ia (see SHARED.md).
+// file. Copied from cms-ia (see SHARED.md). The result is shown inline by
+// the caller: the requests run in withQuietStorageErrors (no error toasts).
 
 export const PROBE_PATH = ".agentdoc-probe.txt";
 
@@ -37,6 +39,10 @@ export async function testStorageConnection(
 ): Promise<ConnectionTestResult> {
   const missing = missingFields(connectorId, settings, opts.ignore);
   if (missing.length) return { ok: false, detail: `missing: ${missing.join(", ")}` };
+  return withQuietStorageErrors(() => probe(connectorId, settings));
+}
+
+async function probe(connectorId: string, settings: Record<string, unknown>): Promise<ConnectionTestResult> {
   try {
     if (connectorId === "git-pages") {
       const s = settings as unknown as GitPagesSettings;

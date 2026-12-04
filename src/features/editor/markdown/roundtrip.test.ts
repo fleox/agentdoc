@@ -83,4 +83,32 @@ describe("visual editor round-trip", () => {
     expect(semanticallyEqual(":::note\nx\n:::", ":::note\n\nx\n\n:::")).toBe(true);
     expect(semanticallyEqual("a", "b")).toBe(false);
   });
+
+  it("keeps soft line breaks of hand-wrapped paragraphs (no diff noise)", () => {
+    for (const s of [
+      "First line of a paragraph\nwrapped by hand\nthree times.",
+      "Text with **bold\nacross** lines and [a\nlink](./a.md).",
+      "- item that wraps\n  onto a second line\n- next",
+      "> quoted text\n> that wraps",
+      ":::note\n\nAn admonition\nwrapped.\n\n:::",
+      "Hard break\\\nthen soft\nbreak.",
+      "Look at this\n![diagram](./img/a.png)\nand that.",
+    ]) {
+      const out = roundTrip(s, ext());
+      expect(out).toBe(s);
+      expect(checkRoundTrip(s, ext()).ok).toBe(true);
+    }
+  });
+
+  it("writes a space instead when the next line would start a block", async () => {
+    const { softBreakOutput } = await import("../extensions/SoftBreak");
+    const text = (t: string) => ({ type: "text", isText: true, text: t });
+    expect(softBreakOutput(text("plain words"))).toBe("\n");
+    for (const t of ["# heading?", "- item?", "+ item", "* x", "> quote", "1. one", "2) two", "```js", "~~~", "===", "---", ":::note", "| a |", "<div>"]) {
+      expect(softBreakOutput(text(t))).toBe(" ");
+    }
+    expect(softBreakOutput(null)).toBe(" ");
+    expect(softBreakOutput({ type: { name: "hardBreak" } })).toBe(" ");
+    expect(softBreakOutput({ type: { name: "image" } })).toBe("\n");
+  });
 });

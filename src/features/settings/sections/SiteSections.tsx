@@ -6,7 +6,7 @@ import YAML from "yaml";
 import { Button, Checkbox, FieldRow, IconButton, Input, OpsErrorState, SectionCard, Select, Spinner, Textarea } from "../../../components/ui";
 import type { SiteConfig, StyleGuide } from "../../../core/types";
 import { useSiteDraft } from "./useSiteDraft";
-import { listThemes } from "../../../themes";
+import { listThemeSummaries as listThemes } from "../../../themes/catalog";
 
 function Section({ title, description, children }: { title: string; description?: string; children(d: ReturnType<typeof useSiteDraft> & { draft: SiteConfig }): ReactNode }) {
   const { t } = useTranslation("settings");

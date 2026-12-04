@@ -8,7 +8,7 @@ import { useTranslation } from "react-i18next";
 import { Download, PackagePlus, Palette, Settings2, Trash2, Upload } from "lucide-react";
 import { runOp, useDocsData, useOpsQuery } from "../../app/DocsDataContext";
 import { Badge, Button, Checkbox, confirmDialog, downloadBlob, EmptyState, Note, SectionCard, Switch } from "../../components/ui";
-import { isSafeMode } from "../../extensions/loader";
+import { isSafeMode } from "../../extensions/safeMode";
 import { packExtension, readExtensionZip } from "../../extensions/package";
 import { getModuleSettingsPage, listLoadedExtensions, subscribeLoadedExtensions } from "../../extensions/registry";
 import type { ExtensionPackage } from "../../extensions/types";

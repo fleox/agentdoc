@@ -5,11 +5,12 @@
 
 import type { OpsContext } from "../../ops/context";
 import { callTool, findTool, listAiTools, type AiTool } from "../../ai/tools";
-import { getSecret, setSecret } from "../../lib/runtimeConfig";
+// Settings live in ./settings (light: the Settings section must not pull the catalog).
+import type { AssistantSettings } from "./settings";
+export { DEFAULT_MODEL, loadSettings, saveSettings, type AssistantSettings } from "./settings";
 
 export const ANTHROPIC_API_URL = "https://api.anthropic.com/v1/messages";
 export const ANTHROPIC_VERSION = "2023-06-01";
-export const DEFAULT_MODEL = "claude-sonnet-5-5";
 export const MAX_ITERATIONS = 16;
 export const REJECTED_MESSAGE = "The user rejected this action. Do not retry it; ask what they want instead.";
 
@@ -21,33 +22,6 @@ export type ContentBlock =
 export interface Message {
   role: "user" | "assistant";
   content: string | ContentBlock[];
-}
-
-export interface AssistantSettings {
-  apiKey: string;
-  model: string;
-  maxTokens: number;
-}
-
-const SETTINGS_KEY = "agentdoc.assistant";
-
-export function loadSettings(): AssistantSettings {
-  let stored: Partial<AssistantSettings> = {};
-  try {
-    stored = JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? "{}") as Partial<AssistantSettings>;
-  } catch {
-    stored = {};
-  }
-  return { apiKey: getSecret("assistant:apiKey") ?? "", model: stored.model || DEFAULT_MODEL, maxTokens: stored.maxTokens || 4096 };
-}
-
-export function saveSettings(s: AssistantSettings): void {
-  setSecret("assistant:apiKey", s.apiKey.trim() || null);
-  try {
-    localStorage.setItem(SETTINGS_KEY, JSON.stringify({ model: s.model, maxTokens: s.maxTokens }));
-  } catch {
-    // Not persisted.
-  }
 }
 
 export interface ToolCatalog {

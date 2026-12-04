@@ -160,11 +160,15 @@ export function fitWidths(widths: number[], maxWidth: number | undefined, keep: 
   return out;
 }
 
+// Widest a text column gets (with an ellipsis); the first column — the id /
+// ref people copy — is never capped.
+const MAX_CELL = 60;
+
 export function table(rows: Record<string, unknown>[], columns: string[], opts: TableOptions = {}): string {
   if (!rows.length) return "(none)";
-  const cell = (v: unknown) => (v === undefined || v === null ? "" : typeof v === "object" ? JSON.stringify(v) : String(v)).replace(/\s+/g, " ").slice(0, 60);
-  const natural = columns.map((c) => Math.max(c.length, ...rows.map((r) => cell(r[c]).length)));
-  const keep = columns.flatMap((c, i) => (c === "id" ? [i] : []));
+  const cell = (v: unknown) => (v === undefined || v === null ? "" : typeof v === "object" ? JSON.stringify(v) : String(v)).replace(/\s+/g, " ");
+  const natural = columns.map((c, i) => Math.min(Math.max(c.length, ...rows.map((r) => cell(r[c]).length)), i === 0 ? Infinity : MAX_CELL));
+  const keep = columns.flatMap((c, i) => (i === 0 || c === "id" ? [i] : []));
   const widths = fitWidths(natural, opts.maxWidth ?? terminalWidth(), keep);
   const right = new Set(opts.right ?? []);
   const clip = (v: string, w: number) => (v.length > w ? `${v.slice(0, Math.max(0, w - 1))}…` : v);
@@ -177,6 +181,45 @@ export function table(rows: Record<string, unknown>[], columns: string[], opts: 
       .join("  ")
       .trimEnd();
   return [line(columns), line(widths.map((w) => "-".repeat(w)), false), ...rows.map((r) => line(columns.map((c) => cell(r[c]))))].join("\n");
+}
+
+/** A value pasted into a suggested command line (quoted when needed). */
+export function shellArg(value: string): string {
+  return /^[\w@%+=:,./~-]+$/.test(value) ? value : `'${value.replace(/'/g, "'\\''")}'`;
+}
+
+export interface LintIssueLike {
+  severity: string;
+  rule: string;
+  file?: string;
+  line?: number;
+  message: string;
+  fix?: { description: string };
+}
+
+/** Lint issues grouped by file (eslint style), errors first within a file. */
+export function formatLintIssues(issues: LintIssueLike[]): string[] {
+  const order: Record<string, number> = { error: 0, warning: 1, info: 2 };
+  const byFile = new Map<string, LintIssueLike[]>();
+  for (const i of issues) {
+    const key = i.file ?? "(project)";
+    byFile.set(key, [...(byFile.get(key) ?? []), i]);
+  }
+  const out: string[] = [];
+  for (const [file, list] of byFile) {
+    out.push(file);
+    const sorted = [...list].sort((a, b) => (order[a.severity] ?? 3) - (order[b.severity] ?? 3) || (a.line ?? 0) - (b.line ?? 0));
+    const loc = (i: LintIssueLike) => (i.line ? String(i.line) : "");
+    const locW = Math.max(0, ...sorted.map((i) => loc(i).length));
+    const ruleW = Math.max(...sorted.map((i) => i.rule.length));
+    for (const i of sorted) {
+      const lead = `  ${locW ? `${loc(i).padStart(locW)}  ` : ""}${i.severity.padEnd(7)}  `;
+      out.push(`${lead}${i.rule.padEnd(ruleW)}  ${i.message}`);
+      if (i.fix) out.push(`${" ".repeat(lead.length + ruleW + 2)}fix: ${i.fix.description}`);
+    }
+    out.push("");
+  }
+  return out;
 }
 
 export const SITE_OPTION = { name: "site", type: "string" as const, description: "Registered site alias (default: $AGENTDOC_SITE, ./agentdoc.site.json, the project folder you are in, the only site, or `site use`)." };

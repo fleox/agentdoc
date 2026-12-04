@@ -11,6 +11,7 @@ import { Markdown } from "tiptap-markdown";
 import { Admonition, AdmonitionBase } from "./Admonition";
 import { CodeBlockMeta } from "./CodeBlockMeta";
 import { RawBlock, RawBlockBase } from "./RawBlock";
+import { SoftBreak } from "./SoftBreak";
 
 export interface EditorExtensionOptions {
   placeholder?: string;
@@ -72,6 +73,8 @@ export function editorExtensions(opts: EditorExtensionOptions = {}): AnyExtensio
       isAllowedUri: (url) => !/^\s*(javascript|vbscript|data):/i.test(url),
     }),
     imageExtension(opts.headless ? undefined : opts.resolveImage),
+    // Hand-wrapped paragraphs keep their line breaks (no diff noise).
+    SoftBreak,
     ...(opts.headless ? [] : [Placeholder.configure({ placeholder: opts.placeholder ?? "" })]),
     opts.headless ? AdmonitionBase : Admonition,
     opts.headless ? RawBlockBase : RawBlock,

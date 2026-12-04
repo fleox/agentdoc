@@ -16,6 +16,12 @@ import { ConnectorFields, FolderPicker } from "../components/SetupUi";
 import { buildAdminZip, deployAdmin, DEFAULT_ADMIN_FOLDER, uploadConfigJs } from "../services/adminDeploy";
 import { HOSTING_FIELDS, HOSTING_OPTIONS, hostingOption, hostingOptionFor, missingRequired, type HostingOptionId } from "../services/locations";
 
+// Comparable form state: empty values count as unset.
+function formKey(optionId: string, settings: Record<string, unknown>): string {
+  const filled = Object.entries(settings).filter(([, v]) => v !== undefined && v !== null && v !== "");
+  return JSON.stringify([optionId, filled.sort(([a], [b]) => a.localeCompare(b))]);
+}
+
 export function HostingSection() {
   const { t } = useTranslation("setup");
   const control = useAppControl();
@@ -27,7 +33,10 @@ export function HostingSection() {
   const [folder, setFolder] = useState(DEFAULT_ADMIN_FOLDER);
   const [busy, setBusy] = useState<string | null>(null);
   const [test, setTest] = useState<{ ok: boolean; detail: string } | null>(null);
+  // Save is enabled once the form differs from what is saved (like General / Docs).
+  const [saved, setSaved] = useState(() => formKey(current.id, settings));
   if (!config) return null;
+  const dirty = formKey(optionId, settings) !== saved;
   const option = hostingOption(optionId);
   const fields = optionId === "none" ? [] : HOSTING_FIELDS[optionId];
   const missing = missingRequired(fields, settings);
@@ -35,6 +44,7 @@ export function HostingSection() {
 
   const save = () => {
     saveHosting(config, target);
+    setSaved(formKey(optionId, settings));
     toast.success(t("settings.hosting.saved"));
     control.reconfigure();
   };
@@ -56,7 +66,7 @@ export function HostingSection() {
         description={t("settings.hosting.description")}
         actions={
           canWrite ? (
-            <Button size="sm" variant="primary" icon={<Save />} disabled={missing.length > 0} onClick={save}>
+            <Button size="sm" variant="primary" icon={<Save />} disabled={!dirty || missing.length > 0} onClick={save}>
               {t("settings.hosting.save")}
             </Button>
           ) : undefined

@@ -15,9 +15,9 @@ AgentCRM / cms-ia original needs the same fix (and vice versa).
 |---|---|---|---|
 | `src/shared/storage/types.ts` | same path | `src/services/storage/types.ts` | Renamed. |
 | `src/shared/storage/registry.ts` | same path | `src/services/storage/registry.ts` | Renamed. |
-| `src/shared/storage/http.ts` | same path | `src/services/storage/http.ts` | Renamed. |
+| `src/shared/storage/http.ts` | same path | `src/services/storage/http.ts` | Renamed. **Quiet probes:** `withQuietStorageErrors(fn)` runs `fn` without error toasts (errors still thrown); every storage toast goes through `reportStorageError()` (`performRequest`, `unsupported`, the local-folder access error). The scope is a tab-wide counter, so a request of another feature failing during the few seconds of a probe is not toasted either. **The AgentCRM / cms-ia originals toast every failed request, also during "Test connection"** (one "check the storage credentials in Settings" toast per request next to the inline result) — port when touching them. |
 | `src/shared/storage/batch.ts` | same path | `src/services/storage/batch.ts` | Renamed. |
-| `src/shared/storage/testConnection.ts` | same path | `src/services/storage/testConnection.ts` | Renamed (probe file `.agentdoc-probe.txt`). |
+| `src/shared/storage/testConnection.ts` | same path | `src/services/storage/testConnection.ts` | Renamed (probe file `.agentdoc-probe.txt`). The probe runs inside `withQuietStorageErrors` (see `http.ts`): its result is shown inline only. |
 | `src/shared/storage/mime.ts`, `kvStore.ts`, `sigv4.ts` (+ `sigv4.test.ts`) | same paths | `src/services/storage/*` | Renamed. |
 | `src/shared/storage/storage.test.ts` | same path | `src/services/storage/storage.test.ts` | Renamed. |
 | `src/shared/storage/connectors/s3.ts`, `localFolder.ts`, `browserMirror.ts` | same paths | `src/services/storage/connectors/*` | Renamed. |

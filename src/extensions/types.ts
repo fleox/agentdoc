@@ -11,7 +11,7 @@
 //              publish.extraFiles), MDX components
 
 import type { ComponentType, ReactNode } from "react";
-import type { AiTool } from "../ai/tools";
+import type { AiTool } from "../ai/registry";
 import type { SiteAppearance } from "../appearance/types";
 import type { DocActionHandler, DocActionName, DocFilterHandler, DocFilterName } from "../core/pluginRegistry";
 import type { UserRole } from "../core/types";

@@ -6,41 +6,26 @@
 // accent color to the admin. Safe mode (?safe=1 or Shift held at boot)
 // loads nothing and shows a banner.
 
-import "../../extensions/runtime";
 import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { ShieldAlert } from "lucide-react";
-import { getFeatures, registerFeatures } from "../../app/featureRegistry";
 import { useDocsData } from "../../app/DocsDataContext";
 import { adminAccentVars } from "../../appearance/css";
-import { installAdminRuntime } from "../../extensions/adminRuntime";
 import { setExtensionSync } from "../../extensions/assets";
-import { isSafeMode, syncExtensions, watchExtensions } from "../../extensions/loader";
-import { setFeatureRegistrar, type ExternalFeature } from "../../extensions/registry";
+import { isSafeMode } from "../../extensions/safeMode";
 import { getAppearance } from "../../ops/appearance";
-import type { Feature } from "../types";
 
-function toFeature(f: ExternalFeature): Feature {
-  return {
-    id: f.id,
-    routes: (f.routes ?? []) as Feature["routes"],
-    ...(f.navItems ? { navItems: f.navItems as unknown as Feature["navItems"] } : {}),
-    i18n: { en: f.i18n?.en ?? {}, ...(f.i18n?.fr ? { fr: f.i18n.fr } : {}) },
-    ...(f.slots ? { slots: f.slots as Feature["slots"] } : {}),
-  };
-}
+// The runtime, loader and registry are a lazy chunk (extensionHostRuntime):
+// they carry the whole engine and the renderer.
+type HostModule = typeof import("./extensionHostRuntime");
+let hostPromise: Promise<HostModule> | null = null;
 
-let hostReady = false;
-
-function setupHost(): void {
-  if (hostReady) return;
-  hostReady = true;
-  installAdminRuntime();
-  setFeatureRegistrar((ext) => {
-    const feature = toFeature(ext);
-    registerFeatures([...getFeatures().filter((f) => f.id !== ext.id), feature]);
-    return () => registerFeatures(getFeatures().filter((f) => f !== feature));
+function loadHost(): Promise<HostModule> {
+  hostPromise ??= import("./extensionHostRuntime").then((m) => {
+    m.setupHost();
+    return m;
   });
+  return hostPromise;
 }
 
 export function ExtensionHost() {
@@ -49,12 +34,21 @@ export function ExtensionHost() {
   const safe = useMemo(() => isSafeMode(), []);
 
   useEffect(() => {
-    setupHost();
-    setExtensionSync(async (s) => void (await syncExtensions(s as typeof store, { safeMode: safe })));
-    void syncExtensions(store, { safeMode: safe });
-    const stop = watchExtensions(store, { safeMode: safe });
+    let cancelled = false;
+    let stop: (() => void) | null = null;
+    // Builds started before the chunk is loaded wait for it (same site as the CLI).
+    setExtensionSync(async (s) => void (await (await loadHost()).syncExtensions(s as typeof store, { safeMode: safe })));
+    void loadHost().then(
+      (host) => {
+        if (cancelled) return;
+        void host.syncExtensions(store, { safeMode: safe });
+        stop = host.watchExtensions(store, { safeMode: safe });
+      },
+      (err: unknown) => console.error("Extension runtime could not be loaded", err),
+    );
     return () => {
-      stop();
+      cancelled = true;
+      stop?.();
       setExtensionSync(null);
     };
   }, [store, safe]);
