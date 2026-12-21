@@ -1,6 +1,18 @@
 {
   "versions": [
     {
+      "version": "0.1.1",
+      "date": "2026-12-21",
+      "breaking": false,
+      "changes": [
+        "lint: raw HTML anchors (`<a id=\"…\">`, any element id) count as link targets, so `broken-anchor` no longer reports them.",
+        "lint: `unsupported-mdx` reads JSX tags spanning several lines like the renderer does (a multi-line `<Tabs values={[…]}>` is no longer reported).",
+        "Build: a blog post's relative `.md` link to another post resolves to that post's permalink, like Docusaurus.",
+        "Build: sitemap URLs are percent-encoded (paths with spaces or non-ASCII characters)."
+      ],
+      "actions": []
+    },
+    {
       "version": "0.1.0",
       "date": "2026-12-04",
       "breaking": false,

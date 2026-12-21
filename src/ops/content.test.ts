@@ -110,6 +110,47 @@ describe("lint", () => {
     expect(r.issues.map((i) => [i.rule, i.file, i.line])).toEqual(expect.arrayContaining([["front-matter", "docs/fm.md", 3], ["front-matter", "docs/fm.md", 2], ["duplicate-route", "docs/dup.md", undefined]]));
   });
 
+  it("raw HTML ids are anchors; multi-line literal JSX attributes are supported", async () => {
+    const t = await setupTestDocs({ fixture: "starter" });
+    await createDoc(t.ctx, {
+      path: "vpn.mdx",
+      title: "VPN",
+      frontMatter: { description: "v" },
+      body: [
+        "[vpn ressources](#vpn_ressources) [old](#old-name) [box](#box) [missing](#nope) [code](#in-code)",
+        "",
+        '<a id="vpn_ressources"></a>',
+        '<a name="old-name"></a>',
+        '<div id="box">x</div>',
+        '`<a id="in-code"></a>`',
+        "",
+        '<Tabs defaultValue="light" values={[',
+        "  {label: 'NSN-Light', value: 'light'},",
+        "  {label: 'NSN-Premium', value: 'premium'},",
+        "]}>",
+        "",
+        '<TabItem value="light">',
+        "",
+        "content",
+        "",
+        "</TabItem>",
+        '<TabItem value="premium">',
+        "",
+        "more",
+        "",
+        "</TabItem>",
+        "</Tabs>",
+      ].join("\n"),
+    });
+    await createDoc(t.ctx, { path: "links-to-vpn.md", title: "Links", frontMatter: { description: "l" }, body: "[cross](vpn.mdx#vpn_ressources) [cross box](./vpn.mdx#box) [cross missing](vpn.mdx#gone)" });
+    const r = lintProject(t.ctx, { rules: ["broken-anchor", "unsupported-mdx"] });
+    expect(r.issues.map((i) => `${i.rule} ${i.file} ${i.message}`).sort()).toEqual([
+      "broken-anchor docs/links-to-vpn.md Anchor #gone not found in docs/vpn.mdx.",
+      "broken-anchor docs/vpn.mdx Anchor #in-code not found in docs/vpn.mdx.",
+      "broken-anchor docs/vpn.mdx Anchor #nope not found in docs/vpn.mdx.",
+    ]);
+  });
+
   it("sample lint has no broken links Docusaurus would not report", async () => {
     const t = await setupTestDocs({ fixture: "sample" });
     const r = lintProject(t.ctx, { rules: ["broken-link", "duplicate-route", "front-matter", "orphan-page"] });

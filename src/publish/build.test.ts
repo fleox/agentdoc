@@ -63,6 +63,25 @@ describe("build plan (small fixture)", () => {
     expect(text(r.files.get("robots.txt"))).toContain("Sitemap: https://docs.acme.test/sitemap.xml");
   });
 
+  it("sitemap percent-encodes spaces and non-ASCII paths", async () => {
+    const source = smallSource();
+    source.docs.push({ ...source.docs[0], id: "current:en:My Folder/café.md", path: "My Folder/café.md", frontMatter: { title: "Café" }, body: "Text." });
+    const r = await buildSiteFiles({ source });
+    const sm = text(r.files.get("sitemap.xml"));
+    expect(sm).toContain("<loc>https://docs.acme.test/docs/next/My%20Folder/caf%C3%A9</loc>");
+    expect(r.files.has("docs/next/My Folder/café/index.html")).toBe(true);
+  });
+
+  it("a blog post's relative .md link to another post resolves to its permalink", async () => {
+    const source = smallSource();
+    source.blog[1] = { ...source.blog[1], body: "See [the first post](2026-01-02-hello.md#intro) and [this one](./2026-03-04-third.md)." };
+    const r = await buildSiteFiles({ source });
+    const html = text(r.files.get("blog/2026/02/03/second/index.html"));
+    expect(html).toContain('href="/blog/2026/01/02/hello#intro"');
+    expect(html).toContain('href="/blog/2026/03/04/third"');
+    expect(r.warnings.some((w) => w.includes("2026-01-02-hello.md"))).toBe(false);
+  });
+
   it("search index, llms.txt, llms-full.txt and raw markdown", async () => {
     const r = await buildSiteFiles({ source: smallSource() });
     const idx = JSON.parse(text(r.files.get("search-index-en.json")));

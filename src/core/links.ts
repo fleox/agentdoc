@@ -144,6 +144,22 @@ export function resolveDocLink(model: ProjectModel, fromDoc: FromDoc, href: stri
   return withAnchor({ href: raw, broken: !known, kind: "route", ...(target ? { docId: target.docId, storeId: target.storeId } : {}) }, target, hash);
 }
 
+/**
+ * A relative `.md` link written in a blog post to another blog post (Docusaurus resolves
+ * them against the blog folder). `fromPath` is the linking post's blog-relative path.
+ * Returns the target permalink (+ query / hash), or undefined when it is not a blog post.
+ */
+export function resolveBlogPostLink(model: ProjectModel, fromPath: string, href: string): string | undefined {
+  const { path, query, hash } = splitHref((href ?? "").trim());
+  if (!path || !DOC_FILE_RE.test(path) || isExternalHref(path)) return undefined;
+  const posts = model.blog ?? [];
+  for (const candidate of docLinkCandidates(fromPath, path)) {
+    const target = posts.find((p) => p.path === candidate);
+    if (target) return target.permalink + query + hash;
+  }
+  return undefined;
+}
+
 /** Permalink of a doc id in this model (undefined when unknown). */
 export function docPermalinkById(model: ProjectModel, docId: string): string | undefined {
   return model.docsById.get(docId)?.permalink;

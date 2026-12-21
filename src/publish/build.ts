@@ -258,13 +258,18 @@ export function searchIndex(model: ProjectModel, otherVersions: ProjectModel[] =
 
 const SITEMAP_EXCLUDED = new Set(["redirect", "notFound"]);
 
+/** Percent-encodes a URL for the sitemap (spaces, non-ASCII), leaving existing escapes intact. */
+function encodeUrl(u: string): string {
+  return encodeURI(u).replace(/%25([0-9a-f]{2})/gi, "%$1");
+}
+
 export function sitemap(site: SiteConfig, routes: RouteInfo[]): string {
   const urls = site.noIndex
     ? []
     : [...new Set(routes.filter((r) => !r.noIndex && !SITEMAP_EXCLUDED.has(r.kind)).map((r) => absoluteUrl(site, publicPath(site, r.path))))].sort();
   return (
     '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-    urls.map((u) => `  <url><loc>${escapeHtml(u)}</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>\n`).join("") +
+    urls.map((u) => `  <url><loc>${escapeHtml(encodeUrl(u))}</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>\n`).join("") +
     "</urlset>\n"
   );
 }

@@ -11,7 +11,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import type { ReactElement } from "react";
 import type { GeneratedIndexPage, ProjectModel, ProjectSource, ResolvedDoc, RouteInfo } from "../core/project";
 import { toResolvedItems } from "../core/sidebar";
-import { resolveDocLink } from "../core/links";
+import { resolveBlogPostLink, resolveDocLink } from "../core/links";
 import { applyTrailingSlash, joinUrl, localeBasePath, normalizeBaseUrl, stripBaseUrl, trimSlashes } from "../core/routes";
 import type { FooterLinkColumn, NavbarItem, ResolvedSidebarItem, SiteConfig } from "../core/types";
 import { CURRENT_VERSION } from "../core/types";
@@ -372,6 +372,8 @@ interface LinkSource {
   filePath: string;
   docId?: string;
   anchors?: string[];
+  /** Blog posts: blog-relative path, so `.md` links to other posts resolve to their permalinks. */
+  blogPath?: string;
 }
 
 function renderBody(ctx: RenderContext, from: LinkSource, body: string, docCards?: DocCard[]): Promise<MarkdownResult> {
@@ -386,6 +388,10 @@ function renderBody(ctx: RenderContext, from: LinkSource, body: string, docCards
     // Docusaurus `markdown.emoji` (default true) — an unmodeled config key.
     emoji: (site.extra?.markdown as { emoji?: unknown } | undefined)?.emoji !== false,
     resolveLink: (href) => {
+      if (from.blogPath !== undefined) {
+        const post = resolveBlogPostLink(model, from.blogPath, href);
+        if (post) return { href: publicPermalink(site, post), broken: false };
+      }
       const r = resolveDocLink(model, from, href, { assetExists });
       if (r.kind === "doc") return { href: r.broken ? href : publicPermalink(site, r.href), broken: r.broken };
       if (r.kind === "asset") return { href: r.assetPath && (!assetExists || assetExists(r.assetPath)) ? assetHref(site, r.assetPath, href) : rootRelative(base, href), broken: r.broken };
@@ -671,7 +677,7 @@ async function blogCard(ctx: RenderContext, post: NonNullable<ProjectModel["blog
   const site = ctx.model.site;
   const raw = ctx.source.blog.find((b) => b.id === post.storeId);
   const body = raw?.body ?? "";
-  const md = await renderBody(ctx, { path: "", permalink: post.permalink, filePath: post.filePath }, body);
+  const md = await renderBody(ctx, { path: "", permalink: post.permalink, filePath: post.filePath, blogPath: post.path }, body);
   const authors: AuthorView[] = post.authors.map((a) => ({
     name: a.name,
     title: a.title,

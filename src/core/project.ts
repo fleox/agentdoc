@@ -23,6 +23,7 @@ import type {
 } from "./types";
 import { CURRENT_VERSION } from "./types";
 import { contentTitle, createExcerpt, extractHeadings, footnoteAnchors } from "./markdownScan";
+import { htmlAnchors } from "./mdx";
 import {
   blogPathInfo,
   docFilePath,
@@ -112,7 +113,7 @@ export interface ResolvedDoc {
   sidebarPosition?: number;
   /** H1 used as title (the theme hides a body H1 equal to it). */
   contentTitle?: string;
-  /** Every heading id of the body, in order (all levels) — anchors for link checks. */
+  /** Every heading id of the body, in order (all levels), then footnote and raw HTML (`id`, `<a name>`) anchors — for link checks. */
   anchors?: string[];
 }
 
@@ -278,7 +279,7 @@ export function tocOf(body: string, fm: Record<string, unknown>, site: SiteConfi
   const max = typeof fm.toc_max_heading_level === "number" ? fm.toc_max_heading_level : (site.tableOfContents?.maxHeadingLevel ?? DEFAULT_TOC.maxHeadingLevel);
   return {
     toc: headings.filter((h) => h.level >= Math.max(2, min) && h.level <= max).map((h) => ({ id: h.id, text: h.text, level: h.level })),
-    anchors: [...headings.map((h) => h.id), ...footnoteAnchors(body)],
+    anchors: [...headings.map((h) => h.id), ...footnoteAnchors(body), ...htmlAnchors(body)],
   };
 }
 

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { contentTitle, countWords, createExcerpt, extractHeadings, extractLinks, footnoteAnchors, footnoteDefinitions, footnoteReferences, markdownToPlainText, rewriteLinks } from "./markdownScan";
 import { createSlugger, slugifyHeading } from "./slugger";
 import { sha256Hex } from "./sha256";
-import { isMdxParsed, SAFE_MDX_COMPONENTS, scanUnsupportedMdx } from "./mdx";
+import { htmlAnchors, isMdxParsed, SAFE_MDX_COMPONENTS, scanUnsupportedMdx } from "./mdx";
 
 describe("slugger (github-slugger compatible)", () => {
   it("slugifies", () => {
@@ -130,5 +130,54 @@ describe("MDX expressions (not evaluated)", () => {
     expect(isMdxParsed("docs/a.md", "detect")).toBe(false);
     expect(isMdxParsed("docs/a.mdx", "detect")).toBe(true);
     expect(isMdxParsed("docs/a.mdx", "md")).toBe(true);
+  });
+});
+
+describe("raw HTML anchors", () => {
+  it("collects the ids (and <a name>) the published HTML keeps, outside code", () => {
+    const body = [
+      '<a id="vpn_ressources"></a>',
+      "## VPN",
+      '<a name="legacy-name"></a> and <div id="box">x</div> <span id=\'single\'>s</span> <b id={"lit"}>b</b>',
+      '<span name="not-an-anchor">x</span> <section id="dropped-tag">x</section> <svg id="dropped-svg"></svg>',
+      '<Tabs id="component"></Tabs> <b id={expr}>x</b> `<a id="inline-code"></a>` <!-- <a id="comment"></a> -->',
+      "```html",
+      '<a id="fenced"></a>',
+      "```",
+      "<div",
+      '  id="multi-line">',
+      "</div>",
+    ].join("\n");
+    expect(htmlAnchors(body)).toEqual(["vpn_ressources", "legacy-name", "box", "single", "lit", "multi-line"]);
+    expect(htmlAnchors("No HTML here.")).toEqual([]);
+  });
+});
+
+describe("multi-line JSX attributes", () => {
+  it("does not report a literal attribute value spanning several lines of a supported component", () => {
+    const body = [
+      '<Tabs defaultValue="light" values={[',
+      "  {label: 'NSN-Light', value: 'light'},",
+      "  {label: 'NSN-Premium', value: 'premium'},",
+      "  {label: 'NSN-PCA', value: 'pca'},",
+      "]}>",
+      "",
+      '<TabItem value="light">',
+      "",
+      "content {6 * 7}",
+      "",
+      "</TabItem>",
+      "</Tabs>",
+    ].join("\n");
+    expect(scanUnsupportedMdx(body).map((i) => [i.kind, i.line, i.message])).toEqual([
+      ["expression", 9, "MDX expression {6 * 7} is not evaluated; it is rendered as text."],
+    ]);
+  });
+  it("reports attribute expressions the renderer cannot evaluate, on supported components and multi-line HTML tags", () => {
+    const body = ["<Tabs values={items.map((i) => i)}>", "", "x", "", "</Tabs>", "", "<span", "  style={{color: x}}", "  title={'ok'}>y</span>"].join("\n");
+    expect(scanUnsupportedMdx(body).map((i) => [i.kind, i.line, i.message])).toEqual([
+      ["expression", 1, "<Tabs values={…}>: JSX expression attributes are not evaluated; the attribute is dropped."],
+      ["expression", 7, "<span style={…}>: JSX expression attributes are not evaluated; the attribute is dropped."],
+    ]);
   });
 });
