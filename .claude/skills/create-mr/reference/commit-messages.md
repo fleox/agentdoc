@@ -21,8 +21,10 @@ Types: `feat`, `fix`, `refactor`, `perf`, `test`, `docs`, `chore`, `ci`.
 | `admin`, `editor`, `settings`, `setup` | the admin (`src/app/`, `src/features/`) |
 | `cli`, `mcp`, `tools`, `reference` | `agent/`, `src/ai/` |
 | `skills`, `hermes` | `plugin/skills/`, `hermes/` |
+| `extensions`, `appearance` | `src/extensions/`, `external/`, `src/appearance/` |
+| `fixtures` | `fixtures/` (Docusaurus sample + goldens) — usually with type `test` |
 | `website` | `website/` (AgentDoc's own docs) |
-| `release` | version bumps, changelog |
+| `release` | `ci(release)` for `.github/workflows/release.yml`, `chore(release)` for version bumps / changelog |
 
 ## Examples
 
@@ -31,6 +33,7 @@ feat(lint): report anchors that no heading defines
 fix(publish): keep files of the admin folder out of stale deletes
 feat(cli): translate --to <locale> gives agents a translation work list
 docs(website): guide to publishing from GitHub Actions
+ci(release): skip the GitHub Release when it already exists
 ```
 
 Rules:

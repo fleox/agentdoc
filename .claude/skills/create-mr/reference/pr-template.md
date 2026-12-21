@@ -30,8 +30,8 @@ Explain the problem before the solution.>
 
 <The `changelog.json` entry the commit adds (or proposes) under the next
 version: user-facing `changes[]`, and any `actions[]` users must run after
-updating (redeploy the admin, update the skills, regenerate references
-rules — as 0.4.0 and 0.11.0 required…).>
+updating (`deploy-admin` for hosted admins, update the skills with
+`/plugin marketplace update agentdoc`, republish when URL rules changed…).>
 
 ## Related
 
@@ -62,8 +62,8 @@ what changed without reading the diff.
 - `How to test` uses GitHub checkboxes (`- [ ]`) so the reviewer can tick
   them off. Commands run against a test project or the fakes, never a real
   customer site.
-- Numbers should be precise where the diff allows ("journal poll: 1 request
-  instead of 3 per cycle" beats "fewer requests").
+- Numbers should be precise where the diff allows ("re-publish after one
+  edit: 3 files uploaded instead of 72" beats "fewer uploads").
 - Link external context inline next to the bullet it motivated.
 
 ## What NEVER goes in the PR body

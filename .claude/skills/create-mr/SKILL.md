@@ -22,10 +22,10 @@ finally the actual push + PR open. Every destructive step is gated by
     user clicks once in their browser to finalize the PR. Zero install, zero token.
 - Dependencies installed (`npm install --legacy-peer-deps`), `python3` for `check:hermes`.
 
-`gh` isn't installed on the maintainer's machine, so expect `MODE = "compare-url"`.
-Most work on this repo lands on `main` directly (often through a QA
-integration branch fast-forwarded, see `agent-cli-internals`): use this skill
-only when a PR is what the user wants. Never push to `main` from this skill.
+`gh` is installed and authenticated (account `fleox`) on the maintainer's machine, so
+expect `MODE = "gh"`; still check, the skill may run elsewhere.
+Most work on this repo lands on `main` directly: use this skill only when a PR
+is what the user wants. Never push to `main` from this skill.
 
 ## Workflow
 
@@ -34,11 +34,11 @@ only when a PR is what the user wants. Never push to `main` from this skill.
 ```bash
 git rev-parse --is-inside-work-tree
 git symbolic-ref --short HEAD
-git symbolic-ref refs/remotes/origin/HEAD 2>/dev/null | sed 's@^refs/remotes/origin/@@'   # may be unset: default to master
+git symbolic-ref refs/remotes/origin/HEAD 2>/dev/null | sed 's@^refs/remotes/origin/@@'   # may be unset: default to main
 git status --porcelain
 git remote get-url origin
 command -v gh >/dev/null && gh auth status -h github.com 2>&1
-git fetch origin master
+git fetch origin main
 ```
 
 Capture: `currentBranch`, `defaultBranch` (`main`), the working-tree state, the
@@ -55,15 +55,15 @@ before pushing.
 ### Step 2 — pick / create the working branch
 
 - If `currentBranch !== defaultBranch` → keep it, just note in chat (`Working
-  on <currentBranch> → target master`).
-- If `currentBranch === defaultBranch` → we can't open `master → master`.
+  on <currentBranch> → target main`).
+- If `currentBranch === defaultBranch` → we can't open `main → main`.
   Infer a **type** (`feat` / `fix` / `chore` / `refactor` / `docs` / `test`)
   from the staged + unstaged diff, then a 3–5 word kebab **slug**. Confirm via
   `AskUserQuestion`:
 
   ```
   header: "Branch name"
-  question: "You're on master. Create a new branch?"
+  question: "You're on main. Create a new branch?"
   options:
     - label: "<type>/<inferred-slug> (Recommended)"
       description: "Convention: <type>/<3-5-word-kebab-summary>."
@@ -74,7 +74,7 @@ before pushing.
   ```
 
   On approval: `git checkout -b <branch>` (uncommitted changes follow the branch;
-  local commits ahead of `origin/master` do too — mention them).
+  local commits ahead of `origin/main` do too — mention them).
 
 ### Step 3 — handle uncommitted changes
 
@@ -99,14 +99,14 @@ git-ignored; if `git status` shows any of them, stop and ask.
 ### Step 4 — collect the diff
 
 ```bash
-# Files outgoing vs master
-git diff --name-only origin/master...HEAD
+# Files outgoing vs main
+git diff --name-only origin/main...HEAD
 
 # Local uncommitted (working + staged)
 git status --porcelain
 
 # Patch text for review
-git diff origin/master...HEAD
+git diff origin/main...HEAD
 git diff            # unstaged
 git diff --staged
 ```
@@ -126,8 +126,13 @@ Pick the checks from the changed paths:
 | `plugin/skills/`, `hermes/python/` | `npm run hermes:build`, then `npm run check:hermes` — commit the regenerated `hermes/skills/` (never edit it by hand) |
 | `src/ops/`, `src/core/`, `src/data/docsFs/` | `npx vitest run src/ops src/core src/data` (+ the golden tests on `fixtures/docusaurus-sample`) |
 | `src/publish/`, `src/themes/` | `npx vitest run src/publish src/themes`, then `node dist/agent/agentdoc.mjs build --dir website --out /tmp/agentdoc-site` and look at a few pages |
-| `src/ai/tools.ts`, `agent/mcp/` | `npx vitest run src/ai agent/mcp`; update `website/docs/reference/ai-tools.md` |
-| `agent/commands/` | regenerate `website/docs/reference/cli/` (`reference from-cli-help`, see `agent-cli-internals`) |
+| `src/core/routes.ts`, `src/core/sidebar.ts`, `src/core/project.ts`, `fixtures/` | the Docusaurus golden tests: `npx vitest run src/core/project.test.ts src/ops/docs.test.ts src/publish/build.test.ts` — never edit a golden file by hand to make a test pass (regenerate from a real Docusaurus 3.10 build, `fixtures/README.md`) |
+| `src/ai/tools.ts`, `agent/mcp/` | `npx vitest run src/ai agent/mcp`; `npm run build && node scripts/gen-ai-tools-doc.mjs` (rewrites `website/docs/reference/ai-tools.md`; CI runs it with `--check`) |
+| `agent/commands/` | regenerate `website/docs/reference/cli/` (`reference from-cli-help`, see `agent-cli-internals`; CI fails when stale) |
+| `src/extensions/`, `external/`, `public/runtime/`, `types/agentdoc-runtime.d.ts` | `npx vitest run src/extensions`; `npm run build:examples` then `npx vitest run agent/e2e-extensions.test.ts`; a new runtime export needs runtime.ts + `npm run gen:runtime-stubs` + the `.d.ts` + a minor `EXTENSION_API_VERSION` bump |
+| `src/main.tsx`, `src/app/`, `src/features/`, `src/components/` | `npx vitest run src/app/mainChunk.test.ts` — the shell must not statically import the AI catalog, the engine index / publisher, the themes or the extension runtime (CLAUDE.md, "Admin main chunk stays lean") |
+| `website/` | `node dist/agent/agentdoc.mjs lint --dir website --min-severity error` and `build --dir website --out /tmp/agentdoc-website` (both in CI) |
+| `.github/workflows/` | read the whole workflow: `release.yml` publishes to npm on a `v*` tag; keep its checks a superset of what `ci.yml` needs for a release |
 
 Don't run `npm run build` while another agent is running tests against `dist/`.
 Never start `npm run dev` (the owner may be running it on 5180).
@@ -187,8 +192,7 @@ options:
 
 ### Step 7 — build the commit message
 
-Since 0.10.0 the repository uses Conventional Commits with a scope (older
-commits used `<Area>: <subject>`; see
+The repository uses Conventional Commits with a scope (see
 [`reference/commit-messages.md`](reference/commit-messages.md)):
 
 ```
@@ -233,8 +237,8 @@ options:
 Use the [`reference/pr-template.md`](reference/pr-template.md) template, in
 **English**: Summary, Motivation, Changes, How to test, Related, Risk & rollback
 (+ "Changelog" when the change is user-visible: the `changelog.json` entry.
-Since 0.4.0 the entry ships in the feature commit itself, under the next
-version (`changes[]` + `actions[]`, e.g. "re-publish the Firestore rules");
+The entry ships in the feature commit itself, under the next version
+(`changes[]` + `actions[]`, e.g. `deploy-admin` when hosted admins must be updated);
 add it to the commit unless the user prefers to leave it to the maintainer). Skip sections that
 don't apply.
 
@@ -256,7 +260,7 @@ options:
   - label: "Yes, ship it (Recommended)"
     description: "Run the full sequence in one go."
   - label: "Show me the diff once more"
-    description: "Print `git diff origin/master...HEAD` again in chat."
+    description: "Print `git diff origin/main...HEAD` again in chat."
   - label: "Cancel"
     description: "Abort. Branch + commits remain local."
 ```
@@ -292,7 +296,7 @@ Then branch on `MODE`:
 ```bash
 gh pr create \
   --repo fleox/agentdoc \
-  --base master \
+  --base main \
   --head "<currentBranch>" \
   --title "<PR title — first line of the commit message>" \
   --body-file "$BODY_FILE"
@@ -314,7 +318,7 @@ OWNER_REPO=$(git remote get-url origin \
 TITLE_ENC=$(python3 -c "import urllib.parse,sys; print(urllib.parse.quote(sys.argv[1]))" "<PR title>")
 BODY_ENC=$(python3 -c "import urllib.parse,sys; print(urllib.parse.quote(open(sys.argv[1]).read()))" "$BODY_FILE")
 
-PR_URL="https://github.com/${OWNER_REPO}/compare/master...<currentBranch>?expand=1&title=${TITLE_ENC}&body=${BODY_ENC}"
+PR_URL="https://github.com/${OWNER_REPO}/compare/main...<currentBranch>?expand=1&title=${TITLE_ENC}&body=${BODY_ENC}"
 echo "Open this URL to finalize the PR (title + body are pre-filled, just click 'Create pull request'):"
 echo "  ${PR_URL}"
 ```
@@ -328,12 +332,12 @@ page that opens. The skill considers the work done at this point.
 ### Step 12 — final summary
 
 ```
-✓ Branch:     fix/journal-poll-backoff (new) → master
+✓ Branch:     fix/publish-stale-deletes (new) → main
 ✓ Checks:     typecheck ✓, tests ✓, build ✓, check:skills ✓, check:hermes ✓
 ✓ Review:     3 findings, 3 applied
-✓ Commit:     Journal: back off polling after storage errors
-✓ Pushed:     origin/fix/journal-poll-backoff
-✓ PR:         https://github.com/fleox/agentdoc/compare/master...fix/journal-poll-backoff (click to create)
+✓ Commit:     fix(publish): keep files of the admin folder out of stale deletes
+✓ Pushed:     origin/fix/publish-stale-deletes
+✓ PR:         https://github.com/fleox/agentdoc/compare/main...fix/publish-stale-deletes (click to create)
 ```
 
 ## Things to ask the user before doing
@@ -354,7 +358,11 @@ page that opens. The skill considers the work done at this point.
 - Merge the PR after creating it. The skill **only opens** the PR.
 - Modify `.env*`, or `package.json` beyond what the user's diff already touches.
 - Edit `hermes/skills/` by hand (generated) or commit `dist/` (git-ignored, built at publish).
-- Run `npm version`, create or push a `v*` tag, or `npm publish`: that releases to npm.
+- Run `npm version`, create or push a `v*` tag, or `npm publish`: a pushed `v*` tag
+  makes `.github/workflows/release.yml` publish `@fleox/agentdoc` to npm (trusted
+  publishing) and create the GitHub Release. Releasing is a separate, explicit request.
+- Add a real customer site, a pilot project or its content to the repository (code,
+  fixtures, docs, README, PR body): examples use the neutral "Acme Widgets" fixture.
 - Add Claude attribution to a commit or PR.
 - Edit files unrelated to the diff to "improve" them — stay scoped.
 - Run destructive git operations (`reset --hard`, `clean -fd`, `checkout -- <file>`

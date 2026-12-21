@@ -23,6 +23,8 @@ in [AGENTS.md](../../../../AGENTS.md).
 - Safe MDX: unknown JSX / `import` stay inert and are reported by lint; no HTML
   injection (DOMPurify-safe output).
 - Dates are epoch ms in stored docs.
+- Appearance: only explicit values are stored; a project without appearance
+  must build byte-identical output.
 - CLI: no `process.exit()` after printing; one JSON object with `--json`;
   plans unless `--yes` for destructive / site-wide commands; writes take the
   site lock.
@@ -37,6 +39,16 @@ in [AGENTS.md](../../../../AGENTS.md).
 - `src/ops/`, `src/core/`, `src/publish/` stay free of React-in-the-admin, DOM
   and `window` (the CLI runs them in Node; themes render serializable props).
 - Contract signatures of another agent's module unchanged (add optional fields).
+- Admin main chunk stays lean: no static import from the shell of
+  `src/ai/tools.ts`, `src/ops/index.ts`, `src/ops/publish.ts`,
+  `src/publish/build.ts`, `src/themes/index.ts`, the extension runtime /
+  registry or JSZip — use the light mirrors (`src/ai/registry.ts`,
+  `src/themes/catalog.ts`, `src/extensions/safeMode.ts`) or a lazy import
+  (`src/app/mainChunk.test.ts`).
+- Extensions: the CLI and the admin load the same enabled extensions, so both
+  builds stay identical; publish filters are typed in
+  `src/core/pluginRegistry.ts`. A runtime export change touches runtime.ts,
+  the stub in `public/runtime/` and `types/agentdoc-runtime.d.ts` together.
 
 ## 3. Style / conventions
 
@@ -58,4 +70,13 @@ in [AGENTS.md](../../../../AGENTS.md).
   a skill step or the published site.
 - Skills never ask for a secret in the chat.
 - Content never executed; imported `docusaurus.config` is evaluated only by the
-  CLI on the user's own files, with stubbed dependencies.
+  CLI on the user's own files, with stubbed dependencies (`--no-eval` for
+  untrusted repositories).
+- URLs coming from content or config (links, images, front matter
+  `custom_edit_url` / `image`, logo, favicon, `editUrl`) go through the safe URL
+  helpers: `javascript:` / `vbscript:` / `data:text/html` are dropped.
+- Installing an extension runs code: admin only with an explicit "I trust the
+  author", plan + `--yes` in the CLI, never an AI tool; safe mode (`?safe=1`,
+  `AGENTDOC_SAFE=1`) keeps working.
+- No real customer site, pilot project or private content in fixtures, tests,
+  docs or examples (the neutral fixture is `fixtures/docusaurus-sample`).
