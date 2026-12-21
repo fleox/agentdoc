@@ -7,9 +7,9 @@
 </p>
 
 <p align="center">
-  <a href="https://www.npmjs.com/package/@fleox-agent-doc/agentdoc"><img src="https://img.shields.io/npm/v/@fleox-agent-doc/agentdoc?color=2e7d6b&label=npm" alt="npm version"></a>
+  <a href="https://www.npmjs.com/package/@fleox/agentdoc"><img src="https://img.shields.io/npm/v/@fleox/agentdoc?color=2e7d6b&label=npm" alt="npm version"></a>
   <a href="https://github.com/fleox/agentdoc/actions/workflows/ci.yml"><img src="https://github.com/fleox/agentdoc/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="https://www.npmjs.com/package/@fleox-agent-doc/agentdoc"><img src="https://img.shields.io/node/v/@fleox-agent-doc/agentdoc?color=339933" alt="Node.js version"></a>
+  <a href="https://www.npmjs.com/package/@fleox/agentdoc"><img src="https://img.shields.io/node/v/@fleox/agentdoc?color=339933" alt="Node.js version"></a>
   <a href="#claude-code"><img src="https://img.shields.io/badge/Claude%20Code-plugin-d97757" alt="Claude Code plugin"></a>
   <a href="#mcp-server"><img src="https://img.shields.io/badge/MCP-server-0ea5e9" alt="MCP server"></a>
   <a href="https://github.com/fleox/agentdoc/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-see%20LICENSE-6b7280" alt="License"></a>
@@ -78,9 +78,9 @@ The agent asks where the content lives and where the site is published, walks yo
 ### Without an agent
 
 ```bash
-npx -y @fleox-agent-doc/agentdoc@0.1.0 init my-docs --title "Acme Docs"
+npx -y @fleox/agentdoc@0.1.0 init my-docs --title "Acme Docs"
 cd my-docs
-npx -y @fleox-agent-doc/agentdoc@0.1.0 serve
+npx -y @fleox/agentdoc@0.1.0 serve
 ```
 
 `init` creates a starter project; `serve` opens the admin and a live preview that rebuilds on every change. Then `lint`, `build --out build`, or `publish --out <folder>`.
@@ -88,8 +88,8 @@ npx -y @fleox-agent-doc/agentdoc@0.1.0 serve
 Already on Docusaurus?
 
 ```bash
-npx -y @fleox-agent-doc/agentdoc@0.1.0 import docusaurus ./website --into ./docs-site --dry-run
-npx -y @fleox-agent-doc/agentdoc@0.1.0 import docusaurus ./website --into ./docs-site
+npx -y @fleox/agentdoc@0.1.0 import docusaurus ./website --into ./docs-site --dry-run
+npx -y @fleox/agentdoc@0.1.0 import docusaurus ./website --into ./docs-site
 ```
 
 The import **executes** `docusaurus.config.*` and `sidebars.*` (imports stubbed) to read their real values, as `docusaurus build` would: do it on your own site. For a repository you did not write, add `--no-eval` — a static parser reads them and no code from the repository runs.
@@ -165,7 +165,7 @@ agentdoc doctor --site acme-docs
 ## MCP server
 
 ```bash
-claude mcp add agentdoc -- npx -y @fleox-agent-doc/agentdoc@0.1.0 mcp --site acme-docs
+claude mcp add agentdoc -- npx -y @fleox/agentdoc@0.1.0 mcp --site acme-docs
 ```
 
 Tools: `get_site_config`, `list_docs`, `get_doc`, `search_docs`, `create_doc`, `update_doc`, `move_doc`, `delete_doc`, sidebars, categories, versions, locales and translations, blog, pages, assets, redirects, `lint_docs`, `build_preview` and `publish_site` (a dry run unless `confirm: true`). Resources: `agentdoc://config`, `agentdoc://sidebars`, `agentdoc://lint`. Prompts: `write_page`, `review_docs`, `translate_docs`. `--read-only` hides the tools that write.

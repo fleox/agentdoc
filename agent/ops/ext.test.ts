@@ -61,7 +61,7 @@ describe("agentdoc ext / appearance", () => {
       const res = await ok(["ext", "new", kind, `my-${kind}`, "--into", into]);
       expect(res.files).toEqual(expect.arrayContaining(["manifest.json", "package.json", "vite.config.ts", "types/agentdoc-runtime.d.ts", "src/style.css"]));
       const pkg = JSON.parse(readFileSync(join(into, "package.json"), "utf8"));
-      expect(pkg.scripts.check).toMatch(/^npx -y @fleox-agent-doc\/agentdoc@\d+\.\d+\.\d+ ext check \.$/);
+      expect(pkg.scripts.check).toMatch(/^npx -y @fleox\/agentdoc@\d+\.\d+\.\d+ ext check \.$/);
     }
     expect((await cli(["ext", "new", "theme", "default", "--into", join(tmp, "x")])).body.error?.code).toBe("usage");
     expect((await cli(["ext", "new", "plugin", "x-y"])).code).toBe(2);

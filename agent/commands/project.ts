@@ -252,7 +252,7 @@ export const publishCommand: Command = {
 };
 
 // `reference from-cli-help <file|command>`: a JSON file, or a command line
-// run with --json appended (e.g. "npx -y @fleox-agent-doc/agentdoc@0.1.0 help").
+// run with --json appended (e.g. "npx -y @fleox/agentdoc@0.1.0 help").
 function readCliHelp(source: string): unknown {
   if (existsSync(source)) return JSON.parse(readFileSync(source, "utf8"));
   const argv = source.match(/"[^"]*"|'[^']*'|\S+/g)?.map((s) => s.replace(/^["']|["']$/g, "")) ?? [];

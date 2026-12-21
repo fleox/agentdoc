@@ -2,7 +2,7 @@
 """AgentDoc from Python — a thin, dependency-free wrapper of the `agentdoc` CLI.
 
 The AgentDoc engine (docs projects, lint, static build, publish, MCP server) is the
-`@fleox-agent-doc/agentdoc` npm package and runs on Node.js 20+. This module runs
+`@fleox/agentdoc` npm package and runs on Node.js 20+. This module runs
 it for Python agents and scripts, always in JSON mode, and turns its output
 into Python values:
 
@@ -20,7 +20,7 @@ Output: the CLI's JSON object, pretty-printed: {"ok": true, "data": …} or
 stderr. The exit code is the CLI's (0 ok, 1 failure, 2 usage error).
 
 Engine selection: $AGENTDOC_CMD when set (e.g. "node /path/to/agentdoc.mjs"),
-else `npx -y @fleox-agent-doc/agentdoc@<pinned version>`. Python 3.9+, stdlib only.
+else `npx -y @fleox/agentdoc@<pinned version>`. Python 3.9+, stdlib only.
 """
 
 from __future__ import annotations
@@ -37,7 +37,7 @@ from typing import Any, Dict, List, Optional, Sequence
 # Pinned to the release these skills were written for (kept in step by the
 # repository's release script).
 VERSION = "__AGENTDOC_VERSION__"
-PACKAGE = "@fleox-agent-doc/agentdoc"
+PACKAGE = "@fleox/agentdoc"
 MIN_NODE = (20, 6)
 
 __all__ = ["run", "run_raw", "result", "needs_confirmation", "AgentdocError", "engine_command", "VERSION"]

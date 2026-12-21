@@ -15,13 +15,13 @@ AgentDoc is a Docusaurus-style documentation platform (docs, sidebars, versions,
 
 **Language:** talk to the user in their language; keep commands, files and plans in English.
 
-Every command is `npx -y @fleox-agent-doc/agentdoc@0.1.0 <command> --json` (Node.js 20+). Each prints ONE JSON object: `{"ok": true, "data": ...}` or `{"ok": false, "error": {"code", "message", "hint"}}`. When `ok` is false, read `error.hint` and act on it. Exit code 2 = a usage error in your command. A command that answers `needsConfirmation: true` wrote nothing: show the plan to the user and re-run it with `--yes` only after they agree.
+Every command is `npx -y @fleox/agentdoc@0.1.0 <command> --json` (Node.js 20+). Each prints ONE JSON object: `{"ok": true, "data": ...}` or `{"ok": false, "error": {"code", "message", "hint"}}`. When `ok` is false, read `error.hint` and act on it. Exit code 2 = a usage error in your command. A command that answers `needsConfirmation: true` wrote nothing: show the plan to the user and re-run it with `--yes` only after they agree.
 
 ## 1. Start with status
 
 ```bash
-npx -y @fleox-agent-doc/agentdoc@0.1.0 status --json
-npx -y @fleox-agent-doc/agentdoc@0.1.0 options --json
+npx -y @fleox/agentdoc@0.1.0 status --json
+npx -y @fleox/agentdoc@0.1.0 options --json
 ```
 
 `status` lists the docs sites this computer already manages (maybe the user wants `agentdoc-manage`). `options` lists project locations, hostings, templates, credential types and the install plan format.
@@ -39,10 +39,10 @@ Ask what the user has and wants:
 ## 3. Local project (zero config)
 
 ```bash
-npx -y @fleox-agent-doc/agentdoc@0.1.0 init my-docs --title "Acme Docs" --url https://docs.acme.com --json
+npx -y @fleox/agentdoc@0.1.0 init my-docs --title "Acme Docs" --url https://docs.acme.com --json
 cd my-docs
-npx -y @fleox-agent-doc/agentdoc@0.1.0 docs list --json
-npx -y @fleox-agent-doc/agentdoc@0.1.0 serve --json
+npx -y @fleox/agentdoc@0.1.0 docs list --json
+npx -y @fleox/agentdoc@0.1.0 serve --json
 ```
 
 `init` writes a starter site (`--template empty` for a bare one). Inside the folder every command works without `--site`. `serve` runs the admin and a live preview that rebuilds on every change (it keeps running: start it in the background or let the user run it). `build --out <dir>` renders the static site; `publish --out <dir>` publishes into any folder.
@@ -50,9 +50,9 @@ npx -y @fleox-agent-doc/agentdoc@0.1.0 serve --json
 ## 4. Migrate a Docusaurus site
 
 ```bash
-npx -y @fleox-agent-doc/agentdoc@0.1.0 import docusaurus ./website --into ./website-agentdoc --dry-run --json
-npx -y @fleox-agent-doc/agentdoc@0.1.0 import docusaurus ./website --into ./website-agentdoc --json
-npx -y @fleox-agent-doc/agentdoc@0.1.0 lint --dir ./website-agentdoc --json
+npx -y @fleox/agentdoc@0.1.0 import docusaurus ./website --into ./website-agentdoc --dry-run --json
+npx -y @fleox/agentdoc@0.1.0 import docusaurus ./website --into ./website-agentdoc --json
+npx -y @fleox/agentdoc@0.1.0 lint --dir ./website-agentdoc --json
 ```
 
 - The dry run reports docs, categories, versions, locales, blog posts, pages and assets, plus `unmodeledConfig` (config keys kept verbatim but not used) and `warnings`. Show both to the user.
@@ -80,11 +80,11 @@ The browser admin is uploaded to `<site>/admin/` (`"admin": false` to skip). It 
 
 ## 7. Credentials - never in the chat
 
-Secrets are NEVER typed into the conversation and never written in a plan. The user stores each one in their own terminal; in Claude Code they type `! npx -y @fleox-agent-doc/agentdoc@0.1.0 credentials set github:acme` (hidden prompt). Alternatives: `--from-gh` (the signed-in GitHub CLI), `--from-env VAR` (`--from-env KEY_ID,SECRET` for S3), `--from-aws-profile <profile>`.
+Secrets are NEVER typed into the conversation and never written in a plan. The user stores each one in their own terminal; in Claude Code they type `! npx -y @fleox/agentdoc@0.1.0 credentials set github:acme` (hidden prompt). Alternatives: `--from-gh` (the signed-in GitHub CLI), `--from-env VAR` (`--from-env KEY_ID,SECRET` for S3), `--from-aws-profile <profile>`.
 
 ```bash
-npx -y @fleox-agent-doc/agentdoc@0.1.0 credentials types --json
-npx -y @fleox-agent-doc/agentdoc@0.1.0 credentials list --json
+npx -y @fleox/agentdoc@0.1.0 credentials types --json
+npx -y @fleox/agentdoc@0.1.0 credentials list --json
 ```
 
 Least-privilege tokens: references/github.md and references/s3.md.
@@ -103,8 +103,8 @@ Write `plan.json` (no secrets, only account ids) - full format and examples in r
 ```
 
 ```bash
-npx -y @fleox-agent-doc/agentdoc@0.1.0 install --plan plan.json --dry-run --json
-npx -y @fleox-agent-doc/agentdoc@0.1.0 install --plan plan.json --json
+npx -y @fleox/agentdoc@0.1.0 install --plan plan.json --dry-run --json
+npx -y @fleox/agentdoc@0.1.0 install --plan plan.json --json
 ```
 
 Fix every failed check from its `detail` before installing. An existing project at the location is kept; an empty one gets the template (or `"template": "import"` with `"importFrom": "/abs/path/to/docusaurus-site"`).
@@ -112,9 +112,9 @@ Fix every failed check from its `detail` before installing. An existing project 
 ## 9. Verify and publish
 
 ```bash
-npx -y @fleox-agent-doc/agentdoc@0.1.0 doctor --site acme-docs --json
-npx -y @fleox-agent-doc/agentdoc@0.1.0 lint --site acme-docs --json
-npx -y @fleox-agent-doc/agentdoc@0.1.0 publish --site acme-docs --json
+npx -y @fleox/agentdoc@0.1.0 doctor --site acme-docs --json
+npx -y @fleox/agentdoc@0.1.0 lint --site acme-docs --json
+npx -y @fleox/agentdoc@0.1.0 publish --site acme-docs --json
 ```
 
 `publish` without `--yes` prints the plan (files to upload / delete, lint errors). Show it, and publish with `--yes` once the user agrees. Then tell the user the site URL, the admin URL, and offer:

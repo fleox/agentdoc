@@ -43,7 +43,7 @@ jobs:
           npm pack
           mkdir -p /tmp/smoke && cd /tmp/smoke
           npm init -y >/dev/null
-          npm install "$GITHUB_WORKSPACE"/fleox-agent-doc-agentdoc-*.tgz
+          npm install "$GITHUB_WORKSPACE"/fleox-agentdoc-*.tgz
           npx agentdoc version --json
           npx agentdoc help --json > /dev/null
       # Trusted publishing needs npm >= 11.5.1.
@@ -53,8 +53,8 @@ jobs:
       - name: Publish to npm
         run: |
           version="$(node -p "require('./package.json').version")"
-          if curl -fsS "https://registry.npmjs.org/@fleox-agent-doc%2fagentdoc/$version" >/dev/null 2>&1; then
-            echo "@fleox-agent-doc/agentdoc@$version is already on npm — skipping publish."
+          if curl -fsS "https://registry.npmjs.org/@fleox%2fagentdoc/$version" >/dev/null 2>&1; then
+            echo "@fleox/agentdoc@$version is already on npm — skipping publish."
           else
             npm publish --provenance --access public --ignore-scripts
           fi
@@ -69,7 +69,7 @@ jobs:
             if (e?.breaking) lines.push("**Breaking changes — read before updating.**", "");
             lines.push(...(e?.changes ?? []).map((c) => "- " + c));
             if (e?.actions?.length) lines.push("", "After updating a hosted admin: " + e.actions.map((a) => "`" + a + "`").join(", "));
-            lines.push("", "Install / update: `npx -y @fleox-agent-doc/agentdoc@" + v + " help` — Claude Code: `/plugin marketplace update agentdoc`.");
+            lines.push("", "Install / update: `npx -y @fleox/agentdoc@" + v + " help` — Claude Code: `/plugin marketplace update agentdoc`.");
             require("fs").writeFileSync("release-notes.md", lines.join("\n") + "\n");
           '
           gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file release-notes.md

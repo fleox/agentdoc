@@ -56,8 +56,8 @@ Write your CSS with these variables and both light (`:root`) and dark (`html[dat
 ## Select it
 
 ```bash
-npx -y @fleox-agent-doc/agentdoc@0.1.0 ext install acme-docs-1.0.0.zip --select --json
-npx -y @fleox-agent-doc/agentdoc@0.1.0 ext install acme-docs-1.0.0.zip --select --yes --json
+npx -y @fleox/agentdoc@0.1.0 ext install acme-docs-1.0.0.zip --select --json
+npx -y @fleox/agentdoc@0.1.0 ext install acme-docs-1.0.0.zip --select --yes --json
 ```
 
 `ext enable <id> --select` selects an installed theme; `config set --set theme.id=default` goes back. A disabled or uninstalled theme falls back to `default` with a build warning.

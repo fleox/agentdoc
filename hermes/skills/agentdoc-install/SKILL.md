@@ -17,13 +17,13 @@ AgentDoc is a Docusaurus-style documentation platform (docs, sidebars, versions,
 
 **Language:** talk to the user in their language; keep commands, files and plans in English.
 
-Every command is `python3 ${HERMES_SKILL_DIR}/scripts/agentdoc.py <command> --json` (Node.js 20+). Each prints ONE JSON object: `{"ok": true, "data": ...}` or `{"ok": false, "error": {"code", "message", "hint"}}`. When `ok` is false, read `error.hint` and act on it. Exit code 2 = a usage error in your command. A command that answers `needsConfirmation: true` wrote nothing: show the plan to the user and re-run it with `--yes` only after they agree.
+Every command is `npx -y @fleox/agentdoc@0.1.0 <command> --json` (Node.js 20+). Each prints ONE JSON object: `{"ok": true, "data": ...}` or `{"ok": false, "error": {"code", "message", "hint"}}`. When `ok` is false, read `error.hint` and act on it. Exit code 2 = a usage error in your command. A command that answers `needsConfirmation: true` wrote nothing: show the plan to the user and re-run it with `--yes` only after they agree.
 
 ## Running the commands (Hermes)
 
 Every `agentdoc <command>` below runs through this skill's Python wrapper: `python3 ${HERMES_SKILL_DIR}/scripts/agentdoc.py <command> …`. It adds `--json`, prints the CLI's JSON object (`{"ok": true, "data": …}` or `{"ok": false, "error": {code, message, hint}}`) and exits with the CLI's code. In the reference files, `python3 <skill dir>/scripts/agentdoc.py` means the same command with this skill's directory.
 
-- **Requirements:** Python 3.9+ (stdlib only) and **Node.js 20.6+**: the AgentDoc engine is the `@fleox-agent-doc/agentdoc` npm package, fetched by `npx` on first use and pinned to the version of these skills. Without Node.js the wrapper answers `node-missing` with how to install it. `AGENTDOC_CMD` overrides the engine command (e.g. `node /path/to/agentdoc.mjs` from a clone).
+- **Requirements:** Python 3.9+ (stdlib only) and **Node.js 20.6+**: the AgentDoc engine is the `@fleox/agentdoc` npm package, fetched by `npx` on first use and pinned to the version of these skills. Without Node.js the wrapper answers `node-missing` with how to install it. `AGENTDOC_CMD` overrides the engine command (e.g. `node /path/to/agentdoc.mjs` from a clone).
 - **From Python:** `sys.path.insert(0, "${HERMES_SKILL_DIR}/scripts")`, then `from agentdoc import run, AgentdocError` — `run("site", "list")` returns `data` and raises `AgentdocError(code, message, hint)` when `ok` is false.
 - **Plans:** a command that needs `--yes` and didn't get it writes nothing and answers `needsConfirmation: true` on `data` — test it with `needs_confirmation(data)` from the wrapper. The sentence "re-run with --yes" only exists in the human output, never match on text.
 - **Secrets** never go through the chat. The user either types them in their own terminal (`python3 ${HERMES_SKILL_DIR}/scripts/agentdoc.py credentials set <account>` asks at a hidden prompt), or puts them in environment variables (e.g. in `~/.hermes/.env`) that you pass by name: `credentials set <account> --from-env VAR` (`--from-env KEY_ID,SECRET` for S3).
@@ -31,8 +31,8 @@ Every `agentdoc <command>` below runs through this skill's Python wrapper: `pyth
 ## 1. Start with status
 
 ```bash
-python3 ${HERMES_SKILL_DIR}/scripts/agentdoc.py status --json
-python3 ${HERMES_SKILL_DIR}/scripts/agentdoc.py options --json
+npx -y @fleox/agentdoc@0.1.0 status --json
+npx -y @fleox/agentdoc@0.1.0 options --json
 ```
 
 `status` lists the docs sites this computer already manages (maybe the user wants `agentdoc-manage`). `options` lists project locations, hostings, templates, credential types and the install plan format.
@@ -50,10 +50,10 @@ Ask what the user has and wants:
 ## 3. Local project (zero config)
 
 ```bash
-python3 ${HERMES_SKILL_DIR}/scripts/agentdoc.py init my-docs --title "Acme Docs" --url https://docs.acme.com --json
+npx -y @fleox/agentdoc@0.1.0 init my-docs --title "Acme Docs" --url https://docs.acme.com --json
 cd my-docs
-python3 ${HERMES_SKILL_DIR}/scripts/agentdoc.py docs list --json
-python3 ${HERMES_SKILL_DIR}/scripts/agentdoc.py serve --json
+npx -y @fleox/agentdoc@0.1.0 docs list --json
+npx -y @fleox/agentdoc@0.1.0 serve --json
 ```
 
 `init` writes a starter site (`--template empty` for a bare one). Inside the folder every command works without `--site`. `serve` runs the admin and a live preview that rebuilds on every change (it keeps running: start it in the background or let the user run it). `build --out <dir>` renders the static site; `publish --out <dir>` publishes into any folder.
@@ -61,9 +61,9 @@ python3 ${HERMES_SKILL_DIR}/scripts/agentdoc.py serve --json
 ## 4. Migrate a Docusaurus site
 
 ```bash
-python3 ${HERMES_SKILL_DIR}/scripts/agentdoc.py import docusaurus ./website --into ./website-agentdoc --dry-run --json
-python3 ${HERMES_SKILL_DIR}/scripts/agentdoc.py import docusaurus ./website --into ./website-agentdoc --json
-python3 ${HERMES_SKILL_DIR}/scripts/agentdoc.py lint --dir ./website-agentdoc --json
+npx -y @fleox/agentdoc@0.1.0 import docusaurus ./website --into ./website-agentdoc --dry-run --json
+npx -y @fleox/agentdoc@0.1.0 import docusaurus ./website --into ./website-agentdoc --json
+npx -y @fleox/agentdoc@0.1.0 lint --dir ./website-agentdoc --json
 ```
 
 - The dry run reports docs, categories, versions, locales, blog posts, pages and assets, plus `unmodeledConfig` (config keys kept verbatim but not used) and `warnings`. Show both to the user.
@@ -91,11 +91,11 @@ The browser admin is uploaded to `<site>/admin/` (`"admin": false` to skip). It 
 
 ## 7. Credentials - never in the chat
 
-Secrets are NEVER typed into the conversation and never written in a plan. The user stores each one in their own terminal; in their own terminal they run `python3 ${HERMES_SKILL_DIR}/scripts/agentdoc.py credentials set github:acme` (hidden prompt). Alternatives: `--from-gh` (the signed-in GitHub CLI), `--from-env VAR` (`--from-env KEY_ID,SECRET` for S3), `--from-aws-profile <profile>`.
+Secrets are NEVER typed into the conversation and never written in a plan. The user stores each one in their own terminal; in their own terminal they run `! npx -y @fleox/agentdoc@0.1.0 credentials set github:acme` (hidden prompt). Alternatives: `--from-gh` (the signed-in GitHub CLI), `--from-env VAR` (`--from-env KEY_ID,SECRET` for S3), `--from-aws-profile <profile>`.
 
 ```bash
-python3 ${HERMES_SKILL_DIR}/scripts/agentdoc.py credentials types --json
-python3 ${HERMES_SKILL_DIR}/scripts/agentdoc.py credentials list --json
+npx -y @fleox/agentdoc@0.1.0 credentials types --json
+npx -y @fleox/agentdoc@0.1.0 credentials list --json
 ```
 
 Least-privilege tokens: references/github.md and references/s3.md.
@@ -114,8 +114,8 @@ Write `plan.json` (no secrets, only account ids) - full format and examples in r
 ```
 
 ```bash
-python3 ${HERMES_SKILL_DIR}/scripts/agentdoc.py install --plan plan.json --dry-run --json
-python3 ${HERMES_SKILL_DIR}/scripts/agentdoc.py install --plan plan.json --json
+npx -y @fleox/agentdoc@0.1.0 install --plan plan.json --dry-run --json
+npx -y @fleox/agentdoc@0.1.0 install --plan plan.json --json
 ```
 
 Fix every failed check from its `detail` before installing. An existing project at the location is kept; an empty one gets the template (or `"template": "import"` with `"importFrom": "/abs/path/to/docusaurus-site"`).
@@ -123,9 +123,9 @@ Fix every failed check from its `detail` before installing. An existing project 
 ## 9. Verify and publish
 
 ```bash
-python3 ${HERMES_SKILL_DIR}/scripts/agentdoc.py doctor --site acme-docs --json
-python3 ${HERMES_SKILL_DIR}/scripts/agentdoc.py lint --site acme-docs --json
-python3 ${HERMES_SKILL_DIR}/scripts/agentdoc.py publish --site acme-docs --json
+npx -y @fleox/agentdoc@0.1.0 doctor --site acme-docs --json
+npx -y @fleox/agentdoc@0.1.0 lint --site acme-docs --json
+npx -y @fleox/agentdoc@0.1.0 publish --site acme-docs --json
 ```
 
 `publish` without `--yes` prints the plan (files to upload / delete, lint errors). Show it, and publish with `--yes` once the user agrees. Then tell the user the site URL, the admin URL, and offer:

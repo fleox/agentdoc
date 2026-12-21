@@ -21,7 +21,7 @@ concurrency:
 
 env:
   PROJECT_DIR: .
-  AGENTDOC: npx -y @fleox-agent-doc/agentdoc@0.1.0
+  AGENTDOC: npx -y @fleox/agentdoc@0.1.0
 
 jobs:
   docs:

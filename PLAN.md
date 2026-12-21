@@ -33,7 +33,7 @@ Ce plan s'appuie sur l'analyse de :
 | Hébergement | Connecteurs repris tels quels : GitHub / GitLab / Cloudflare Pages, S3-compatible (OVH…), dossier local, ZIP | Déjà écrits et testés deux fois. |
 | Langue du code / skills | Anglais (règle agentcrm) ; UI `en` + `fr` | Cohérence avec les deux projets. |
 
-**Nommage proposé** : produit *AgentDoc*, paquet npm `@fleox-agent-doc/agentdoc`, commande `agentdoc`,
+**Nommage proposé** : produit *AgentDoc*, paquet npm `@fleox/agentdoc`, commande `agentdoc`,
 config `window.__AGENTDOC_CONFIG__`, état CLI `~/.agentdoc`, runtime d'extensions `@agent-doc/runtime`.
 
 ---
@@ -225,7 +225,7 @@ Après la phase 0 (contrats figés dans `CLAUDE.md`), quatre agents peuvent avan
 
 ## 8. Questions à trancher avant la phase 0
 
-1. Nom définitif et scope npm (`@fleox-agent-doc/agentdoc` ?) ; licence identique à agentdoc ?
+1. Nom définitif et scope npm (`@fleox/agentdoc` ?) ; licence identique à agentdoc ?
 2. Backend par défaut : confirmer **markdown-git** (proposé) vs journal chiffré façon agentdoc.
 3. Niveau de MDX visé : sous-ensemble sûr (proposé) ou compilation MDX complète (plus lourd, moins sûr) ?
 4. Le site Docusaurus réel de test peut-il être migré pour de vrai en fin de phase 1, ou reste-t-il un pilote ?

@@ -17,13 +17,13 @@ Good documentation answers the reader's question in the place they look for it, 
 
 **Language:** talk to the user in their language. Write the docs in the site's default locale (see `config get i18n`), never in the chat language by accident.
 
-Every command is `python3 ${HERMES_SKILL_DIR}/scripts/agentdoc.py <command> --json`, one JSON object out (`ok`, `data`, or `error` with a `hint` - act on it). Use `--site <alias>` for a registered site, `--dir <folder>` for a local project (`--project <folder>` for the `docs` command); inside the project folder neither is needed. With the MCP server, the same operations are tools: `get_site_config`, `list_docs`, `get_doc`, `search_docs`, `create_doc`, `update_doc`, `move_doc`, `lint_docs`, `build_preview`, `publish_site`...
+Every command is `npx -y @fleox/agentdoc@0.1.0 <command> --json`, one JSON object out (`ok`, `data`, or `error` with a `hint` - act on it). Use `--site <alias>` for a registered site, `--dir <folder>` for a local project (`--project <folder>` for the `docs` command); inside the project folder neither is needed. With the MCP server, the same operations are tools: `get_site_config`, `list_docs`, `get_doc`, `search_docs`, `create_doc`, `update_doc`, `move_doc`, `lint_docs`, `build_preview`, `publish_site`...
 
 ## Running the commands (Hermes)
 
 Every `agentdoc <command>` below runs through this skill's Python wrapper: `python3 ${HERMES_SKILL_DIR}/scripts/agentdoc.py <command> …`. It adds `--json`, prints the CLI's JSON object (`{"ok": true, "data": …}` or `{"ok": false, "error": {code, message, hint}}`) and exits with the CLI's code. In the reference files, `python3 <skill dir>/scripts/agentdoc.py` means the same command with this skill's directory.
 
-- **Requirements:** Python 3.9+ (stdlib only) and **Node.js 20.6+**: the AgentDoc engine is the `@fleox-agent-doc/agentdoc` npm package, fetched by `npx` on first use and pinned to the version of these skills. Without Node.js the wrapper answers `node-missing` with how to install it. `AGENTDOC_CMD` overrides the engine command (e.g. `node /path/to/agentdoc.mjs` from a clone).
+- **Requirements:** Python 3.9+ (stdlib only) and **Node.js 20.6+**: the AgentDoc engine is the `@fleox/agentdoc` npm package, fetched by `npx` on first use and pinned to the version of these skills. Without Node.js the wrapper answers `node-missing` with how to install it. `AGENTDOC_CMD` overrides the engine command (e.g. `node /path/to/agentdoc.mjs` from a clone).
 - **From Python:** `sys.path.insert(0, "${HERMES_SKILL_DIR}/scripts")`, then `from agentdoc import run, AgentdocError` — `run("site", "list")` returns `data` and raises `AgentdocError(code, message, hint)` when `ok` is false.
 - **Plans:** a command that needs `--yes` and didn't get it writes nothing and answers `needsConfirmation: true` on `data` — test it with `needs_confirmation(data)` from the wrapper. The sentence "re-run with --yes" only exists in the human output, never match on text.
 - **Secrets** never go through the chat. The user either types them in their own terminal (`python3 ${HERMES_SKILL_DIR}/scripts/agentdoc.py credentials set <account>` asks at a hidden prompt), or puts them in environment variables (e.g. in `~/.hermes/.env`) that you pass by name: `credentials set <account> --from-env VAR` (`--from-env KEY_ID,SECRET` for S3).
@@ -34,17 +34,17 @@ Every `agentdoc <command>` below runs through this skill's Python wrapper: `pyth
 
 1. **Learn the site** before writing anything:
    ```bash
-   python3 ${HERMES_SKILL_DIR}/scripts/agentdoc.py config get styleGuide --json
-   python3 ${HERMES_SKILL_DIR}/scripts/agentdoc.py docs list --json
-   python3 ${HERMES_SKILL_DIR}/scripts/agentdoc.py sidebars get --resolved --json
-   python3 ${HERMES_SKILL_DIR}/scripts/agentdoc.py docs search "the topic" --json
+   npx -y @fleox/agentdoc@0.1.0 config get styleGuide --json
+   npx -y @fleox/agentdoc@0.1.0 docs list --json
+   npx -y @fleox/agentdoc@0.1.0 sidebars get --resolved --json
+   npx -y @fleox/agentdoc@0.1.0 docs search "the topic" --json
    ```
    Read the style guide notes and forbidden terms. Read 1-2 neighbouring pages (`docs get <ref>`) and match their tone, heading style and front matter. If a page on the topic exists, update it instead of creating a duplicate.
 2. **Decide the page type and place** (Diataxis, below) and tell the user the plan: path, title, type, outline. Get agreement for anything bigger than a small edit.
 3. **Write** with `docs create` / `docs update` (body in a file: `--body @page.md`).
 4. **Lint** and fix every error, then warnings you introduced:
    ```bash
-   python3 ${HERMES_SKILL_DIR}/scripts/agentdoc.py lint --json
+   npx -y @fleox/agentdoc@0.1.0 lint --json
    ```
 5. **Preview** when rendering matters (tabs, admonitions, tables): the `build_preview` tool, or `serve` for the user.
 6. **Publish only with agreement:** `publish --json` prints the plan (files to upload / delete, lint errors). Show it, and run `publish --yes --json` only after the user says so. Never publish with lint errors unless the user explicitly accepts them (`--allow-lint-errors`).
@@ -121,8 +121,8 @@ Full syntax and the supported component list: references/markdown.md.
 
 - **Move / rename:** `docs move <ref> <new-path>` rewrites every inbound relative link and adds a redirect from the old URL. Run it without `--yes` first and show the plan (`rewritten`, `redirect`).
   ```bash
-  python3 ${HERMES_SKILL_DIR}/scripts/agentdoc.py docs move guides/old guides/new-name.md --json
-  python3 ${HERMES_SKILL_DIR}/scripts/agentdoc.py docs move guides/old guides/new-name.md --yes --json
+  npx -y @fleox/agentdoc@0.1.0 docs move guides/old guides/new-name.md --json
+  npx -y @fleox/agentdoc@0.1.0 docs move guides/old guides/new-name.md --yes --json
   ```
 - **Delete:** check `inboundLinks` (`docs get <ref>`); delete with `--redirect-to <permalink>` to keep the URL alive.
 - **Order:** `docs reorder <dir> <paths...>`; folder labels with `categories set <dir> --label ...`.
@@ -131,7 +131,7 @@ Full syntax and the supported component list: references/markdown.md.
 ## Reviewing docs
 
 ```bash
-python3 ${HERMES_SKILL_DIR}/scripts/agentdoc.py lint --all --json
+npx -y @fleox/agentdoc@0.1.0 lint --all --json
 ```
 
 Fix errors first (broken links and anchors, missing images, duplicate routes, unsupported MDX), then warnings. Then read for: wrong page type, missing prerequisites, steps without results, outdated commands, pages nobody links to (`orphan-page`). Checklist: references/review-checklist.md.
@@ -139,8 +139,8 @@ Fix errors first (broken links and anchors, missing images, duplicate routes, un
 ## Translations
 
 ```bash
-python3 ${HERMES_SKILL_DIR}/scripts/agentdoc.py translate --to fr --limit 5 --json
-python3 ${HERMES_SKILL_DIR}/scripts/agentdoc.py locales save fr --source <source> --title "<translated title>" --body @fr.md --json
+npx -y @fleox/agentdoc@0.1.0 translate --to fr --limit 5 --json
+npx -y @fleox/agentdoc@0.1.0 locales save fr --source <source> --title "<translated title>" --body @fr.md --json
 ```
 
 Loop until `remaining` is 0, then `lint --locale fr`. Keep code, link targets, anchors (`{#id}`), admonition keywords, component names and front matter KEYS unchanged; translate titles, descriptions, sidebar labels, prose and image alt text. `--only-stale` refreshes pages whose source changed. Details: references/translations.md.
@@ -150,8 +150,8 @@ Loop until `remaining` is 0, then `lint --locale fr`. Keep code, link targets, a
 Never hand-write what a machine can generate:
 
 ```bash
-python3 ${HERMES_SKILL_DIR}/scripts/agentdoc.py reference from-openapi openapi.yaml --into reference/api --json
-python3 ${HERMES_SKILL_DIR}/scripts/agentdoc.py reference from-cli-help "mycli help" --into reference/cli --json
+npx -y @fleox/agentdoc@0.1.0 reference from-openapi openapi.yaml --into reference/api --json
+npx -y @fleox/agentdoc@0.1.0 reference from-cli-help "mycli help" --into reference/cli --json
 ```
 
 Plan first, then `--yes`. Regeneration is idempotent and additive: it updates only generated pages (front matter `agentdoc_generated`), never overwrites hand-written pages and never deletes. Put explanations and how-tos around the generated pages, not inside them. Details: references/reference-docs.md.

@@ -10,7 +10,7 @@ body:
     id: version
     attributes:
       label: AgentDoc version
-      description: "`npx -y @fleox-agent-doc/agentdoc version`, or the version shown in the admin (Settings)."
+      description: "`npx -y @fleox/agentdoc version`, or the version shown in the admin (Settings)."
       placeholder: "0.12.1"
     validations:
       required: true

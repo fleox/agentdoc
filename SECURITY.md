@@ -27,4 +27,4 @@ AgentDoc has no server: the admin runs in the user's browser and the CLI on the 
 
 ## Supported versions
 
-Security fixes go to the latest release; check with `npx -y @fleox-agent-doc/agentdoc@latest status` and redeploy the admin.
+Security fixes go to the latest release; check with `npx -y @fleox/agentdoc@latest status` and redeploy the admin.

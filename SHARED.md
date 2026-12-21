@@ -89,7 +89,7 @@ AgentCRM / cms-ia original needs the same fix (and vice versa).
 |---|---|---|---|
 | `vite.config.ts`, `vite.agent.config.ts`, `tsconfig.json`, `tsconfig.agent.json`, `tailwind.config.js`, `postcss.config.js` | same paths | same paths | Renamed (bundle `dist/agent/agentdoc.mjs`). |
 | `scripts/write-version.mjs`, `write-admin-manifest.mjs` | same paths | same paths | Reads `package.json → agentdoc` with defaults; texts. |
-| `scripts/check-skills.mjs`, `sync-version.mjs`, `build-hermes.mjs` | same paths | same paths | Skip cleanly while `plugin/skills` / `hermes/` don't exist; Hermes tags / helpers for the AgentDoc skills (install, manage, write, admin, extensions); npm package regex `@fleox-agent-doc/agentdoc`. |
+| `scripts/check-skills.mjs`, `sync-version.mjs`, `build-hermes.mjs` | same paths | same paths | Skip cleanly while `plugin/skills` / `hermes/` don't exist; Hermes tags / helpers for the AgentDoc skills (install, manage, write, admin, extensions); npm package regex `@fleox/agentdoc`. |
 | `package.json` | same path | — | `build:examples`, `gen:runtime-stubs` removed; `check:hermes` runs the Python tests only when `hermes/tests` exists. |
 | `.github/workflows/{ci,release}.yml`, `.github/ISSUE_TEMPLATE/*`, `.github/pull_request_template.md` | same paths | same paths | Renamed; issue template backends. |
 | `.claude-plugin/marketplace.json` | same path | same path | AgentDoc descriptions and tags. |

@@ -15,13 +15,13 @@ metadata:
 
 **Language:** talk to the user in their language; code, comments, files and these instructions stay in English.
 
-Every command is `python3 ${HERMES_SKILL_DIR}/scripts/agentdoc.py <command> --json` (one JSON object: `ok`, `data`, or `error` with a `hint` - act on it). Use `--dir <folder>` for a local project or `--site <alias>` for a registered site; inside the project folder neither is needed.
+Every command is `npx -y @fleox/agentdoc@0.1.0 <command> --json` (one JSON object: `ok`, `data`, or `error` with a `hint` - act on it). Use `--dir <folder>` for a local project or `--site <alias>` for a registered site; inside the project folder neither is needed.
 
 ## Running the commands (Hermes)
 
 Every `agentdoc <command>` below runs through this skill's Python wrapper: `python3 ${HERMES_SKILL_DIR}/scripts/agentdoc.py <command> …`. It adds `--json`, prints the CLI's JSON object (`{"ok": true, "data": …}` or `{"ok": false, "error": {code, message, hint}}`) and exits with the CLI's code. In the reference files, `python3 <skill dir>/scripts/agentdoc.py` means the same command with this skill's directory.
 
-- **Requirements:** Python 3.9+ (stdlib only) and **Node.js 20.6+**: the AgentDoc engine is the `@fleox-agent-doc/agentdoc` npm package, fetched by `npx` on first use and pinned to the version of these skills. Without Node.js the wrapper answers `node-missing` with how to install it. `AGENTDOC_CMD` overrides the engine command (e.g. `node /path/to/agentdoc.mjs` from a clone).
+- **Requirements:** Python 3.9+ (stdlib only) and **Node.js 20.6+**: the AgentDoc engine is the `@fleox/agentdoc` npm package, fetched by `npx` on first use and pinned to the version of these skills. Without Node.js the wrapper answers `node-missing` with how to install it. `AGENTDOC_CMD` overrides the engine command (e.g. `node /path/to/agentdoc.mjs` from a clone).
 - **From Python:** `sys.path.insert(0, "${HERMES_SKILL_DIR}/scripts")`, then `from agentdoc import run, AgentdocError` — `run("site", "list")` returns `data` and raises `AgentdocError(code, message, hint)` when `ok` is false.
 - **Plans:** a command that needs `--yes` and didn't get it writes nothing and answers `needsConfirmation: true` on `data` — test it with `needs_confirmation(data)` from the wrapper. The sentence "re-run with --yes" only exists in the human output, never match on text.
 - **Secrets** never go through the chat. The user either types them in their own terminal (`python3 ${HERMES_SKILL_DIR}/scripts/agentdoc.py credentials set <account>` asks at a hidden prompt), or puts them in environment variables (e.g. in `~/.hermes/.env`) that you pass by name: `credentials set <account> --from-env VAR` (`--from-env KEY_ID,SECRET` for S3).
@@ -31,10 +31,10 @@ Every `agentdoc <command>` below runs through this skill's Python wrapper: `pyth
 Most "make it look like X" requests are **appearance**, not an extension:
 
 ```bash
-python3 ${HERMES_SKILL_DIR}/scripts/agentdoc.py appearance get --json
-python3 ${HERMES_SKILL_DIR}/scripts/agentdoc.py appearance preset --json
-python3 ${HERMES_SKILL_DIR}/scripts/agentdoc.py appearance set --accent "#0f766e" --font inter --code-theme vitesse --json
-python3 ${HERMES_SKILL_DIR}/scripts/agentdoc.py appearance logo ./logo.svg --json
+npx -y @fleox/agentdoc@0.1.0 appearance get --json
+npx -y @fleox/agentdoc@0.1.0 appearance preset --json
+npx -y @fleox/agentdoc@0.1.0 appearance set --accent "#0f766e" --font inter --code-theme vitesse --json
+npx -y @fleox/agentdoc@0.1.0 appearance logo ./logo.svg --json
 ```
 
 - Values: `accent` (#rrggbb, a full OKLCH scale is generated, light and dark use readable steps), `neutral` (zinc, slate, stone, gray, neutral), `radius` (none, sm, md, lg, xl), `font` / `heading-font` (system, Google fonts such as inter, source-serif-4, fraunces; listed by `appearance get`), `code-theme` (github, vitesse, one, min, solarized, catppuccin, rose-pine, everforest, material, gruvbox, night-owl), `custom-css` (plain CSS or `@file.css`, uses the `--ad-*` variables). Presets: default, ocean, forest, sunset, graphite, editorial, violet.
@@ -79,21 +79,21 @@ AgentDoc renders the site itself (React to static HTML, in the browser admin or 
 1. **Pick the kind and an id** (lowercase, digits, dashes, 3-50 characters; not default, minimal, docs, blog, pages, settings, extensions, appearance, agentdoc, core, runtime, admin, app, custom, theme). Prefix it with the company (`acme-api-blocks`).
 2. **Scaffold:**
    ```bash
-   python3 ${HERMES_SKILL_DIR}/scripts/agentdoc.py ext new component acme-api-blocks --author "Acme" --json
+   npx -y @fleox/agentdoc@0.1.0 ext new component acme-api-blocks --author "Acme" --json
    cd acme-api-blocks && npm install
    ```
 3. **Read the reference for what you build:** [references/theme-recipes.md](references/theme-recipes.md), [references/component-recipes.md](references/component-recipes.md), [references/module-recipes.md](references/module-recipes.md), [references/runtime-api.md](references/runtime-api.md) (authoritative signatures: the project's `types/agentdoc-runtime.d.ts`), [references/testing.md](references/testing.md).
 4. **Implement, then verify after every meaningful change:**
    ```bash
    npm run typecheck && npm run build
-   python3 ${HERMES_SKILL_DIR}/scripts/agentdoc.py ext check . --json
-   python3 ${HERMES_SKILL_DIR}/scripts/agentdoc.py ext preview . --out preview --screenshots --json
+   npx -y @fleox/agentdoc@0.1.0 ext check . --json
+   npx -y @fleox/agentdoc@0.1.0 ext preview . --out preview --screenshots --json
    ```
 5. **Install** (plan, the user's yes, then `--yes`), build and preview the real site:
    ```bash
-   python3 ${HERMES_SKILL_DIR}/scripts/agentdoc.py ext install . --dir ../docs --json
-   python3 ${HERMES_SKILL_DIR}/scripts/agentdoc.py ext install . --dir ../docs --yes --json
-   python3 ${HERMES_SKILL_DIR}/scripts/agentdoc.py build --out build --dir ../docs --json
+   npx -y @fleox/agentdoc@0.1.0 ext install . --dir ../docs --json
+   npx -y @fleox/agentdoc@0.1.0 ext install . --dir ../docs --yes --json
+   npx -y @fleox/agentdoc@0.1.0 build --out build --dir ../docs --json
    ```
    For a release, bump `version` in `manifest.json` and install again (in-place upgrade). Publishing follows the usual plan-then-`--yes` rule (skill `agentdoc-write`).
 

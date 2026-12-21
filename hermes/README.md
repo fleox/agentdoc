@@ -27,7 +27,7 @@ skills:
 ## Requirements
 
 - **Python 3.9+** — standard library only.
-- **Node.js 20.6+** — the engine is the [`@fleox-agent-doc/agentdoc`](https://www.npmjs.com/package/@fleox-agent-doc/agentdoc) npm package, run with `npx` and pinned to the skills' version. `AGENTDOC_CMD` overrides it (e.g. `AGENTDOC_CMD="node /path/to/agentdoc/dist/agent/agentdoc.mjs"`).
+- **Node.js 20.6+** — the engine is the [`@fleox/agentdoc`](https://www.npmjs.com/package/@fleox/agentdoc) npm package, run with `npx` and pinned to the skills' version. `AGENTDOC_CMD` overrides it (e.g. `AGENTDOC_CMD="node /path/to/agentdoc/dist/agent/agentdoc.mjs"`).
 
 ## The scripts
 

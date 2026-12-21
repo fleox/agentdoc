@@ -28,7 +28,7 @@
     "style": "dark",
     "links": [
       { "title": "Docs", "items": [{ "label": "Introduction", "to": "/docs/intro" }, { "label": "Getting started", "to": "/docs/getting-started/cli" }, { "label": "Reference", "to": "/docs/reference/cli" }] },
-      { "title": "Project", "items": [{ "label": "GitHub", "href": "https://github.com/fleox/agentdoc" }, { "label": "npm", "href": "https://www.npmjs.com/package/@fleox-agent-doc/agentdoc" }] }
+      { "title": "Project", "items": [{ "label": "GitHub", "href": "https://github.com/fleox/agentdoc" }, { "label": "npm", "href": "https://www.npmjs.com/package/@fleox/agentdoc" }] }
     ],
     "copyright": "AgentDoc — built with AgentDoc."
   },

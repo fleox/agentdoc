@@ -9,11 +9,11 @@ Read [CLAUDE.md](../../../CLAUDE.md) first. Don't commit or push unless asked. E
 
 ## The README is two pages
 
-`README.md` is both the GitHub page and the npm page of `@fleox-agent-doc/agentdoc` (`package.json → files`):
+`README.md` is both the GitHub page and the npm page of `@fleox/agentdoc` (`package.json → files`):
 
 - Use **absolute** links (`https://github.com/fleox/agentdoc/blob/main/…`, images from `https://raw.githubusercontent.com/fleox/agentdoc/main/…`): npm renders the README away from the repository. The default branch is `main`.
 - Shape: title + tagline + badges → Why (three columns) → Quick start (agent, then without an agent, then Docusaurus import) → Features → Docusaurus compatibility → How it works → CLI → MCP → Documentation → Contributing → License.
-- Pinned commands (`npx -y @fleox-agent-doc/agentdoc@x.y.z …`) are bumped by `scripts/sync-version.mjs` at `npm version`; write them with the current version.
+- Pinned commands (`npx -y @fleox/agentdoc@x.y.z …`) are bumped by `scripts/sync-version.mjs` at `npm version`; write them with the current version.
 - No screenshot, GIF or video until real ones exist; never invent features or numbers.
 
 ## The documentation is an AgentDoc project

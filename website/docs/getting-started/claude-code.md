@@ -39,7 +39,7 @@ The agent runs `agentdoc` commands with `--json`. Before anything destructive or
 When a token or a key is needed, the agent asks you to store it in your own terminal:
 
 ```text
-! npx -y @fleox-agent-doc/agentdoc@0.1.0 credentials set github:acme
+! npx -y @fleox/agentdoc@0.1.0 credentials set github:acme
 ```
 
 The value is typed at a hidden prompt and saved in `~/.agentdoc/credentials.json` (readable only by you). It is never written in a plan, a project file or the published site.
@@ -49,7 +49,7 @@ The value is typed at a hidden prompt and saved in `~/.agentdoc/credentials.json
 For tools instead of shell commands:
 
 ```bash
-claude mcp add agentdoc -- npx -y @fleox-agent-doc/agentdoc@0.1.0 mcp --dir /path/to/project
+claude mcp add agentdoc -- npx -y @fleox/agentdoc@0.1.0 mcp --dir /path/to/project
 ```
 
 See [AI tools and MCP](../reference/ai-tools.md).

@@ -44,7 +44,7 @@ Every page is a Markdown file in \`docs/\`. Change this one, publish, done.
 You need **Node.js 20** or newer.
 
 \`\`\`bash
-npm install -g @fleox-agent-doc/agentdoc
+npm install -g @fleox/agentdoc
 agentdoc init my-docs
 \`\`\`
 

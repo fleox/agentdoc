@@ -80,7 +80,7 @@ class WrapperTest(FakeEngine):
             os.environ["PATH"] = path
 
     def test_pinned_package(self):
-        self.assertEqual(agentdoc.PACKAGE, "@fleox-agent-doc/agentdoc")
+        self.assertEqual(agentdoc.PACKAGE, "@fleox/agentdoc")
 
     def test_needs_confirmation_and_result(self):
         self.assertTrue(agentdoc.needs_confirmation({"needsConfirmation": True, "plan": {}}))

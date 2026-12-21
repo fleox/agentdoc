@@ -15,13 +15,13 @@ metadata:
 
 **Language:** talk to the user in their language; keep commands and files in English.
 
-Every command is `python3 ${HERMES_SKILL_DIR}/scripts/agentdoc.py <command> --json` and prints ONE JSON object (`ok`, `data` / `error.code`, `error.message`, `error.hint`). Act on `error.hint`. `needsConfirmation: true` = a plan: nothing changed, show it and re-run with `--yes` after the user agrees.
+Every command is `npx -y @fleox/agentdoc@0.1.0 <command> --json` and prints ONE JSON object (`ok`, `data` / `error.code`, `error.message`, `error.hint`). Act on `error.hint`. `needsConfirmation: true` = a plan: nothing changed, show it and re-run with `--yes` after the user agrees.
 
 ## Running the commands (Hermes)
 
 Every `agentdoc <command>` below runs through this skill's Python wrapper: `python3 ${HERMES_SKILL_DIR}/scripts/agentdoc.py <command> …`. It adds `--json`, prints the CLI's JSON object (`{"ok": true, "data": …}` or `{"ok": false, "error": {code, message, hint}}`) and exits with the CLI's code. In the reference files, `python3 <skill dir>/scripts/agentdoc.py` means the same command with this skill's directory.
 
-- **Requirements:** Python 3.9+ (stdlib only) and **Node.js 20.6+**: the AgentDoc engine is the `@fleox-agent-doc/agentdoc` npm package, fetched by `npx` on first use and pinned to the version of these skills. Without Node.js the wrapper answers `node-missing` with how to install it. `AGENTDOC_CMD` overrides the engine command (e.g. `node /path/to/agentdoc.mjs` from a clone).
+- **Requirements:** Python 3.9+ (stdlib only) and **Node.js 20.6+**: the AgentDoc engine is the `@fleox/agentdoc` npm package, fetched by `npx` on first use and pinned to the version of these skills. Without Node.js the wrapper answers `node-missing` with how to install it. `AGENTDOC_CMD` overrides the engine command (e.g. `node /path/to/agentdoc.mjs` from a clone).
 - **From Python:** `sys.path.insert(0, "${HERMES_SKILL_DIR}/scripts")`, then `from agentdoc import run, AgentdocError` — `run("site", "list")` returns `data` and raises `AgentdocError(code, message, hint)` when `ok` is false.
 - **Plans:** a command that needs `--yes` and didn't get it writes nothing and answers `needsConfirmation: true` on `data` — test it with `needs_confirmation(data)` from the wrapper. The sentence "re-run with --yes" only exists in the human output, never match on text.
 - **Secrets** never go through the chat. The user either types them in their own terminal (`python3 ${HERMES_SKILL_DIR}/scripts/agentdoc.py credentials set <account>` asks at a hidden prompt), or puts them in environment variables (e.g. in `~/.hermes/.env`) that you pass by name: `credentials set <account> --from-env VAR` (`--from-env KEY_ID,SECRET` for S3).
@@ -29,8 +29,8 @@ Every `agentdoc <command>` below runs through this skill's Python wrapper: `pyth
 ## 1. Overview first
 
 ```bash
-python3 ${HERMES_SKILL_DIR}/scripts/agentdoc.py status --json
-python3 ${HERMES_SKILL_DIR}/scripts/agentdoc.py site list --json
+npx -y @fleox/agentdoc@0.1.0 status --json
+npx -y @fleox/agentdoc@0.1.0 site list --json
 ```
 
 `status` compares this tool (= these skills) with the latest npm release and every hosted admin with this release, and gives `advice`. Follow it:
@@ -44,14 +44,14 @@ Several sites and no default: ask the user which one, then pass `--site <alias>`
 ## 2. Health check
 
 ```bash
-python3 ${HERMES_SKILL_DIR}/scripts/agentdoc.py doctor --site acme-docs --json
+npx -y @fleox/agentdoc@0.1.0 doctor --site acme-docs --json
 ```
 
 Each check is `ok`, `warn`, `fail` or `skip` with a `fix`. Typical fixes:
 
 | Check | Fix |
 |---|---|
-| `credential-*` fail | The user stores the account in their own terminal: in Claude Code `python3 ${HERMES_SKILL_DIR}/scripts/agentdoc.py credentials set <account>`. Never ask for the secret in the chat. |
+| `credential-*` fail | The user stores the account in their own terminal: in Claude Code `! npx -y @fleox/agentdoc@0.1.0 credentials set <account>`. Never ask for the secret in the chat. |
 | `project-access` fail | Wrong token scope / expired token / renamed repo or bucket - read the message, then `site credentials <alias> --data-credential <account>`. |
 | `lint` fail | Run `lint` and fix the errors (skill `agentdoc-write`). Publishing is refused while there are errors. |
 | `hosting` warn | Publish (`publish --site <alias>`), then check the Pages / bucket website settings. |
@@ -61,8 +61,8 @@ Each check is `ok`, `warn`, `fail` or `skip` with a `fix`. Typical fixes:
 ## 3. Register a site set up elsewhere
 
 ```bash
-python3 ${HERMES_SKILL_DIR}/scripts/agentdoc.py site add acme-docs --admin-url https://docs.acme.com/admin/ --json
-python3 ${HERMES_SKILL_DIR}/scripts/agentdoc.py site credentials acme-docs --data-credential github:acme --json
+npx -y @fleox/agentdoc@0.1.0 site add acme-docs --admin-url https://docs.acme.com/admin/ --json
+npx -y @fleox/agentdoc@0.1.0 site credentials acme-docs --data-credential github:acme --json
 ```
 
 `site add` reads the public `config.js` of the hosted admin (where the project lives, where the site is published). Attach the stored credential accounts afterwards. A local-folder project needs `--data-path <folder>`.
@@ -70,8 +70,8 @@ python3 ${HERMES_SKILL_DIR}/scripts/agentdoc.py site credentials acme-docs --dat
 ## 4. Update the hosted admin
 
 ```bash
-python3 ${HERMES_SKILL_DIR}/scripts/agentdoc.py deploy-admin --site acme-docs --json
-python3 ${HERMES_SKILL_DIR}/scripts/agentdoc.py deploy-admin --site acme-docs --yes --json
+npx -y @fleox/agentdoc@0.1.0 deploy-admin --site acme-docs --json
+npx -y @fleox/agentdoc@0.1.0 deploy-admin --site acme-docs --yes --json
 ```
 
 The plan lists the version change and the changelog entries (`changes.breaking`, `actions`): summarise them for the user before applying. `--all` updates every hosted site. Downgrades are refused.
@@ -88,7 +88,7 @@ Show the file to the user and let them commit it; never put a secret in it (use 
 ## 6. Connect agents (MCP)
 
 ```bash
-claude mcp add agentdoc -- python3 ${HERMES_SKILL_DIR}/scripts/agentdoc.py mcp --site acme-docs
+claude mcp add agentdoc -- npx -y @fleox/agentdoc@0.1.0 mcp --site acme-docs
 ```
 
 `--read-only` hides the tools that write. See the install skill's references/mcp.md for other clients.

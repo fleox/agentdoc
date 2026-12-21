@@ -39,7 +39,7 @@ const docs = [join(root, "README.md"), ...(existsSync(websiteDocs) ? walk(websit
 for (const file of docs) {
   if (!existsSync(file)) continue;
   const before = readFileSync(file, "utf8");
-  const after = before.replace(/@(?:fleox-)?agent-doc\/agentdoc@\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?/g, `@fleox-agent-doc/agentdoc@${version}`);
+  const after = before.replace(/@(?:fleox-)?agent-doc\/agentdoc@\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?/g, `@fleox/agentdoc@${version}`);
   if (after !== before) {
     writeFileSync(file, after);
     files++;

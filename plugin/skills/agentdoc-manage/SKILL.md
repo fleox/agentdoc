@@ -13,13 +13,13 @@ allowed-tools: Bash Read Write
 
 **Language:** talk to the user in their language; keep commands and files in English.
 
-Every command is `npx -y @fleox-agent-doc/agentdoc@0.1.0 <command> --json` and prints ONE JSON object (`ok`, `data` / `error.code`, `error.message`, `error.hint`). Act on `error.hint`. `needsConfirmation: true` = a plan: nothing changed, show it and re-run with `--yes` after the user agrees.
+Every command is `npx -y @fleox/agentdoc@0.1.0 <command> --json` and prints ONE JSON object (`ok`, `data` / `error.code`, `error.message`, `error.hint`). Act on `error.hint`. `needsConfirmation: true` = a plan: nothing changed, show it and re-run with `--yes` after the user agrees.
 
 ## 1. Overview first
 
 ```bash
-npx -y @fleox-agent-doc/agentdoc@0.1.0 status --json
-npx -y @fleox-agent-doc/agentdoc@0.1.0 site list --json
+npx -y @fleox/agentdoc@0.1.0 status --json
+npx -y @fleox/agentdoc@0.1.0 site list --json
 ```
 
 `status` compares this tool (= these skills) with the latest npm release and every hosted admin with this release, and gives `advice`. Follow it:
@@ -33,14 +33,14 @@ Several sites and no default: ask the user which one, then pass `--site <alias>`
 ## 2. Health check
 
 ```bash
-npx -y @fleox-agent-doc/agentdoc@0.1.0 doctor --site acme-docs --json
+npx -y @fleox/agentdoc@0.1.0 doctor --site acme-docs --json
 ```
 
 Each check is `ok`, `warn`, `fail` or `skip` with a `fix`. Typical fixes:
 
 | Check | Fix |
 |---|---|
-| `credential-*` fail | The user stores the account in their own terminal: in Claude Code `! npx -y @fleox-agent-doc/agentdoc@0.1.0 credentials set <account>`. Never ask for the secret in the chat. |
+| `credential-*` fail | The user stores the account in their own terminal: in Claude Code `! npx -y @fleox/agentdoc@0.1.0 credentials set <account>`. Never ask for the secret in the chat. |
 | `project-access` fail | Wrong token scope / expired token / renamed repo or bucket - read the message, then `site credentials <alias> --data-credential <account>`. |
 | `lint` fail | Run `lint` and fix the errors (skill `agentdoc-write`). Publishing is refused while there are errors. |
 | `hosting` warn | Publish (`publish --site <alias>`), then check the Pages / bucket website settings. |
@@ -50,8 +50,8 @@ Each check is `ok`, `warn`, `fail` or `skip` with a `fix`. Typical fixes:
 ## 3. Register a site set up elsewhere
 
 ```bash
-npx -y @fleox-agent-doc/agentdoc@0.1.0 site add acme-docs --admin-url https://docs.acme.com/admin/ --json
-npx -y @fleox-agent-doc/agentdoc@0.1.0 site credentials acme-docs --data-credential github:acme --json
+npx -y @fleox/agentdoc@0.1.0 site add acme-docs --admin-url https://docs.acme.com/admin/ --json
+npx -y @fleox/agentdoc@0.1.0 site credentials acme-docs --data-credential github:acme --json
 ```
 
 `site add` reads the public `config.js` of the hosted admin (where the project lives, where the site is published). Attach the stored credential accounts afterwards. A local-folder project needs `--data-path <folder>`.
@@ -59,8 +59,8 @@ npx -y @fleox-agent-doc/agentdoc@0.1.0 site credentials acme-docs --data-credent
 ## 4. Update the hosted admin
 
 ```bash
-npx -y @fleox-agent-doc/agentdoc@0.1.0 deploy-admin --site acme-docs --json
-npx -y @fleox-agent-doc/agentdoc@0.1.0 deploy-admin --site acme-docs --yes --json
+npx -y @fleox/agentdoc@0.1.0 deploy-admin --site acme-docs --json
+npx -y @fleox/agentdoc@0.1.0 deploy-admin --site acme-docs --yes --json
 ```
 
 The plan lists the version change and the changelog entries (`changes.breaking`, `actions`): summarise them for the user before applying. `--all` updates every hosted site. Downgrades are refused.
@@ -77,7 +77,7 @@ Show the file to the user and let them commit it; never put a secret in it (use 
 ## 6. Connect agents (MCP)
 
 ```bash
-claude mcp add agentdoc -- npx -y @fleox-agent-doc/agentdoc@0.1.0 mcp --site acme-docs
+claude mcp add agentdoc -- npx -y @fleox/agentdoc@0.1.0 mcp --site acme-docs
 ```
 
 `--read-only` hides the tools that write. See the install skill's references/mcp.md for other clients.
