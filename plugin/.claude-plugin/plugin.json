@@ -1,6 +1,6 @@
 {
   "name": "agentdoc",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Skills to create or migrate a Docusaurus-compatible documentation site with AgentDoc (no server), manage its sites, write and maintain great docs (Diataxis structure, style guide, lint before publish, translations, generated references) and administer config, versions, locales, blog and redirects.",
   "author": {
     "name": "fleox"

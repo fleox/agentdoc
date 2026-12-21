@@ -1,6 +1,6 @@
 {
   "name": "@fleox/agentdoc",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "description": "The static documentation platform your AI agent can write and maintain: a Docusaurus-compatible docs site generator with a browser admin, the agentdoc CLI and an MCP server — no server to run.",
   "license": "SEE LICENSE IN LICENSE",

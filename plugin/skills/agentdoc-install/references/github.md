@@ -6,9 +6,9 @@ AgentDoc needs **Contents: read and write** on the repository holding the docs (
 2. Resource owner: the user or organisation owning the repositories. Expiration: as the user's policy allows.
 3. Repository access: **Only select repositories** - the docs repository (+ the Pages repository).
 4. Repository permissions: **Contents: Read and write**, **Metadata: Read-only** (automatic). Optional: **Pages: Read and write** to let `doctor` read the Pages settings.
-5. Generate, then store it WITHOUT pasting it in the chat - in Claude Code: `! npx -y @fleox/agentdoc@0.1.0 credentials set github:acme`.
+5. Generate, then store it WITHOUT pasting it in the chat - in Claude Code: `! npx -y @fleox/agentdoc@0.1.1 credentials set github:acme`.
 
-Already signed in with the GitHub CLI (`gh auth status`)? `npx -y @fleox/agentdoc@0.1.0 credentials set github:acme --from-gh --json` reuses that login.
+Already signed in with the GitHub CLI (`gh auth status`)? `npx -y @fleox/agentdoc@0.1.1 credentials set github:acme --from-gh --json` reuses that login.
 
 GitHub Pages: in the repository settings, Pages, "Deploy from a branch", choose the branch / folder of the plan's hosting. A project site is served at `https://<owner>.github.io/<repo>/` - the site `baseUrl` must be `/<repo>/` (the install sets it).
 

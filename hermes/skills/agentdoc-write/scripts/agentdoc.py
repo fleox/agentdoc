@@ -36,7 +36,7 @@ from typing import Any, Dict, List, Optional, Sequence
 
 # Pinned to the release these skills were written for (kept in step by the
 # repository's release script).
-VERSION = "0.1.0"
+VERSION = "0.1.1"
 PACKAGE = "@fleox/agentdoc"
 MIN_NODE = (20, 6)
 
