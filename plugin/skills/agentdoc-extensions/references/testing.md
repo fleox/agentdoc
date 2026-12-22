@@ -5,8 +5,8 @@
 ```bash
 npm run typecheck                                                    # tsc against types/agentdoc-runtime.d.ts
 npm run build                                                        # vite build: dist/bundle.js
-npx -y @fleox/agentdoc@0.1.1 ext check . --json            # what AgentDoc will load
-npx -y @fleox/agentdoc@0.1.1 ext preview . --out preview --screenshots --json
+npx -y @fleox/agentdoc@0.1.2 ext check . --json            # what AgentDoc will load
+npx -y @fleox/agentdoc@0.1.2 ext preview . --out preview --screenshots --json
 ```
 
 `ext check` reads `manifest.json` + `dist/bundle.js` (+ `src/style.css`, `src/client.js` when the manifest declares them) from a project, the files from an unpacked folder, or a ZIP. Then:
@@ -27,10 +27,10 @@ npx -y @fleox/agentdoc@0.1.1 ext preview . --out preview --screenshots --json
 ## Pack and install
 
 ```bash
-npx -y @fleox/agentdoc@0.1.1 ext pack . --json
-npx -y @fleox/agentdoc@0.1.1 ext install acme-0.1.0.zip --dir ../docs --json
-npx -y @fleox/agentdoc@0.1.1 ext install acme-0.1.0.zip --dir ../docs --yes --json
-npx -y @fleox/agentdoc@0.1.1 ext list --dir ../docs --json
+npx -y @fleox/agentdoc@0.1.2 ext pack . --json
+npx -y @fleox/agentdoc@0.1.2 ext install acme-0.1.0.zip --dir ../docs --json
+npx -y @fleox/agentdoc@0.1.2 ext install acme-0.1.0.zip --dir ../docs --yes --json
+npx -y @fleox/agentdoc@0.1.2 ext list --dir ../docs --json
 ```
 
 - The plan shows id, kind, version, author, `mode` (install / upgrade with `from`), sizes (client.js runs on every page) and the trust warning. Show it and ask before `--yes`.

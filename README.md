@@ -107,9 +107,9 @@ For a hosted site, the `agentdoc-install` skill asks where the content lives and
 ### Without an agent
 
 ```bash
-npx -y @fleox/agentdoc@0.1.1 init my-docs --title "Acme Docs"
+npx -y @fleox/agentdoc@0.1.2 init my-docs --title "Acme Docs"
 cd my-docs
-npx -y @fleox/agentdoc@0.1.1 serve
+npx -y @fleox/agentdoc@0.1.2 serve
 ```
 
 `init` creates a starter project; `serve` opens the admin and a live preview that rebuilds on every change. Then `lint`, `build --out build`, or `publish --out <folder>`. You need **Node.js 20+**.
@@ -117,8 +117,8 @@ npx -y @fleox/agentdoc@0.1.1 serve
 ### Already on Docusaurus?
 
 ```bash
-npx -y @fleox/agentdoc@0.1.1 import docusaurus ./website --into ./docs-site --dry-run
-npx -y @fleox/agentdoc@0.1.1 import docusaurus ./website --into ./docs-site
+npx -y @fleox/agentdoc@0.1.2 import docusaurus ./website --into ./docs-site --dry-run
+npx -y @fleox/agentdoc@0.1.2 import docusaurus ./website --into ./docs-site
 ```
 
 Same files, same URLs: routes, sidebars, titles, pagination, tags, heading ids and tables of contents are tested against a real Docusaurus 3.10 build. The import **executes** `docusaurus.config.*` and `sidebars.*` (imports stubbed) to read their real values, as `docusaurus build` would: do it on your own site. For a repository you did not write, add `--no-eval`: a static parser reads them and no code from the repository runs.
@@ -286,7 +286,7 @@ Full reference: [website/docs/reference/cli](https://github.com/fleox/agentdoc/t
 ## MCP server
 
 ```bash
-claude mcp add agentdoc -- npx -y @fleox/agentdoc@0.1.1 mcp --dir ./docs-site
+claude mcp add agentdoc -- npx -y @fleox/agentdoc@0.1.2 mcp --dir ./docs-site
 ```
 
 <p align="center">

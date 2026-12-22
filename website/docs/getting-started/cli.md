@@ -9,14 +9,14 @@ This tutorial creates a local documentation site, adds a page, previews it and b
 ## Create a project
 
 ```bash
-npx -y @fleox/agentdoc@0.1.1 init my-docs --title "Acme Docs"
+npx -y @fleox/agentdoc@0.1.2 init my-docs --title "Acme Docs"
 cd my-docs
 ```
 
 The folder now holds a small starter site: `agentdoc.config.json`, `sidebars.json` and a few pages under `docs/`. Inside the folder, every `agentdoc` command works on this project.
 
 :::note
-The examples below write `agentdoc` for short. Use `npx -y @fleox/agentdoc@0.1.1`, or install it once with `npm install -g @fleox/agentdoc`.
+The examples below write `agentdoc` for short. Use `npx -y @fleox/agentdoc@0.1.2`, or install it once with `npm install -g @fleox/agentdoc`.
 :::
 
 ## Look at the pages

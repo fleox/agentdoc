@@ -1,7 +1,7 @@
 ---
 name: agentdoc-extensions
 description: "Change how an AgentDoc documentation site looks and extend what it can render - set the published site's design (accent color, grays, corners, fonts, code colors, logo, favicon, custom CSS, presets), and create, test and ship extensions - themes (templates + CSS of the published site), MDX components rendered at build time (e.g. an API endpoint block) and modules (publish hooks, admin settings page, AI tools) - then install, enable, select, disable, export or uninstall them on a project. Use when the user wants a custom design, a new theme, a component AgentDoc does not support yet, a widget on every page, or asks how AgentDoc extensions work."
-version: 0.1.1
+version: 0.1.2
 author: AgentDoc
 license: SEE LICENSE IN LICENSE
 platforms: [macos, linux, windows]
@@ -15,7 +15,7 @@ metadata:
 
 **Language:** talk to the user in their language; code, comments, files and these instructions stay in English.
 
-Every command is `npx -y @fleox/agentdoc@0.1.1 <command> --json` (one JSON object: `ok`, `data`, or `error` with a `hint` - act on it). Use `--dir <folder>` for a local project or `--site <alias>` for a registered site; inside the project folder neither is needed.
+Every command is `npx -y @fleox/agentdoc@0.1.2 <command> --json` (one JSON object: `ok`, `data`, or `error` with a `hint` - act on it). Use `--dir <folder>` for a local project or `--site <alias>` for a registered site; inside the project folder neither is needed.
 
 ## Running the commands (Hermes)
 
@@ -31,10 +31,10 @@ Every `agentdoc <command>` below runs through this skill's Python wrapper: `pyth
 Most "make it look like X" requests are **appearance**, not an extension:
 
 ```bash
-npx -y @fleox/agentdoc@0.1.1 appearance get --json
-npx -y @fleox/agentdoc@0.1.1 appearance preset --json
-npx -y @fleox/agentdoc@0.1.1 appearance set --accent "#0f766e" --font inter --code-theme vitesse --json
-npx -y @fleox/agentdoc@0.1.1 appearance logo ./logo.svg --json
+npx -y @fleox/agentdoc@0.1.2 appearance get --json
+npx -y @fleox/agentdoc@0.1.2 appearance preset --json
+npx -y @fleox/agentdoc@0.1.2 appearance set --accent "#0f766e" --font inter --code-theme vitesse --json
+npx -y @fleox/agentdoc@0.1.2 appearance logo ./logo.svg --json
 ```
 
 - Values: `accent` (#rrggbb, a full OKLCH scale is generated, light and dark use readable steps), `neutral` (zinc, slate, stone, gray, neutral), `radius` (none, sm, md, lg, xl), `font` / `heading-font` (system, Google fonts such as inter, source-serif-4, fraunces; listed by `appearance get`), `code-theme` (github, vitesse, one, min, solarized, catppuccin, rose-pine, everforest, material, gruvbox, night-owl), `custom-css` (plain CSS or `@file.css`, uses the `--ad-*` variables). Presets: default, ocean, forest, sunset, graphite, editorial, violet.
@@ -79,21 +79,21 @@ AgentDoc renders the site itself (React to static HTML, in the browser admin or 
 1. **Pick the kind and an id** (lowercase, digits, dashes, 3-50 characters; not default, minimal, docs, blog, pages, settings, extensions, appearance, agentdoc, core, runtime, admin, app, custom, theme). Prefix it with the company (`acme-api-blocks`).
 2. **Scaffold:**
    ```bash
-   npx -y @fleox/agentdoc@0.1.1 ext new component acme-api-blocks --author "Acme" --json
+   npx -y @fleox/agentdoc@0.1.2 ext new component acme-api-blocks --author "Acme" --json
    cd acme-api-blocks && npm install
    ```
 3. **Read the reference for what you build:** [references/theme-recipes.md](references/theme-recipes.md), [references/component-recipes.md](references/component-recipes.md), [references/module-recipes.md](references/module-recipes.md), [references/runtime-api.md](references/runtime-api.md) (authoritative signatures: the project's `types/agentdoc-runtime.d.ts`), [references/testing.md](references/testing.md).
 4. **Implement, then verify after every meaningful change:**
    ```bash
    npm run typecheck && npm run build
-   npx -y @fleox/agentdoc@0.1.1 ext check . --json
-   npx -y @fleox/agentdoc@0.1.1 ext preview . --out preview --screenshots --json
+   npx -y @fleox/agentdoc@0.1.2 ext check . --json
+   npx -y @fleox/agentdoc@0.1.2 ext preview . --out preview --screenshots --json
    ```
 5. **Install** (plan, the user's yes, then `--yes`), build and preview the real site:
    ```bash
-   npx -y @fleox/agentdoc@0.1.1 ext install . --dir ../docs --json
-   npx -y @fleox/agentdoc@0.1.1 ext install . --dir ../docs --yes --json
-   npx -y @fleox/agentdoc@0.1.1 build --out build --dir ../docs --json
+   npx -y @fleox/agentdoc@0.1.2 ext install . --dir ../docs --json
+   npx -y @fleox/agentdoc@0.1.2 ext install . --dir ../docs --yes --json
+   npx -y @fleox/agentdoc@0.1.2 build --out build --dir ../docs --json
    ```
    For a release, bump `version` in `manifest.json` and install again (in-place upgrade). Publishing follows the usual plan-then-`--yes` rule (skill `agentdoc-write`).
 

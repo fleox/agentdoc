@@ -1,6 +1,6 @@
 ---
 title: agentdoc CLI
-description: Every command of the agentdoc command line (0.1.1).
+description: Every command of the agentdoc command line (0.1.2).
 sidebar_position: 0
 agentdoc_generated: "cli-help: agentdoc"
 ---

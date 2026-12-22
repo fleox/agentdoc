@@ -1,7 +1,7 @@
 ---
 name: agentdoc-write
 description: "Write, restructure, review and maintain documentation in an AgentDoc site (Docusaurus-compatible) - pick the right page type (tutorial, how-to, reference, explanation), place it in the structure, follow the site's style guide, use admonitions / tabs / code blocks correctly, link by relative .md paths, lint before every publish, show the publish plan and get agreement, translate pages and generate reference docs from OpenAPI or CLI help. Use whenever the user asks to document something, edit or reorganise docs, review doc quality, translate docs or publish doc changes."
-version: 0.1.1
+version: 0.1.2
 author: AgentDoc
 license: SEE LICENSE IN LICENSE
 platforms: [macos, linux, windows]
@@ -17,7 +17,7 @@ Good documentation answers the reader's question in the place they look for it, 
 
 **Language:** talk to the user in their language. Write the docs in the site's default locale (see `config get i18n`), never in the chat language by accident.
 
-Every command is `npx -y @fleox/agentdoc@0.1.1 <command> --json`, one JSON object out (`ok`, `data`, or `error` with a `hint` - act on it). Use `--site <alias>` for a registered site, `--dir <folder>` for a local project (`--project <folder>` for the `docs` command); inside the project folder neither is needed. With the MCP server, the same operations are tools: `get_site_config`, `list_docs`, `get_doc`, `search_docs`, `create_doc`, `update_doc`, `move_doc`, `lint_docs`, `build_preview`, `publish_site`...
+Every command is `npx -y @fleox/agentdoc@0.1.2 <command> --json`, one JSON object out (`ok`, `data`, or `error` with a `hint` - act on it). Use `--site <alias>` for a registered site, `--dir <folder>` for a local project (`--project <folder>` for the `docs` command); inside the project folder neither is needed. With the MCP server, the same operations are tools: `get_site_config`, `list_docs`, `get_doc`, `search_docs`, `create_doc`, `update_doc`, `move_doc`, `lint_docs`, `build_preview`, `publish_site`...
 
 ## Running the commands (Hermes)
 
@@ -34,17 +34,17 @@ Every `agentdoc <command>` below runs through this skill's Python wrapper: `pyth
 
 1. **Learn the site** before writing anything:
    ```bash
-   npx -y @fleox/agentdoc@0.1.1 config get styleGuide --json
-   npx -y @fleox/agentdoc@0.1.1 docs list --json
-   npx -y @fleox/agentdoc@0.1.1 sidebars get --resolved --json
-   npx -y @fleox/agentdoc@0.1.1 docs search "the topic" --json
+   npx -y @fleox/agentdoc@0.1.2 config get styleGuide --json
+   npx -y @fleox/agentdoc@0.1.2 docs list --json
+   npx -y @fleox/agentdoc@0.1.2 sidebars get --resolved --json
+   npx -y @fleox/agentdoc@0.1.2 docs search "the topic" --json
    ```
    Read the style guide notes and forbidden terms. Read 1-2 neighbouring pages (`docs get <ref>`) and match their tone, heading style and front matter. If a page on the topic exists, update it instead of creating a duplicate.
 2. **Decide the page type and place** (Diataxis, below) and tell the user the plan: path, title, type, outline. Get agreement for anything bigger than a small edit.
 3. **Write** with `docs create` / `docs update` (body in a file: `--body @page.md`).
 4. **Lint** and fix every error, then warnings you introduced:
    ```bash
-   npx -y @fleox/agentdoc@0.1.1 lint --json
+   npx -y @fleox/agentdoc@0.1.2 lint --json
    ```
 5. **Preview** when rendering matters (tabs, admonitions, tables): the `build_preview` tool, or `serve` for the user.
 6. **Publish only with agreement:** `publish --json` prints the plan (files to upload / delete, lint errors). Show it, and run `publish --yes --json` only after the user says so. Never publish with lint errors unless the user explicitly accepts them (`--allow-lint-errors`).
@@ -121,8 +121,8 @@ Full syntax and the supported component list: references/markdown.md.
 
 - **Move / rename:** `docs move <ref> <new-path>` rewrites every inbound relative link and adds a redirect from the old URL. Run it without `--yes` first and show the plan (`rewritten`, `redirect`).
   ```bash
-  npx -y @fleox/agentdoc@0.1.1 docs move guides/old guides/new-name.md --json
-  npx -y @fleox/agentdoc@0.1.1 docs move guides/old guides/new-name.md --yes --json
+  npx -y @fleox/agentdoc@0.1.2 docs move guides/old guides/new-name.md --json
+  npx -y @fleox/agentdoc@0.1.2 docs move guides/old guides/new-name.md --yes --json
   ```
 - **Delete:** check `inboundLinks` (`docs get <ref>`); delete with `--redirect-to <permalink>` to keep the URL alive.
 - **Order:** `docs reorder <dir> <paths...>`; folder labels with `categories set <dir> --label ...`.
@@ -131,7 +131,7 @@ Full syntax and the supported component list: references/markdown.md.
 ## Reviewing docs
 
 ```bash
-npx -y @fleox/agentdoc@0.1.1 lint --all --json
+npx -y @fleox/agentdoc@0.1.2 lint --all --json
 ```
 
 Fix errors first (broken links and anchors, missing images, duplicate routes, unsupported MDX), then warnings. Then read for: wrong page type, missing prerequisites, steps without results, outdated commands, pages nobody links to (`orphan-page`). Checklist: references/review-checklist.md.
@@ -139,8 +139,8 @@ Fix errors first (broken links and anchors, missing images, duplicate routes, un
 ## Translations
 
 ```bash
-npx -y @fleox/agentdoc@0.1.1 translate --to fr --limit 5 --json
-npx -y @fleox/agentdoc@0.1.1 locales save fr --source <source> --title "<translated title>" --body @fr.md --json
+npx -y @fleox/agentdoc@0.1.2 translate --to fr --limit 5 --json
+npx -y @fleox/agentdoc@0.1.2 locales save fr --source <source> --title "<translated title>" --body @fr.md --json
 ```
 
 Loop until `remaining` is 0, then `lint --locale fr`. Keep code, link targets, anchors (`{#id}`), admonition keywords, component names and front matter KEYS unchanged; translate titles, descriptions, sidebar labels, prose and image alt text. Translate the sidebar category labels of that section too: `categories set <dir> --locale fr --label "…"`. `--only-stale` refreshes pages whose source changed. Details: references/translations.md.
@@ -150,8 +150,8 @@ Loop until `remaining` is 0, then `lint --locale fr`. Keep code, link targets, a
 Never hand-write what a machine can generate:
 
 ```bash
-npx -y @fleox/agentdoc@0.1.1 reference from-openapi openapi.yaml --into reference/api --json
-npx -y @fleox/agentdoc@0.1.1 reference from-cli-help "mycli help" --into reference/cli --json
+npx -y @fleox/agentdoc@0.1.2 reference from-openapi openapi.yaml --into reference/api --json
+npx -y @fleox/agentdoc@0.1.2 reference from-cli-help "mycli help" --into reference/cli --json
 ```
 
 Plan first, then `--yes`. Regeneration is idempotent and additive: it updates only generated pages (front matter `agentdoc_generated`), never overwrites hand-written pages and never deletes. Put explanations and how-tos around the generated pages, not inside them. Details: references/reference-docs.md.

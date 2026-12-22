@@ -1,6 +1,6 @@
 # Install plans
 
-A plan is one JSON object. It never contains secrets: credentials are referenced by account id (`github:acme`, `s3:main`) after the user stored them with `credentials set`. `npx -y @fleox/agentdoc@0.1.1 options --json` prints every field.
+A plan is one JSON object. It never contains secrets: credentials are referenced by account id (`github:acme`, `s3:main`) after the user stored them with `credentials set`. `npx -y @fleox/agentdoc@0.1.2 options --json` prints every field.
 
 | Field | Required | Meaning |
 |---|---|---|
