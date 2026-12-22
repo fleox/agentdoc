@@ -21,6 +21,7 @@ SAMPLE="$ROOT/fixtures/docusaurus-sample"
 EXTRA="$ROOT/.github/demos/acme-extra"
 export npm_config_cache=/tmp/ad-npm-cache npm_config_update_notifier=false npm_config_fund=false npm_config_audit=false
 export CLAUDE_CODE_PLUGIN_CACHE_DIR=/tmp/ad-demo-plugins
+cd /tmp   # never inside this repository: npx would resolve the local package
 
 # Wrappers: Claude Code's shell and ls without the account name.
 mkdir -p /tmp/ad-demo-bin

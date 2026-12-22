@@ -32,4 +32,4 @@ Sleep 2s
 Type `We ship Acme Widgets 2.1 today. In acme-docs/, snapshot the current docs as version 2.1, translate the Getting started section into French, then lint and build the site into preview/ so I can check the French pages. Go ahead without asking.`
 Sleep 1s
 Enter
-Sleep 1000s
+Sleep 300s

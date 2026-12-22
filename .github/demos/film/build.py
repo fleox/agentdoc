@@ -45,7 +45,7 @@ seg("write", 0, "term", [("d1", 0.4), ("d2", 3.0)],
 seg("write-still", 3.4, "still", [("d3", 0.5)], src=f"{REC}/still-write.png", size=(1440, 900),
     chip=("result", "the guide the agent wrote"))
 seg("release", 0, "term", [("e1", 0.4)],
-    src=f"{REC}/release-clean.mp4", real=(6.5, 12.8), fast=(12.8, 126.8), speed=32, hold=3.0)
+    src=f"{REC}/release-clean.mp4", real=(7.0, 13.0), fast=(13.0, 118.9), speed=32, hold=3.0)
 seg("release-still", 4.4, "still", [("e2", 0.4)], src=f"{REC}/still-release.png", size=(1440, 900),
     chip=("result", "version 2.1, in French"))
 seg("studio", 0, "studio", [("f1", 0.3), ("f2", 4.2)],
