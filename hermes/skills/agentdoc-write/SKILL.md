@@ -143,7 +143,7 @@ npx -y @fleox/agentdoc@0.1.1 translate --to fr --limit 5 --json
 npx -y @fleox/agentdoc@0.1.1 locales save fr --source <source> --title "<translated title>" --body @fr.md --json
 ```
 
-Loop until `remaining` is 0, then `lint --locale fr`. Keep code, link targets, anchors (`{#id}`), admonition keywords, component names and front matter KEYS unchanged; translate titles, descriptions, sidebar labels, prose and image alt text. `--only-stale` refreshes pages whose source changed. Details: references/translations.md.
+Loop until `remaining` is 0, then `lint --locale fr`. Keep code, link targets, anchors (`{#id}`), admonition keywords, component names and front matter KEYS unchanged; translate titles, descriptions, sidebar labels, prose and image alt text. Translate the sidebar category labels of that section too: `categories set <dir> --locale fr --label "…"`. `--only-stale` refreshes pages whose source changed. Details: references/translations.md.
 
 ## Generated reference docs
 

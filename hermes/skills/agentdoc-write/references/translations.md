@@ -12,6 +12,8 @@ Translations are separate files (`i18n/<locale>/docusaurus-plugin-content-docs/c
 4. Write the body to a file and save: `locales save <locale> --source <source> --title "<title>" --body @file.md --json` (or the `save_translation` tool).
 5. Run `translate` again until `remaining` is 0, then `lint --locale <locale> --json`.
 
+Sidebar category labels are translated per locale too: `categories list --locale <locale> --json` shows them, and `categories set <dir> --locale <locale> --label "<translated label>" --json` sets one (it writes the folder's `_category_.json` under `i18n/<locale>/…`; add `--description` for a generated index). Translate the categories of the section you translated, or the sidebar mixes languages.
+
 `translate --to <locale> --only-stale` lists only pages whose source changed: re-translate the changed parts (compare with the current translation from `docs get <ref> --locale <locale>`).
 
 Untranslated pages fall back to the default locale on the built site, so a partial translation is publishable.
