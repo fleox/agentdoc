@@ -12,10 +12,23 @@ Read [CLAUDE.md](../../../CLAUDE.md) first. Don't commit or push unless asked. E
 `README.md` is both the GitHub page and the npm page of `@fleox/agentdoc` (`package.json → files`):
 
 - Use **absolute** links (`https://github.com/fleox/agentdoc/blob/main/…`, images from `https://raw.githubusercontent.com/fleox/agentdoc/main/…`): npm renders the README away from the repository. The default branch is `main`.
-- Shape: title + tagline + badges → Why (three columns) → Quick start (agent, then without an agent, then Docusaurus import) → Features → Docusaurus compatibility → How it works → CLI → MCP → Documentation → Contributing → License.
+- Shape (same as AgentCRM / AgentPhoto / Agent3D): logo + title + tagline + badges + nav → video poster linking the film (jsDelivr) → Why (three columns) → Quick start (Claude Code + the real session prompts and GIFs, the agents table, without an agent, Docusaurus import) → Features (published-site screenshots) → The admin → Make it yours (presets) → Docusaurus compatibility → How it works (diagram) → How AgentDoc compares → CLI (GIF) → MCP (GIF) → Documentation → Contributing → License.
 - Pinned commands (`npx -y @fleox/agentdoc@x.y.z …`) are bumped by `scripts/sync-version.mjs` at `npm version`; write them with the current version.
-- No screenshot, GIF or video until real ones exist; never invent features or numbers.
+- Every image is real: published-package output, real Claude Code sessions, real builds of the fictional Acme Widgets site. Never paint over a result or invent features or numbers. A quoted prompt is the exact prompt of the recorded session.
 - The npm page shows the README of the published version: a README fix reaches npm only with the next release (`npm version` + tag push, see `agent-cli-internals`). Packages are published with provenance from GitHub Actions; badges may say so.
+
+## README media (`.github/assets/`, made by `.github/demos/`)
+
+| Asset | How it is made |
+|---|---|
+| `logo.svg` / `logo.png` | the mark (dark tile, white page, blue dot — the AgentCRM / AgentPhoto / Agent3D family); `public/favicon.svg` and `website/static/img/favicon.svg` (also the docs navbar logo) are its 32 px version; PNG rendered with Chrome (`visuals/shot.mjs`), never ImageMagick (it mis-renders the gradients) |
+| `demo-migrate.gif`, `demo-write.gif`, `demo-release.gif` | REAL Claude Code sessions: `sessions/setup.sh` (throw-away folders under /tmp, plugin from the marketplace at project scope, permission mode auto, caches under /tmp, zsh / ls wrappers that hide the account name), `sessions/trust.tape` once (selects "Yes, I trust this folder"), then `vhs sessions/session-<name>.tape`. Find the prompt-sent and agent-done times on the take, cover Claude Code's end-of-turn "Teach auto mode" dialog with a `drawbox` from the done time, then `compose.sh <clean.mp4> <gif> <sent> <done> <hold> <8|16|32> <still.png>` (the still = a screenshot of what the agent built). OCR every frame (macOS Vision) for `/Users`, the account name and its e-mail before publishing |
+| `demo-cli.gif`, `demo-mcp.gif` | `render.sh cli|mcp` (VHS on `cli.tape` / `mcp.tape`, projects from `setup.sh`, waits over 4 s sped up x8 with a label) |
+| `site-*.jpg`, `admin-*.jpg`, `preset-*.jpg` | Chrome screenshots (1440×900 @2x → JPEG 85): the sites the sessions built; the admin served by `agentdoc serve` opened on the project through the browser's private file system (OPFS) + a stubbed `showDirectoryPicker` (see `film/admin.mjs`); one build per preset of the same page |
+| `how-it-works-{light,dark}.png`, `social-preview.png` | `visuals/*.html` rendered by `visuals/shot.mjs` (set the social preview by hand in the GitHub repository settings) |
+| `agentdoc-demo.mp4`, `video-poster.jpg` | `film/` (README there): Kokoro narration, cards rendered with Chrome, the three session recordings, the admin screencast, `build.py assets|segments|final` |
+
+Re-record a session when the plugin or the CLI changes what it shows (the marketplace serves `main`: push skill changes before recording).
 
 ## The documentation is an AgentDoc project
 

@@ -1,0 +1,44 @@
+<!doctype html>
+<!-- GitHub social preview (Settings → Social preview), 1280×640:
+     node .github/demos/visuals/shot.mjs .github/demos/visuals/social-preview.html .github/assets/social-preview.png 1280 640 2
+     shots/site-light.png and shots/site-dark.png: the Quick start page of the Acme Widgets demo site
+     (real AgentDoc builds, "violet" preset), copied next to this file before rendering. -->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=block" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1280px; height: 640px; overflow: hidden; }
+  body { font-family: Inter, -apple-system, Arial, sans-serif; color: #fff; -webkit-font-smoothing: antialiased; position: relative;
+    background: radial-gradient(900px 600px at 0% 0%, rgba(61,107,255,.32), transparent 70%), radial-gradient(800px 500px at 100% 100%, rgba(122,165,255,.14), transparent 70%), #0a0b0f; }
+  .dots { position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,.05) 1px, transparent 1px); background-size: 26px 26px; -webkit-mask-image: radial-gradient(700px 500px at 30% 40%, #000, transparent); }
+  .left { position: absolute; left: 72px; top: 96px; width: 560px; }
+  .brand { display: flex; align-items: center; gap: 18px; }
+  .brand img { width: 72px; height: 72px; filter: drop-shadow(0 10px 30px rgba(0,0,0,.5)); }
+  .brand b { font-size: 44px; font-weight: 750; letter-spacing: -.02em; }
+  .brand b span { color: #7aa5ff; }
+  h1 { margin-top: 40px; font-size: 52px; line-height: 1.08; font-weight: 800; letter-spacing: -.035em; }
+  .g { background: linear-gradient(90deg, #9dbbff, #5b84ff 70%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .pills { margin-top: 36px; display: flex; flex-wrap: wrap; gap: 10px; }
+  .pill { padding: 9px 16px; border-radius: 999px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); font-size: 18px; font-weight: 600; }
+  .pill i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #34d399; margin-right: 8px; box-shadow: 0 0 10px #34d399; }
+  .shot { position: absolute; border-radius: 14px; overflow: hidden; border: 1px solid rgba(255,255,255,.14); box-shadow: 0 30px 80px rgba(0,0,0,.6); }
+  .shot img { display: block; width: 100%; }
+  .s1 { left: 690px; top: 70px; width: 640px; transform: rotate(-2deg); }
+  .s2 { left: 760px; top: 300px; width: 600px; transform: rotate(1.5deg); }
+</style>
+</head>
+<body>
+<div class="dots"></div>
+<div class="left">
+  <div class="brand"><img src="../../assets/logo.svg" alt=""><b>Agent<span>Doc</span></b></div>
+  <h1>The docs platform <span class="g">your AI agent can write and maintain.</span></h1>
+  <div class="pills">
+    <div class="pill">Docusaurus-compatible</div><div class="pill">Claude Code · MCP · CLI</div><div class="pill"><i></i>100 % static</div>
+  </div>
+</div>
+<div class="shot s1"><img src="shots/site-light.png" alt=""></div>
+<div class="shot s2"><img src="shots/site-dark.png" alt=""></div>
+</body>
+</html>
