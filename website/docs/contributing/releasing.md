@@ -13,19 +13,13 @@ Releases are published automatically from GitHub: pushing a `vX.Y.Z` tag runs `.
    npm version minor   # or patch / major
    ```
 
-   The `version` script syncs the version into the plugin manifest, every skill's `metadata.version` and pinned commands, the README and the docs, rebuilds, and regenerates the Hermes skills; `npm version` commits it all and creates the tag.
-3. Regenerate the CLI reference of this site when commands changed:
-
-   ```bash
-   node dist/agent/agentdoc.mjs reference from-cli-help "node dist/agent/agentdoc.mjs help" --into reference/cli --dir website --yes
-   ```
-
-4. Check: `npm run typecheck && npm test && npm run check:skills && npm run check:hermes`.
-5. Push the commit and the tag:
+   The `version` script syncs the version into the plugin manifest, every skill's `metadata.version` and pinned commands, the README and the docs, rebuilds, regenerates the Hermes skills and the CLI reference of this site (`reference/cli/`, which carries the version: CI fails when it is stale); `npm version` commits it all and creates the tag.
+3. Check: `npm run typecheck && npm test && npm run check:skills && npm run check:hermes`.
+4. Push the commit and the tag:
 
    ```bash
    git push --follow-tags
    ```
 
    The release workflow checks that the tag matches `package.json`, runs the tests, the build, the skills / Hermes checks and a smoke test of the packed CLI, then publishes to npm and creates the GitHub Release. Both steps are skipped when already done, so re-running the workflow is safe.
-6. Verify: `npx -y @fleox/agentdoc@<version> version --json`. Users update the skills with `/plugin marketplace update agentdoc`, and hosted admins with `agentdoc deploy-admin`.
+5. Verify: `npx -y @fleox/agentdoc@<version> version --json`. Users update the skills with `/plugin marketplace update agentdoc`, and hosted admins with `agentdoc deploy-admin`.
